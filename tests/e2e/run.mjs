@@ -23,6 +23,8 @@ const BASE = process.env.APP_URL || 'http://localhost:3100'
 const SHOTS = process.env.E2E_SHOTS || ''
 initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID })
 const db = getFirestore()
+// Start every run with clean rate-limit windows (all test traffic comes from 127.0.0.1).
+await Promise.all((await db.collection('rate_limits').get()).docs.map(d => d.ref.delete()))
 const auth = getAuth()
 
 const run = Date.now().toString(36)

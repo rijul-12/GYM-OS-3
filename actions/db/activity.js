@@ -3,6 +3,7 @@
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, plain } from '@/lib/server/session'
 import { escapeHtml, SUPPORT_EMAIL } from '@/lib/email'
+import { enforce } from '@/lib/server/rate-limit'
 
 const LABELS = {
     MEMBER_CREATED: 'Member added', MEMBER_APPROVED: 'Member approved', MEMBER_DELETED: 'Member deleted',
@@ -51,6 +52,7 @@ export async function submitFeedback(payload = {}) {
     if (!session || !adminDb) return false
     const text = String(payload.text || '').trim().slice(0, 2000)
     if (text.length < 3) return false
+    if (await enforce([['feedback:uid', session.uid, { limit: 10, windowSeconds: 3600 }]])) return false
     const category = String(payload.category || 'Feedback').slice(0, 40)
     try {
         await adminDb.collection('gym_feedback').add({

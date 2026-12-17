@@ -13,6 +13,8 @@ if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_
 const BASE = process.env.APP_URL || 'http://localhost:3100'
 initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID })
 const db = getFirestore(); const auth = getAuth()
+// Start every run with clean rate-limit windows (all test traffic comes from 127.0.0.1).
+await Promise.all((await db.collection('rate_limits').get()).docs.map(d => d.ref.delete()))
 const run = Date.now().toString(36); const gymId = `GYM-RSP-${run.slice(-4).toUpperCase()}`
 const PW = 'Passw0rd!resp'
 const now = new Date().toISOString()
@@ -78,7 +80,7 @@ for (const p of PORTALS) {
     for (const r of p.routes) { await open(page, BASE + r); await measure(page, `${p.role} ${r}`, w) }
     // Menu + sign-out reachability on a short viewport
     await open(page, BASE + p.home)
-    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Open menu' }).locator('visible=true').first().click()
     await page.waitForTimeout(400) // drawer slide-in animation
     const out = page.locator('[data-testid="sign-out"]:visible').first()
     await out.scrollIntoViewIfNeeded().catch(() => { })

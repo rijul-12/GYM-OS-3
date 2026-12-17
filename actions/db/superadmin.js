@@ -78,7 +78,9 @@ export async function getPlatformHealth() {
     checks.push({ name: 'Firebase Storage (profile photos)', ok: !!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET, detail: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ? 'Bucket configured' : 'Missing: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' })
 
     const email = getEmailConfigStatus()
-    checks.push({ name: 'E-mail', ok: email.configured, detail: email.configured ? `Provider: ${email.provider}` : `Missing: ${email.missing.join(', ')}` })
+    const { getEmailWarnings } = await import('@/lib/email')
+    const emailWarnings = getEmailWarnings()
+    checks.push({ name: 'E-mail', ok: email.configured && emailWarnings.length === 0, detail: email.configured ? [`Provider: ${email.provider}`, ...emailWarnings].join(' · ') : `Missing: ${email.missing.join(', ')}` })
 
     const rzp = razorpayConfigStatus()
     checks.push({ name: 'Razorpay checkout', ok: rzp.configured, detail: rzp.configured ? 'Keys configured' : `Missing: ${rzp.missing.join(', ')}` })

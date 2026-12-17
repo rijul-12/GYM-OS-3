@@ -12,6 +12,8 @@ if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_
 const BASE = process.env.APP_URL || 'http://localhost:3100'
 initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID })
 const db = getFirestore(); const auth = getAuth()
+// Start every run with clean rate-limit windows (all test traffic comes from 127.0.0.1).
+await Promise.all((await db.collection('rate_limits').get()).docs.map(d => d.ref.delete()))
 const run = Date.now().toString(36); const gymId = `GYM-TRN-${run.slice(-4).toUpperCase()}`; const PW = 'Passw0rd!trainer'
 const now = new Date().toISOString()
 let failed = 0
@@ -94,6 +96,8 @@ check('other members are untouched', (await notMine.get()).exists && (await db.c
 let gone = false; try { await auth.getUser(tUser.uid) } catch { gone = true }
 check('trainer login is deleted', gone)
 await go(page, `${BASE}/trainer`)
+// The layout's redirect can arrive in the streamed response, so allow the client a moment to follow it.
+await page.waitForURL(u => new URL(u).pathname.startsWith('/login'), { timeout: 15000 }).catch(() => { })
 check('removed trainer\'s session stops working', new URL(page.url()).pathname.startsWith('/login'), page.url())
 
 // A member whose record was removed while signed in sees a clear message, not a crash.

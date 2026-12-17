@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { adminAuth, adminDb, isFirebaseConfigured, missingFirebaseEnv } from '@/lib/firebase/server'
 import { SESSION_COOKIE, SESSION_LONG_MS, SESSION_SHORT_MS, getSession } from '@/lib/server/session'
+import { enforce, clientIp } from '@/lib/server/rate-limit'
 
 const LEGACY_IMPERSONATE_COOKIE = 'gymos_impersonate'
 
@@ -51,8 +52,8 @@ async function buildClientSession(base) {
 
         if (base.role === 'owner' || base.role === 'trainer') {
             try {
-                const { getSubscriptionStatus } = await import('@/actions/db/subscriptions')
-                const sub = await getSubscriptionStatus()
+                const { computeSubscriptionStatus } = await import('@/lib/server/subscription')
+                const sub = await computeSubscriptionStatus(base.gymId)
                 if (sub) {
                     session.readOnly = !!sub.isReadOnly
                     session.subscriptionPhase = sub.currentPhase
@@ -109,6 +110,8 @@ async function buildClientSession(base) {
 export async function createSessionAction({ idToken, role, remember } = {}) {
     if (!isFirebaseConfigured()) return notConfiguredError()
     if (!idToken || typeof idToken !== 'string') return { error: 'Missing credentials.' }
+    const limited = await enforce([['session:ip', await clientIp(), { limit: 200, windowSeconds: 600 }]])
+    if (limited) return limited
 
     let decoded
     try {
@@ -208,6 +211,11 @@ export async function resetPasswordAction(email) {
     const emailNorm = String(email || '').toLowerCase().trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailNorm)) return { error: 'Please enter a valid e-mail address.' }
     if (!isFirebaseConfigured()) return notConfiguredError()
+    const limited = await enforce([
+        ['reset:ip', await clientIp(), { limit: 50, windowSeconds: 3600 }],
+        ['reset:email', emailNorm, { limit: 3, windowSeconds: 3600 }],
+    ])
+    if (limited) return limited
 
     const { sendEmail, getEmailConfigStatus } = await import('@/lib/email')
     const status = getEmailConfigStatus()
@@ -241,6 +249,8 @@ export async function sendVerificationEmailAction() {
     const session = await getSession()
     if (!session) return { error: 'Please sign in first.' }
     if (session.emailVerified) return { success: true, alreadyVerified: true }
+    const limited = await enforce([['verify:uid', session.uid, { limit: 5, windowSeconds: 3600 }]])
+    if (limited) return limited
     return sendVerificationEmail(session.email)
 }
 

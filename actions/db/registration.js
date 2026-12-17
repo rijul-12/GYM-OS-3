@@ -9,6 +9,15 @@ import { normalizeSchedule } from '@/lib/domain/schedule'
 import { MEMBER_STATUS } from '@/lib/domain/membership'
 import { notify } from '@/lib/server/notify'
 import { escapeHtml } from '@/lib/email'
+import { enforce, clientIp } from '@/lib/server/rate-limit'
+
+async function registrationLimit(email) {
+    const ip = await clientIp()
+    return enforce([
+        ['register:ip', ip, { limit: 100, windowSeconds: 3600 }],
+        ['register:email', email, { limit: 5, windowSeconds: 3600 }],
+    ])
+}
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n)
 
@@ -87,6 +96,8 @@ export async function processOwnerRegistration(data = {}) {
     if (!isFirebaseConfigured()) return notConfigured()
     const creds = validateCredentials(data)
     if (creds.error) return creds
+    const limited = await registrationLimit(creds.email)
+    if (limited) return limited
 
     const gymName = clip(data.gymName, 80)
     const ownerName = clip(data.ownerName, 80)
@@ -157,6 +168,8 @@ export async function processOwnerRegistration(data = {}) {
 // --------------------------------------------------------------------
 export async function getTrainerInvite(token) {
     if (!isFirebaseConfigured() || !token) return { error: 'This invitation is not valid.' }
+    const limited = await enforce([['invite:lookup:ip', await clientIp(), { limit: 60, windowSeconds: 3600 }]])
+    if (limited) return limited
     const q = await adminDb.collection('trainers').where('inviteTokenHash', '==', hashInviteToken(token)).limit(1).get()
     if (q.empty) return { error: 'This invitation is no longer valid. Ask the gym owner to send a new one.' }
     const t = q.docs[0].data()
@@ -170,6 +183,8 @@ export async function processTrainerRegistration(data = {}) {
     if (!isFirebaseConfigured()) return notConfigured()
     const creds = validateCredentials(data)
     if (creds.error) return creds
+    const limited = await registrationLimit(creds.email)
+    if (limited) return limited
 
     let invited = null
     let gymId = null
@@ -242,6 +257,8 @@ export async function processMemberRegistration(data = {}) {
     if (!isFirebaseConfigured()) return notConfigured()
     const creds = validateCredentials(data)
     if (creds.error) return creds
+    const limited = await registrationLimit(creds.email)
+    if (limited) return limited
 
     const gym = await resolveGym(data.gymCode)
     if (!gym) return { error: 'Invalid gym code. Please check with your gym.' }

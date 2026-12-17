@@ -51,8 +51,8 @@ export default function TrainersClient({ initialTrainers }) {
               </dl>
               {!readOnly && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {t.status === 'Pending' && <Button disabled={pending} className="h-9 text-xs" onClick={() => run(() => approveTrainer(t.id), `${t.name} approved`)}>Approve</Button>}
-                  {t.status === 'Invited' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => resendTrainerInvite(t.id), 'Invitation sent again')}>Resend invite</Button>}
+                  {t.status === 'Pending' && t.hasAccount && <Button disabled={pending} className="h-9 text-xs" onClick={() => run(() => approveTrainer(t.id), `${t.name} approved`)}>Approve</Button>}
+                  {!t.hasAccount && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => resendTrainerInvite(t.id), 'Invitation e-mail sent')}>{t.status === 'Invited' ? 'Resend invite' : 'Send invite'}</Button>}
                   {t.status === 'Active' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => suspendTrainer(t.id), `${t.name} suspended`)}>Suspend</Button>}
                   {t.status === 'Suspended' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => approveTrainer(t.id), `${t.name} reactivated`)}>Reactivate</Button>}
                   <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => setDialog({ type: 'edit', t })}>Edit</Button>

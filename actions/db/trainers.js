@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { adminDb } from '@/lib/firebase/server'
+import { adminDb, adminAuth } from '@/lib/firebase/server'
 import { getSession, authorize, getTrainerForSession, getGymContext, getGymScopedDoc, gymDisplayName, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { assertGymWritable } from '@/lib/server/subscription'
 import { newInviteToken } from '@/lib/server/members'
@@ -41,6 +41,23 @@ async function assignedCounts(gymId) {
     return counts
 }
 
+/**
+ * Which trainer documents have a login. New records carry `uid`; trainers that
+ * registered under the old flow are stored with their Auth UID as document id
+ * and no `uid` field, so those are checked against Firebase Auth.
+ */
+async function loginsFor(docs) {
+    const has = new Set(docs.filter(d => d.data().uid || d.data().selfRegistered === true).map(d => d.id))
+    const unknown = docs.filter(d => !has.has(d.id)).map(d => ({ uid: d.id }))
+    for (let i = 0; i < unknown.length; i += 100) {
+        try {
+            const res = await adminAuth.getUsers(unknown.slice(i, i + 100))
+            res.users.forEach(u => has.add(u.uid))
+        } catch { /* treat as no login */ }
+    }
+    return has
+}
+
 /** Owner: all trainers of the gym with their real assigned-member counts. */
 export async function getTrainers() {
     const session = await authorize('owner')
@@ -49,7 +66,8 @@ export async function getTrainers() {
         adminDb.collection('trainers').where('gymId', '==', session.gymId).get(),
         assignedCounts(session.gymId),
     ])
-    return plain(snap.docs.map(d => shapeTrainer(d.id, d.data(), (counts[d.id] || 0) + (d.data().uid && d.data().uid !== d.id ? (counts[d.data().uid] || 0) : 0), { includePrivate: true }))
+    const logins = await loginsFor(snap.docs)
+    return plain(snap.docs.map(d => ({ ...shapeTrainer(d.id, d.data(), (counts[d.id] || 0) + (d.data().uid && d.data().uid !== d.id ? (counts[d.data().uid] || 0) : 0), { includePrivate: true }), hasAccount: logins.has(d.id) }))
         .sort((a, b) => a.name.localeCompare(b.name)))
 }
 
@@ -101,7 +119,8 @@ export async function resendTrainerInvite(trainerId) {
     if (!adminDb) return NO_DB
     const snap = await getGymScopedDoc('trainers', trainerId, session.gymId)
     if (!snap) return { error: 'Trainer not found.' }
-    if (snap.data().uid) return { error: 'This trainer already has an account.' }
+    if ((await loginsFor([snap])).has(snap.id)) return { error: 'This trainer already has an account.' }
+    if (!snap.data().email) return { error: 'Add an e-mail address for this trainer first.' }
     const invite = newInviteToken()
     await snap.ref.update({ inviteTokenHash: invite.hash, inviteExpiresAt: invite.expiresAt, status: 'Invited' })
     const { gym } = await getGymContext(session.gymId)
@@ -117,7 +136,7 @@ async function setTrainerStatus(trainerId, status, action) {
     const snap = await getGymScopedDoc('trainers', trainerId, session.gymId)
     if (!snap) return { error: 'Trainer not found.' }
     // An invited trainer becomes active by accepting the invitation, not by a click here.
-    if (status === 'Active' && !snap.data().uid && snap.data().inviteTokenHash) return { error: 'This trainer has not accepted the invitation yet.' }
+    if (status === 'Active' && !(await loginsFor([snap])).has(snap.id)) return { error: 'This trainer has no login yet. Send them an invitation; they become active when they accept it.' }
     await snap.ref.update({ status, is_active: status === 'Active', statusChangedAt: new Date().toISOString() })
     await audit(session, action, { trainerId })
     const uid = snap.data().uid || snap.id

@@ -287,6 +287,10 @@ export async function updateMember(id, updates = {}) {
         if (key in updates) patch[key] = clip(updates[key], 240)
     }
     if ('dob' in updates) patch.dob = updates.dob ? (parseFlexibleDate(updates.dob) || '') : ''
+    if (patch.biometric_id) {
+        const clash = dupes.docs.find(d => d.id !== id && String(d.data().biometric_id || '') === patch.biometric_id)
+        if (clash) return { error: `Device user ID ${patch.biometric_id} is already used by ${clash.data().name || 'another member'}.` }
+    }
     if ('trainer_id' in updates) {
         const res = await resolveTrainer(session.gymId, updates.trainer_id)
         if (res.error) return res
@@ -303,6 +307,7 @@ async function resolveTrainer(gymId, trainerId) {
     if (!trainerId) return { fields: { trainer_id: null, trainer_name: 'Unassigned', trainer_status: null } }
     const tSnap = await getGymScopedDoc('trainers', trainerId, gymId)
     if (!tSnap) return { error: 'The selected trainer does not belong to your gym.' }
+    if (String(tSnap.data().status || '') !== 'Active') return { error: 'Only active trainers can be assigned. This trainer has not accepted the invitation or is suspended.' }
     return { fields: { trainer_id: tSnap.id, trainer_name: tSnap.data().name || 'Trainer', trainer_status: 'Active' }, trainer: { id: tSnap.id, ...tSnap.data() } }
 }
 

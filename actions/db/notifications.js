@@ -5,14 +5,15 @@ import { getSession, getMemberForSession, plain } from '@/lib/server/session'
 
 const LIMIT = 30
 
-async function queryRecent(field, value) {
-    const base = adminDb.collection('notifications').where(field, '==', value)
+async function queryRecent(filters) {
+    let base = adminDb.collection('notifications')
+    for (const [field, op, value] of filters) base = base.where(field, op, value)
     try {
         const snap = await base.orderBy('createdAt', 'desc').limit(150).get()
         return snap.docs
     } catch (e) {
         // Composite index not deployed yet: degrade to an unordered read.
-        console.warn(`notifications: missing index for ${field}+createdAt (${e.code || e.message}). Deploy firestore.indexes.json.`)
+        console.warn(`notifications: missing composite index (${filters.map(f => f[0]).join(', ')}, createdAt). Deploy firestore.indexes.json. (${e.code || e.message})`)
         const snap = await base.limit(300).get()
         return snap.docs
     }
@@ -35,8 +36,8 @@ async function loadVisible(session) {
     let memberId = null
     if (session.role === 'member') memberId = (await getMemberForSession())?.id || null
     const docs = session.role === 'super_admin'
-        ? await queryRecent('targetRole', 'super_admin')
-        : await queryRecent('gymId', session.gymId)
+        ? await queryRecent([['targetRole', '==', 'super_admin']])
+        : await queryRecent([['gymId', '==', session.gymId], ['targetRole', 'in', [session.role, 'all']]])
     return docs
         .map(d => ({ id: d.id, ref: d.ref, ...d.data() }))
         .filter(n => isVisible(n, session, memberId))

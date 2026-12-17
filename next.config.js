@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
-// Force server reboot
 const nextConfig = {
-  eslint: { ignoreDuringBuilds: true },
+  // Lint runs as part of `next build`; the project is JavaScript, so there is no type check to run.
   typescript: { ignoreBuildErrors: true },
   env: {
     TZ: 'Asia/Kolkata', // Force Vercel & Node instances to adhere to standard IST 

@@ -28,15 +28,16 @@ async function parseFile(file) {
     const res = Papa.parse(text, { header: true, skipEmptyLines: 'greedy', transformHeader: h => String(h).trim() })
     return { headers: (res.meta.fields || []).filter(Boolean), rows: res.data }
   }
-  if (ext === 'xlsx' || ext === 'xls') {
-    const XLSX = await import('xlsx')
-    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true })
-    const sheet = wb.Sheets[wb.SheetNames[0]]
-    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' })
-    const headerIndex = matrix.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2)
+  if (ext === 'xls') throw new Error('Old .xls files are not supported. Open the file in Excel or Google Sheets and save it as .xlsx or .csv.')
+  if (ext === 'xlsx') {
+    const { readSheet } = await import('read-excel-file/browser')
+    let matrix
+    try { matrix = await readSheet(file) } catch { throw new Error('This Excel file could not be read. Save it again as .xlsx or .csv and retry.') }
+    const cell = (c) => (c instanceof Date ? (isNaN(c.getTime()) ? '' : c.toISOString().slice(0, 10)) : c === null || c === undefined ? '' : c)
+    const headerIndex = matrix.findIndex(r => r.filter(c => String(cell(c)).trim() !== '').length >= 2)
     if (headerIndex < 0) return { headers: [], rows: [] }
-    const headers = matrix[headerIndex].map((h, i) => String(h).trim() || `Column ${i + 1}`)
-    const rows = matrix.slice(headerIndex + 1).filter(r => r.some(c => String(c).trim() !== '')).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ''])))
+    const headers = matrix[headerIndex].map((h, i) => String(cell(h)).trim() || `Column ${i + 1}`)
+    const rows = matrix.slice(headerIndex + 1).filter(r => r.some(c => String(cell(c)).trim() !== '')).map(r => Object.fromEntries(headers.map((h, i) => [h, cell(r[i])])))
     return { headers, rows }
   }
   throw new Error('Only CSV or XLSX files are supported.')
@@ -106,7 +107,7 @@ export default function ImportClient({ history }) {
 
       {step === 0 && (
         <Card>
-          <input ref={inputRef} type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} data-testid="import-file" />
+          <input ref={inputRef} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} data-testid="import-file" />
           <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]) }}
             className="w-full rounded-2xl border-2 border-dashed border-foreground/15 hover:border-foreground/30 p-8 sm:p-12 text-center transition">
             <UploadCloud className="h-10 w-10 mx-auto text-foreground/40" />
