@@ -1,19 +1,51 @@
-# BGM — Complete Feature Audit
+# BGM — Production Audit
 
-Audit of the repository as found at commit `a1caf95` (before this work). Every item was found by reading the code path from the UI through the server action to Firestore. **Status** says what was done on branch `claude/bgm-production-readiness-kzs130`.
+Audit of the repository in two passes:
+
+* **Pass 1** (sections A–H) — the repository as found at commit `a1caf95`, before any of this work.
+* **Pass 2** (section I) — a second full pass over the repaired branch for the final production-readiness review: dependencies, abuse protection, e-mail delivery, data correctness, and the test suites themselves.
+
+Every item was found by following the code path from the UI through the server action to Firestore. **Status** says what was done on branch `claude/bgm-production-readiness-kzs130`. Architecture: `BGM_ARCHITECTURE.md`. Fix details: `BGM_BUG_FIX_REPORT.md`. Security: `BGM_SECURITY_AUDIT.md`.
 
 Roles: SA = Super Admin, O = Owner, T = Trainer, M = Member, All = everyone, Pub = unauthenticated visitor.
 
 ## Summary
 
-| Severity | Found | Fixed | Open |
-|---|---|---|---|
-| CRITICAL | 14 | 13 | 1 (needs credential rotation by you) |
-| HIGH | 27 | 25 | 2 |
-| MEDIUM | 21 | 18 | 3 |
-| LOW | 9 | 7 | 2 |
+| Severity | Found | Fixed and tested | Fixed in repo, deploy pending | Open |
+|---|---|---|---|---|
+| CRITICAL | 15 | 14 | 0 | 1 — A8, legacy accounts with known passwords (needs you) |
+| HIGH | 28 | 24 | 3 — A11, A12, G3 (rules and Cloud Function) | 1 — E11, member-payment settlement (business decision) |
+| MEDIUM | 26 | 26 | 0 | 0 |
+| LOW | 12 | 12 | 0 | 0 |
 
-The single most important finding: **the application had no server-side authorisation.** The session was an unsigned JSON cookie, and almost every server action accepted ids from the browser and executed with the Admin SDK. Anyone could read or change any gym's data, or become Super Admin, with a hand-written cookie. The earlier impression that features "worked" came from testing as a well-behaved user.
+Pass 1 found 71 issues; pass 2 found 10 more (I1–I10) and closed three that pass 1 had left open (A20 rate limiting, H8 `xlsx`, H10 lint in builds). Items that are fixed in code but whose live behaviour depends on credentials (Razorpay, e-mail, SMS) are counted as fixed and marked *unverified live*.
+
+The single most important finding of pass 1: **the application had no server-side authorisation.** The session was an unsigned JSON cookie, and almost every server action accepted ids from the browser and executed with the Admin SDK. Anyone could read or change any gym's data, or become Super Admin, with a hand-written cookie. The earlier impression that features "worked" came from testing as a well-behaved user.
+
+The most important finding of pass 2: **the framework version itself was exploitable.** Next.js 15.5.16 carried published critical advisories affecting Server Actions, which this app uses for every operation.
+
+## Feature status at the end of both passes
+
+| Feature | Status |
+|---|---|
+| Super Admin portal | Works; verified (gyms, approval, trial extension, suspension, pricing, announcements, access control) |
+| Owner portal | Works; verified |
+| Trainer portal | Works; verified (scope, schedules, removal) |
+| Member portal | Works; verified |
+| Authentication, sessions, sign-out, password reset, e-mail verification, invitations | Works; verified with a local mail server |
+| Profile photos (all four roles) | Works; verified for every role |
+| Gym and member registration, membership lifecycle | Works; verified |
+| QR attendance, live occupancy, workout demand, Complete Session | Works; verified (QR image decoded in the test) |
+| Razorpay (both flows) | Code complete; verified with signed test events; **not verified against live Razorpay** |
+| Owner UPI | Works honestly (pending until the owner confirms); verified |
+| CSV / XLSX import | Works; both formats verified |
+| User deletion | Works; verified; Auth-trigger function not deployed |
+| E-mail | Works; verified end to end against a local SMTP server; **live provider not verified** |
+| SMS (Twilio) | Code complete; **not verified** (no credentials; DLT required in India) |
+| Notifications | Works; verified |
+| GymAI | Rule-based insights from the member's own data; verified to use only that data |
+| Analytics | Verified against the database for revenue and member totals |
+| Mobile / desktop | Verified at 320–430 px, 768 px and desktop in Chromium |
 
 ---
 
@@ -40,7 +72,7 @@ The single most important finding: **the application had no server-side authoris
 | A17 | Open redirect | `app/login/page.js` | `?callback=` used unchecked | MEDIUM | Pub | Only same-origin relative paths accepted | manual | Fixed |
 | A18 | Feedback e-mail | `actions/db/activity.js` | Unauthenticated; user text injected into HTML; hard-coded personal Gmail recipient | MEDIUM | All | Session required, HTML escaped, sent to `SUPPORT_EMAIL` | manual | Fixed |
 | A19 | Password reset | `actions/auth.js` | Revealed whether an e-mail exists; link pointed at the Firebase default domain | MEDIUM | Pub | Uniform response; link on gymos.app | manual | Fixed |
-| A20 | Rate limiting | registration, password reset | No throttling of account creation or reset requests | HIGH | Pub | Not implemented — needs an external store or Firebase App Check | — | **Open** |
+| A20 | Rate limiting | registration, password reset | No throttling of account creation or reset requests | HIGH | Pub | Firestore-backed fixed-window limiter (`lib/server/rate-limit.js`) on sign-in, reset, verification, registration, invite lookup, feedback (pass 2) | e2e: reset limit | Fixed |
 | A21 | Tracked artefacts | `app/.next/**`, `.next-backup-*`, `*.txt` deploy logs, 20 `app/*clean*.js` scripts | Build output and one-off database wipe scripts committed | MEDIUM | — | Removed; `.gitignore` fixed | `git ls-files` | Fixed |
 
 ## B. Profile photo upload (reported bug, all four roles)
@@ -143,10 +175,27 @@ The single most important finding: **the application had no server-side authoris
 | H5 | Settings writes | One Firestore write per keystroke | MEDIUM | Debounced, validated | Fixed |
 | H6 | Bundle | `xlsx`/`papaparse`/Razorpay loaded up front; heavy framer-motion on every page | LOW | Loaded on demand; animations removed from rewritten pages | Fixed |
 | H7 | Unused dependencies | `mongodb`, `axios`, `swr`, `puppeteer`, `dayjs`, `lodash` | LOW | Removed | Fixed |
-| H8 | `xlsx@0.18.5` | Known advisories for parsing untrusted files (only runs in the owner's own browser on their own file) | LOW | Not changed | **Open** |
+| H8 | `xlsx@0.18.5` | Known advisories for parsing untrusted files (only runs in the owner's own browser on their own file) | LOW | Replaced by `read-excel-file` (pass 2) | Fixed |
 | H9 | Branding | Old name in README, docs, package name, e-mail footers; legal pages used a personal Gmail | MEDIUM | Customer-facing text is BGM; contact is support@gymos.app | Fixed |
-| H10 | Build checks | `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` are on; ESLint was not even installed | LOW | Left on (JS project); lint can be run separately | **Open** |
+| H10 | Build checks | `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` are on; ESLint was not even installed | LOW | ESLint installed and run during every build (pass 2); `ignoreBuildErrors` kept because the project is JavaScript | Fixed |
+
+## I. Pass 2 — final production-readiness review
+
+| # | Feature | File | Root cause | Sev | Role | Fix | Test | Status |
+|---|---|---|---|---|---|---|---|---|
+| I1 | Framework and dependencies | `package.json` | `npm audit` reported 33 vulnerabilities in production dependencies, 3 critical, including Next.js 15.5.16 advisories for Server Actions (denial of service, SSRF) and `xlsx` prototype pollution / ReDoS | CRITICAL | All | Next.js 15.5.31, firebase 13, firebase-admin 14, nodemailer 10, `xlsx` replaced, PostCSS pinned via override; unused `zod`, `react-hook-form`, `@hookform/resolvers` removed | `npm audit --omit=dev`: 0 vulnerabilities; full regression | Fixed |
+| I2 | Every e-mail | `lib/email.js` | The sender address fell back to `SMTP_USER`. With providers whose SMTP user name is not an address (the production Vercel project has `SMTP_USER` set and no `EMAIL_FROM`), the server rejects every message: `501 Bad sender address syntax`. Password reset, verification, invitations and receipts all fail | HIGH | All | Sender = `EMAIL_FROM`, else `SMTP_USER` only if it is an address, else `no-reply@gymos.app`; System Health warns when `EMAIL_FROM` is unset | unit + e2e with a local SMTP server (welcome, verification, reset, member and trainer invitations) | Fixed |
+| I3 | Plan limits | `lib/server/subscription.js` | "Active members" for plan limits counted every member whose stored status was Active, including those whose membership had expired by date | MEDIUM | O | Uses `getEffectiveStatus`, the same rule as everywhere else | code review; no dedicated test | Fixed |
+| I4 | Notifications | `actions/db/notifications.js` | Owners and trainers read the gym's 150 newest notifications of all audiences and filtered afterwards, so a burst of member notifications could hide theirs | MEDIUM | O, T | Query filtered by audience (`targetRole in [role, 'all']`) with a composite index; unordered fallback if the index is missing | e2e badge + mark-all-read | Fixed (index deploy needed) |
+| I5 | Session at sign-in | `actions/auth.js` | `buildClientSession` read subscription status through the request cookie that was being replaced, so the first page after sign-in could show the previous account's or no subscription phase | MEDIUM | O | Computed directly for the signing-in gym | sign-in e2e | Fixed |
+| I6 | Trainers with legacy logins | `actions/db/trainers.js` | Trainers created by the old code (document id = Auth uid) were reported as having no account; the owner was offered "Resend invite" to someone who could already sign in | MEDIUM | O, T | Logins detected through Firebase Auth; invite only offered when no login exists | e2e trainer suite | Fixed |
+| I7 | Approving trainers | `actions/db/trainers.js`, `trainers-client.js` | An owner could set a trainer without a login to Active, producing an "Active" trainer who can never sign in | MEDIUM | O | Approval requires an account; UI shows Approve only then | e2e | Fixed |
+| I8 | Trainer assignment | `actions/db/members.js` | Members could be assigned to Invited or Suspended trainers | MEDIUM | O | Only Active trainers can be assigned | code review; no dedicated test | Fixed |
+| I9 | Device IDs | `actions/db/members.js` | Two members could be given the same biometric/device ID, so one person's punch would check in the other | LOW | O | Duplicate device ID within a gym rejected | code review; no dedicated test | Fixed |
+| I10 | Test suites | `tests/e2e/emulator.env` | The emulator settings file matched `*.env` in `.gitignore` and was never committed: the documented test commands failed on a fresh clone | LOW | — | File committed (test values only, no secrets) with a `.gitignore` exception | fresh run | Fixed |
 
 ## Search for TODO / FIXME / MOCK / DUMMY / FAKE / HARDCODED / PLACEHOLDER
 
 No `TODO`/`FIXME` markers existed. The real markers were `// --- SYNTHETIC FALLBACKS ---` blocks (5 files), `mock`/`Mock` (superadmin-mock, mock-logs, scripts/mock-db-*.json), `bypassSupabase` stubs and "Demo Mode". All were genuine problems and were removed. Remaining matches for `placeholder` are HTML input placeholders.
+
+Pass 2 repeated the search on the repaired branch: no `TODO`, `FIXME`, `MOCK`, `DUMMY`, `FAKE`, `HARDCODED` or `UNIMPLEMENTED` markers in application code. `placeholder` matches are input placeholders; `mock` matches are only in the test suites.

@@ -17,8 +17,12 @@ All data access happens on the server through authorised Server Actions using th
 | File | Contents |
 |---|---|
 | `BGM_ARCHITECTURE.md` | How the system is built: structure, collections, auth, payments, attendance, deployment |
-| `BGM_COMPLETE_AUDIT.md` | Every issue found in the audit, with root cause, severity and status |
-| `BGM_FINAL_ENGINEERING_REPORT.md` | What was changed, how it was tested, what is still open and what you need to do |
+| `BGM_FINAL_PRODUCTION_REPORT.md` | **Start here**: readiness verdict, what changed, what is still open |
+| `BGM_PRODUCTION_AUDIT.md` | Every issue found, with root cause, severity and status |
+| `BGM_BUG_FIX_REPORT.md` | Root causes and fixes by workflow |
+| `BGM_SECURITY_AUDIT.md` | Access-control model, security findings, residual risks |
+| `BGM_TEST_REPORT.md` | Test suites, results and what was not tested |
+| `BGM_DEPLOYMENT_CHECKLIST.md` | Ordered launch steps, environment variables, rollback |
 
 ## Running locally
 
@@ -31,14 +35,14 @@ npm run dev
 ## Tests
 
 ```bash
-npm run test:unit            # domain logic, no services needed
+npm test                     # domain logic, e-mail helpers, Server Action guard check; no services needed
 ```
 
 End-to-end tests run a real browser against the Firebase emulators (never a real project):
 
 ```bash
-# terminal 1 (needs firebase-tools and Java)
-firebase emulators:start --only auth,firestore,storage --project demo-bgm
+# terminal 1 (needs Java; firebase-tools 15 works with Java 21, 16 needs Java 25)
+npx firebase-tools@15.36.0 emulators:start --only auth,firestore,storage --project demo-bgm
 
 # terminal 2
 set -a; . tests/e2e/emulator.env; set +a
@@ -49,6 +53,7 @@ set -a; . tests/e2e/emulator.env; set +a
 node tests/e2e/run.mjs          # 33 core flows
 node tests/e2e/trainer.mjs      # trainer invitation, isolation, removal, session revocation
 node tests/e2e/webhook.mjs      # Razorpay webhook: both flows, idempotency, refunds
+node tests/e2e/lifecycle.mjs    # memberships, concurrency, XLSX, e-mail links (local SMTP sink), Super Admin
 node tests/e2e/responsive.mjs   # every portal route at 320–430 px and 768 px
 ```
 
@@ -61,4 +66,4 @@ firebase deploy --only firestore:rules,firestore:indexes,storage
 firebase deploy --only functions
 ```
 
-See `BGM_FINAL_ENGINEERING_REPORT.md` for the full launch checklist and the environment variables (`.env.example`).
+See `BGM_DEPLOYMENT_CHECKLIST.md` for the full launch checklist and the environment variables (`.env.example`).
