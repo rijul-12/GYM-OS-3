@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Activity } from 'lucide-react'
 import { getRecentActivity } from '@/actions/db/activity'
+import { DEFAULT_TIMEZONE } from '@/components/ui-kit'
 
 /** Audited actions for the owner's gym (or the platform, for a Super Admin). */
 export function RecentActivityTimeline({ limit = 10 }) {
@@ -28,7 +29,7 @@ export function RecentActivityTimeline({ limit = 10 }) {
                 <div className="truncate capitalize">{l.actionType}</div>
                 <div className="text-[11px] text-foreground/40">{String(l.actorRole).replace('_', ' ')}{l.gymId ? '' : ''}</div>
               </div>
-              <time className="text-[11px] text-foreground/40 shrink-0">{l.timestamp ? new Date(l.timestamp).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</time>
+              <time className="text-[11px] text-foreground/40 shrink-0">{l.timestamp ? new Date(l.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TIMEZONE }) : ''}</time>
             </li>
           ))}
         </ul>

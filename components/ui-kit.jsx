@@ -80,13 +80,17 @@ export function Field({ label, hint, error, children }) {
 
 export const inputClass = 'w-full h-11 rounded-lg bg-foreground/[0.04] border border-foreground/10 px-3 text-base sm:text-sm outline-none focus:border-foreground/30'
 
-export const formatDate = (d) => {
+// Dates and times are formatted in an explicit timezone, never the runtime's own:
+// the server (UTC on Vercel) and the browser must produce identical text, or React
+// reports a hydration mismatch and the server HTML shows the wrong time.
+export const DEFAULT_TIMEZONE = 'Asia/Kolkata'
+export const formatDate = (d, timeZone = DEFAULT_TIMEZONE) => {
   if (!d) return '—'
-  const dt = new Date(String(d).length === 10 ? `${d}T12:00:00` : d)
-  return isNaN(dt.getTime()) ? '—' : dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  const dt = new Date(String(d).length === 10 ? `${d}T12:00:00Z` : d)
+  return isNaN(dt.getTime()) ? '—' : dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: String(d).length === 10 ? 'UTC' : timeZone })
 }
-export const formatTime = (d) => {
+export const formatTime = (d, timeZone = DEFAULT_TIMEZONE) => {
   const dt = new Date(d)
-  return isNaN(dt.getTime()) ? '—' : dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+  return isNaN(dt.getTime()) ? '—' : dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone })
 }
 export const formatMoney = (n, symbol = '₹') => `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`

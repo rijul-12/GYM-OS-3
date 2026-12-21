@@ -94,7 +94,7 @@ export default function BillingClient({ ctx }) {
                 </div>
                 <a className="mt-2 inline-block text-sm underline sm:hidden" href={`upi://pay?pa=${encodeURIComponent(ctx.upi.upiId)}&pn=${encodeURIComponent(brand.gymName)}&am=${due}&cu=INR`}>Open my UPI app</a>
                 <div className="mt-4"><Field label="UPI reference / UTR (recommended)" hint="Helps your gym find your payment."><input className={inputClass} value={utr} maxLength={30} inputMode="numeric" onChange={e => setUtr(e.target.value)} disabled={ctx.pendingVerification} /></Field></div>
-                <Button variant="outline" disabled={busy || ctx.pendingVerification} onClick={reportUpi} className="w-full h-11 mt-3" data-testid="report-upi">{ctx.pendingVerification ? 'Waiting for your gym to verify' : busy ? 'Submitting…' : 'I have paid — notify my gym'}</Button>
+                <Button variant="outline" disabled={busy || ctx.pendingVerification} onClick={reportUpi} className="w-full min-h-11 h-auto py-2.5 mt-3 whitespace-normal text-center" data-testid="report-upi">{ctx.pendingVerification ? 'Waiting for your gym to verify' : busy ? 'Submitting…' : 'I have paid — notify my gym'}</Button>
                 <p className="text-[11px] text-foreground/40 mt-2">Reporting a transfer does not mark it as paid. Only your gym can confirm it.</p>
               </Card>
             )}

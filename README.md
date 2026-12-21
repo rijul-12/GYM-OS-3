@@ -22,6 +22,7 @@ All data access happens on the server through authorised Server Actions using th
 | `BGM_BUG_FIX_REPORT.md` | Root causes and fixes by workflow |
 | `BGM_SECURITY_AUDIT.md` | Access-control model, security findings, residual risks |
 | `BGM_TEST_REPORT.md` | Test suites, results and what was not tested |
+| `BGM_DEVICE_TEST_REPORT.md` | 20 personas on 20 emulated devices: journeys, bugs found and fixed |
 | `BGM_DEPLOYMENT_CHECKLIST.md` | Ordered launch steps, environment variables, rollback |
 
 ## Running locally
@@ -55,6 +56,7 @@ node tests/e2e/trainer.mjs      # trainer invitation, isolation, removal, sessio
 node tests/e2e/webhook.mjs      # Razorpay webhook: both flows, idempotency, refunds
 node tests/e2e/lifecycle.mjs    # memberships, concurrency, XLSX, e-mail links (local SMTP sink), Super Admin
 node tests/e2e/responsive.mjs   # every portal route at 320–430 px and 768 px
+node tests/e2e/devices.mjs      # 20 personas on 20 emulated devices, real journeys (BGM_DEVICE_TEST_REPORT.md)
 ```
 
 ## Deployment

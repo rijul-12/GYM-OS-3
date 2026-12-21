@@ -1,4 +1,5 @@
 'use client'
+import { formatTime } from '@/components/ui-kit'
 
 /**
  * Workout demand per facility: how many of the members currently in the gym
@@ -52,7 +53,7 @@ export function OccupancyCard({ insideCount = 0, capacity = null, asOf = null })
         </div>
       )}
       <div className="mt-2 text-[11px] text-foreground/40">
-        Unique members checked in{asOf ? ` · updated ${new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+        Unique members checked in{asOf ? ` · updated ${formatTime(asOf)}` : ''}
       </div>
     </div>
   )

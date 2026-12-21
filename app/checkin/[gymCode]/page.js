@@ -135,7 +135,7 @@ export default function CheckinPage({ params }) {
                 <div className="h-20 w-20 rounded-full bg-red-500/10 flex items-center justify-center mb-6 ring-1 ring-red-500/30">
                     <AlertTriangle className="h-10 w-10 text-red-500" />
                 </div>
-                <h1 className="font-display text-2xl font-bold mb-3">Verification Failed</h1>
+                <h1 className="font-display text-2xl font-bold mb-3">{/waiting for approval/i.test(errorMsg) ? 'Not approved yet' : /expired/i.test(errorMsg) ? 'Membership expired' : /no longer valid|invalid/i.test(errorMsg) ? 'QR code not valid' : /network|connection/i.test(errorMsg) ? 'Connection problem' : "Can't check in"}</h1>
                 <p className="text-foreground/60 mb-10 max-w-sm text-[15px] leading-relaxed">{errorMsg}</p>
                 <div className="space-y-3 w-full max-w-xs mx-auto">
                     {errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection') ? (

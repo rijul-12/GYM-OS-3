@@ -15,6 +15,7 @@ All results below are from the final state of branch `claude/bgm-production-read
 | Razorpay webhook | `node tests/e2e/webhook.mjs` | **11 / 11 pass** |
 | Lifecycle, e-mail, Super Admin | `node tests/e2e/lifecycle.mjs` | **24 / 24 pass** |
 | Responsive | `node tests/e2e/responsive.mjs` | **446 checks, 0 problems, 0 page errors** |
+| 20-device matrix | `node tests/e2e/devices.mjs` | **20/20 personas, 35/35 steps, 112 page checks clean** — see `BGM_DEVICE_TEST_REPORT.md` |
 
 **Failed tests: none on the final build.** No tests were removed or skipped. Two test-only changes were made, both making a check wait for something real rather than racing it: the responsive suite now clicks the *visible* menu button (the production build briefly keeps the previous page hidden in the DOM), and the trainer suite waits up to 15 s for the redirect after a trainer is removed (the redirect arrives in the streamed response).
 

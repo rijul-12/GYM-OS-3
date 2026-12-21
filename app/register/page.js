@@ -123,7 +123,9 @@ function RegisterContent() {
 
             setStep('success')
         } catch (err) {
-            setError(err.message || 'Registration failed')
+            // A dropped connection surfaces as a browser TypeError ("Failed to fetch"); say what happened instead.
+            const offline = err instanceof TypeError || /failed to fetch|network|load failed/i.test(err.message || '')
+            setError(offline ? "Couldn't reach BGM — check your internet connection and tap the button again." : (err.message || 'Registration failed'))
             setShake(s => s + 1)
         } finally {
             setLoading(false)

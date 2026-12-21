@@ -303,6 +303,8 @@ await step('Super Admin extends a trial (audited) and suspends a gym (owner lock
   await row.getByRole('button', { name: 'Suspend' }).click()
   await a.page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click(); await a.page.getByText('Gym suspended').waitFor({ timeout: 30000 })
   await go(p.page, `${BASE}/dashboard`)
+  // The redirect can arrive in the streamed response, so allow the client a moment to follow it.
+  await p.page.waitForURL(u => new URL(u).pathname === '/login', { timeout: 15000 }).catch(() => { })
   assert(new URL(p.page.url()).pathname === '/login', `suspended owner still in: ${p.page.url()}`)
   await p.ctx.close()
 })
