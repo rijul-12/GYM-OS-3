@@ -49,7 +49,7 @@ The new Amplify has monthly plans. **When an allowance runs out, the site stops,
 
 Every BGM page is rendered on the server, so a compute pause means every BGM page fails until the month resets.
 
-Measured locally: a first visit costs about **27** CDN requests, and each later page about **5**, because scripts are cached by the browser. A member's check-in (open link, check in, finish) is roughly 15–25 requests. No BGM screen polls the server on a timer; live updates come from Firebase directly and don't count. A rough guide:
+Measured locally: a first visit costs about **27** CDN requests, and each later page about **5**, because scripts are cached by the browser. A member's check-in (open link, check in, finish) is roughly 15–25 requests. **Correction (26 Dec 2026): eight BGM screens do poll.** Live Traffic re-fetches every 15 s, the owner dashboard and live views every 20 s, and payments, attendance logs, the trainer home and the member portal every 30 s, while they are visible. One Live Traffic screen left open 14 hours a day makes about 100,000 requests a month. This earlier version of the guide said no screen polled; that was wrong. Replacing polling with push updates is part of the full AWS move (`BGM_AWS_REALTIME_ARCHITECTURE.md`). A rough guide:
 
 - **1 million requests ≈ 1,500 check-in visits a day**, before owners' and trainers' use.
 - **3 million ≈ 4,500 a day.**
