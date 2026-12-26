@@ -1,0 +1,42 @@
+# Daily BGM job (subscription and membership reminders, auto check-out of
+# abandoned sessions) for hosts without a built-in scheduler, such as AWS
+# Amplify Hosting. On Vercel, vercel.json already schedules the same endpoint.
+#
+# Off until you turn it on. In GitHub: Settings > Secrets and variables > Actions
+#   - Variables: BGM_CRON_URL = https://gymos.app/api/cron/subscriptions
+#   - Secrets:   BGM_CRON_SECRET = the same value as CRON_SECRET on the host
+# While BGM_CRON_URL is unset, the scheduled run does nothing.
+# The endpoint is safe to call twice in a day, so an overlap during the move
+# from Vercel does not send duplicate reminders.
+name: Daily BGM job
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 01:30 UTC = 07:00 IST, the same time as vercel.json
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the BGM daily job
+        env:
+          URL: ${{ vars.BGM_CRON_URL }}
+          SECRET: ${{ secrets.BGM_CRON_SECRET }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "BGM_CRON_URL is not set; nothing to do."
+            exit 0
+          fi
+          if [ -z "$SECRET" ]; then
+            echo "::error::BGM_CRON_SECRET is not set."
+            exit 1
+          fi
+          code=$(curl -sS -o response.json -w '%{http_code}' --max-time 120 \
+            -H "Authorization: Bearer $SECRET" "$URL")
+          echo "HTTP $code"
+          cat response.json; echo
+          [ "$code" = "200" ] || { echo "::error::The daily job returned HTTP $code"; exit 1; }
