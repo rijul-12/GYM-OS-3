@@ -23,6 +23,7 @@ All data access happens on the server through authorised Server Actions using th
 | `BGM_SECURITY_AUDIT.md` | Access-control model, security findings, residual risks |
 | `BGM_TEST_REPORT.md` | Test suites, results and what was not tested |
 | `BGM_DEVICE_TEST_REPORT.md` | 20 personas on 20 emulated devices: journeys, bugs found and fixed |
+| `BGM_AWS_AMPLIFY_MIGRATION.md` | Moving hosting to AWS Amplify Hosting: compatibility, `amplify.yml`, variables, DNS, rollback |
 | `BGM_DEPLOYMENT_CHECKLIST.md` | Ordered launch steps, environment variables, rollback |
 
 ## Running locally
@@ -61,7 +62,7 @@ node tests/e2e/devices.mjs      # 20 personas on 20 emulated devices, real journ
 
 ## Deployment
 
-Vercel builds and serves the app. Firebase rules, indexes and the Auth-deletion function are deployed separately:
+Vercel builds and serves the app (AWS Amplify Hosting is prepared as an alternative: `amplify.yml`, see `BGM_AWS_AMPLIFY_MIGRATION.md`). Firebase rules, indexes and the Auth-deletion function are deployed separately:
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes,storage

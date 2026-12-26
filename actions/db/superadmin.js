@@ -94,6 +94,9 @@ export async function getPlatformHealth() {
 
     checks.push({ name: 'Daily cron (reminders, auto check-out)', ok: !!process.env.CRON_SECRET, detail: process.env.CRON_SECRET ? 'CRON_SECRET configured' : 'Missing: CRON_SECRET' })
     checks.push({ name: 'Auth deletion webhook', ok: !!process.env.FIREBASE_WEBHOOK_SECRET, detail: process.env.FIREBASE_WEBHOOK_SECRET ? 'Secret configured (requires the Cloud Function to be deployed)' : 'Missing: FIREBASE_WEBHOOK_SECRET' })
+    const { clientIpInfo } = await import('@/lib/server/rate-limit')
+    const ipInfo = await clientIpInfo()
+    checks.push({ name: 'Client IP for rate limiting', ok: ipInfo.source !== 'none', detail: ipInfo.source === 'none' ? 'No client IP header reached the app; per-IP limits are not applied' : `Read from ${ipInfo.source}: ${ipInfo.ip} (should be your own IP)` })
     checks.push({ name: 'Public URL for e-mail links', ok: true, detail: process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'Default: https://gymos.app' })
     return { checks, checkedAt: new Date().toISOString() }
 }

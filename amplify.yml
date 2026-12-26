@@ -1,0 +1,30 @@
+# Build settings for AWS Amplify Hosting (Next.js SSR on Amplify Hosting compute).
+# Vercel ignores this file; vercel.json is still used there.
+# See BGM_AWS_AMPLIFY_MIGRATION.md for the console setup this depends on.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # Amplify runs the server on the Node.js major version used for the build.
+        # BGM is tested on Node.js 22 (Amplify supports 20, 22 and 24).
+        - nvm install 22
+        - nvm use 22
+        - node --version
+        - npm ci
+    build:
+      commands:
+        - nvm use 22
+        # Amplify gives console variables to the build only. Copy the ones the
+        # server needs into .env.production (git-ignored) so they exist at runtime.
+        # Fails the build, naming the variable, if a required one is missing.
+        - node scripts/amplify-write-env.mjs
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*

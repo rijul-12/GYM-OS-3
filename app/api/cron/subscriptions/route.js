@@ -11,7 +11,9 @@ export const dynamic = 'force-dynamic'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Daily job (Vercel Cron, see vercel.json):
+// Daily job. On Vercel it is triggered by Vercel Cron (vercel.json); on other
+// hosts by an external scheduler (see .github/workflows/daily-cron.yml).
+// Every step is safe to run more than once a day:
 //   1. BGM subscription / trial reminders to gym owners and expiry flagging
 //   2. Membership expiry reminders to members (7, 3 and 1 day before)
 //   3. Auto check-out of abandoned sessions
@@ -53,6 +55,11 @@ export async function GET(req) {
             body = `<p>Your BGM ${what} has ended and your account is now read-only. Renew to continue managing members, attendance and payments.</p>`
             await notify({ gymId: doc.id, targetRole: 'owner', title: 'Subscription expired', message: `Your BGM ${what} has ended. Renew to restore full access.`, url: '/dashboard/subscription' })
         } else if ([14, 7, 3, 1].includes(daysRemaining)) {
+            // A second run on the same day (scheduler retry, two schedulers during a
+            // hosting move) must not send the same reminder twice.
+            const marker = `${what}:${target}:${daysRemaining}`
+            if (data.lastOwnerReminder === marker) continue
+            await doc.ref.update({ lastOwnerReminder: marker, lastOwnerReminderAt: new Date().toISOString() })
             subject = `Your BGM ${what} ends in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'}`
             body = `<p>Your BGM ${what} for <strong>${escapeHtml(gym.gymName || gym.name || 'your gym')}</strong> ends in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'}. Renew now to avoid your account becoming read-only.</p>`
             await notify({ gymId: doc.id, targetRole: 'owner', title: `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} left`, message: `Your BGM ${what} ends soon.`, url: '/dashboard/subscription' })

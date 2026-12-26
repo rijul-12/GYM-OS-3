@@ -116,6 +116,8 @@ check('member without a record gets a clear message on every portal page', shown
 // A suspended gym loses access immediately.
 await db.collection('gyms').doc(gymId).update({ status: 'Suspended' })
 await go(op, `${BASE}/dashboard`)
+// The sign-out redirect can finish after the page loads; wait for it rather than racing it.
+await op.waitForURL(u => new URL(u).pathname === '/login', { timeout: 15000 }).catch(() => {})
 check('suspending a gym ends the owner\'s session at once (no redirect loop)', new URL(op.url()).pathname === '/login', op.url())
 await db.collection('gyms').doc(gymId).update({ status: 'Active' })
 
