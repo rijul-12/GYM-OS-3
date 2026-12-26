@@ -38,8 +38,26 @@ function readClaims(token) {
     }
 }
 
+// Write freeze for a data migration or a rollback (BGM_AWS_ROLLBACK_PLAN.md).
+// With MAINTENANCE_MODE=on every page and API answers 503, so nothing can be
+// written; Razorpay and other callers retry later. Set it, then redeploy.
+const MAINTENANCE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BGM is being upgraded</title><style>body{font-family:system-ui,sans-serif;background:#0b0b0f;color:#f4f4f5;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}p{color:#a1a1aa;max-width:28rem;line-height:1.5}</style></head><body><main><h1>BGM is being upgraded</h1><p>We'll be back in a few minutes. Nothing you've saved is affected. Please try again shortly.</p></main></body></html>`
+
+export function maintenanceResponse(request) {
+    if (process.env.MAINTENANCE_MODE !== 'on') return null
+    const headers = { 'retry-after': '600', 'cache-control': 'no-store' }
+    if (request.nextUrl.pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'BGM is being upgraded. Please retry shortly.' }, { status: 503, headers })
+    }
+    return new NextResponse(MAINTENANCE_HTML, { status: 503, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } })
+}
+
 export function middleware(request) {
+    const frozen = maintenanceResponse(request)
+    if (frozen) return frozen
     const { pathname } = request.nextUrl
+    // API routes pass through the freeze check only.
+    if (pathname.startsWith('/api/')) return NextResponse.next()
     const token = request.cookies.get(SESSION_COOKIE)?.value
     const session = token ? readClaims(token) : null
 
@@ -81,5 +99,5 @@ export function middleware(request) {
 }
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images|manifest.webmanifest).*)'],
+    matcher: ['/((?!_next/static|_next/image|favicon.ico|images|manifest.webmanifest).*)'],
 }
