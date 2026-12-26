@@ -1,57 +1,66 @@
-# BGM — Moving hosting from Vercel to AWS Amplify Hosting
+# BGM — Moving hosting from Vercel to the new AWS Amplify
 
-Scope: **hosting only.** Firebase Authentication, Cloud Firestore, Firebase Storage, Razorpay, e-mail and SMS stay exactly as they are. Nothing in this change touches the Firebase project, its data or its rules.
+Scope: **hosting only.** Firebase Authentication, Cloud Firestore, Firebase Storage, Razorpay, e-mail and SMS stay as they are. Nothing in this change touches the Firebase project, its data or its rules. BGM doesn't use an Amplify backend (Amplify's own database and sign-in), and you shouldn't add one.
 
-Status (26 Dec 2026): **the repository is prepared and the build was rehearsed locally. Nothing has been deployed to AWS.** No AWS account was available to this work, so every statement about how BGM behaves *on Amplify itself* is taken from AWS's documentation and is marked "verify after the first deploy" where it matters. Vercel is untouched and remains the rollback.
+Status (26 Dec 2026): **the repository is prepared, and AWS's own Next.js adapter was run on BGM locally, on Node.js 24.** The output was then served the way Amplify serves it, and every test suite passes against it. **Nothing has been deployed to AWS**: no AWS account was available. Anything about the live AWS service comes from AWS's documentation (read 26 Dec 2026) and is marked "verify after the first deploy" where it matters. Vercel is untouched and remains the rollback.
 
----
-
-## 1. Which Amplify — read this first
-
-AWS now has **two** products with "Amplify" in the name, and the documentation was reorganised recently:
-
-| | **Amplify Hosting** (classic) — *what you asked for* | **"The new AWS Amplify"** |
-|---|---|---|
-| Docs | docs.aws.amazon.com/amplify/hosting/userguide | docs.aws.amazon.com/amplify/latest/userguide |
-| Config file | `amplify.yml` | `amplify.jsonc` + `aws amplifygen3` CLI |
-| Next.js versions | 12 through 15 | 15.5.15 and later (16.2+ recommended) |
-| Server settings at runtime | Only by writing them into `.env.production` during the build; AWS warns that anyone with access to the deployment artifacts can read them | Real runtime variables and secrets (`process.env`, values can't be read back) |
-| Streaming (loading screens) | Not supported — pages arrive in one piece | Supported |
-| On-demand revalidation | Not supported | Supported |
-| Request body limit | Not documented | 6 MB |
-| SSR timeout | Not documented | 60 s (middleware 10 s) |
-| Scheduled jobs (cron) | None | None documented |
-| AWS's own advice | "We recommend using the latest AWS Amplify for new web app deployments." | — |
-
-**This preparation targets classic Amplify Hosting with `amplify.yml`, as requested.** BGM is compatible with it (section 2). The new AWS Amplify would handle secrets more cleanly and is what AWS recommends for new apps, so it is worth considering. It needs a different config file (`amplify.jsonc`) and the `aws amplifygen3` CLI, its free plan allows one deployment at a time, and BGM has not been tried on it. Tell me if you want that path instead; the code changes below work on both.
+"The new AWS Amplify" (also called Amplify Gen 3) is a different product from the older **Amplify Hosting**. It is configured with `amplify.jsonc` and the `aws amplifygen3` command-line tool, and its docs are at docs.aws.amazon.com/amplify/latest/userguide. AWS recommends it for new apps.
 
 ---
 
-## 2. Compatibility findings (classic Amplify Hosting)
+## 1. Compatibility findings
 
-What BGM uses, checked against the current Amplify Hosting docs:
+| BGM uses | New AWS Amplify (docs) | What I checked locally | Result |
+|---|---|---|---|
+| Next.js **15.5.31** | 15.5.15 and later supported; 16.2+ recommended | Adapter build succeeded | ✅ |
+| Node.js (tested on 22) | Everything builds and runs on **Node.js 24**; no other choice | `npm ci` + adapter build + all suites on Node 24.24.0; manifest says `NodeJs-24.x` | ✅ |
+| App Router, Server Components, Server Actions | Supported; "server-rendered pages, API routes, and server actions run in one compute function" | All suites pass through the adapter's server function | ✅ |
+| `middleware.js` (default runtime, cookie redirects) | Supported on 15.5 with the edge runtime; runs in a separate function **before** the cache; 10 s limit | Ran AWS's middleware function: signed-out redirect, wrong-role redirect, cookie clearing all correct | ✅ |
+| Middleware matcher (skips `api`, `_next/static`, `_next/image`, images, favicon, manifest) | Matcher decides which requests pay for a middleware call | Carried into the manifest unchanged | ✅ No change needed |
+| Streaming / `loading.js` skeletons | Supported ("response streaming") | Adapter keeps streaming (`compress:false` patch) | ✅ |
+| `revalidatePath` (55 calls) | On-demand revalidation supported | Pages are all dynamic and `no-store`, so nothing is cached at the edge anyway | ✅ |
+| Security headers in `next.config.js` `headers()` | Applied at the edge; a `has`/`missing` rule would fail the build | BGM has none of those; the manifest contains all six headers | ✅ |
+| `output: 'standalone'` | "No change to your next.config file" | The adapter uses the standalone server itself | ✅ Keep it |
+| `next/image` (Pexels, Firebase Storage) | Image optimization supported | Remote patterns carried into the manifest | ✅ Verify one image after deploy |
+| Uploads through Server Actions up to 4 MB | Request body limit **6 MB** | — | ✅ |
+| Slowest request | SSR timeout **60 s**; middleware 10 s | The daily job declares `maxDuration = 60` already | ✅ |
+| Server memory | 2,048 MB per invocation | — | ✅ |
+| Build output | 512 MB per function; ≤ 10,000 files and ≤ 1 GB extracted | **53 MB, 2,273 files** | ✅ |
+| Edge-runtime routes | Not supported | BGM has none | ✅ |
+| Server settings at runtime | Real runtime variables and **secrets** via `process.env` | Server read every setting from its runtime environment | ✅ No build trick needed |
+| Variable size | **All names + values in one environment ≤ 4 KB** | Estimated ~3 KB for BGM (the private key alone is ~1.7 KB) | ⚠️ Fits, but there's little room left |
+| Vercel Cron (`vercel.json`) | No scheduler for apps without an Amplify backend | — | ⚠️ Replaced by GitHub Actions (section 6) |
+| Client IP for rate limits | Not documented | Code now prefers `cloudfront-viewer-address` | ⚠️ Verify on System Health after deploy |
+| npm 11 (ships with Node 24) | — | It skips two dependency install scripts (`@firebase/util`, `protobufjs`); both are harmless here: one only acts when `FIREBASE_WEBAPP_CONFIG` is set, the other only prints version warnings | ✅ |
 
-| BGM uses | Amplify Hosting | Result |
-|---|---|---|
-| Next.js **15.5.31**, App Router, Server Components | "Next.js versions 12 through 15", "Next.js 13 app directory" supported | ✅ Compatible |
-| Server Actions (all writes go through them) | Not listed as unsupported; they are part of the app directory | ✅ Expected to work — **verify after first deploy** (sign-in, add member, check-in) |
-| `middleware.js` (cookie-based redirects, default runtime, no Node-only APIs) | "Middleware" supported; "Edge API Routes" unsupported | ✅ BGM has no Edge API routes. Verify: signed-out visit to `/dashboard` must redirect to `/login` |
-| 6 API routes (`/api/...`), all Node runtime | API routes supported | ✅ |
-| `loading.js` skeletons / Suspense (streaming) | "Next.js streaming" unsupported | ⚠️ Works, but each page is sent in one piece: no skeleton on first load, and slow pages feel slower. No code change needed |
-| `revalidatePath` in Server Actions (55 calls) | On-demand ISR unsupported | ✅ No effect expected: every page is dynamic (`force-dynamic` root layout) and was confirmed to send `Cache-Control: private, no-cache, no-store`, so nothing is cached server-side to revalidate. The refresh after an action is done by Next.js itself |
-| `unstable_after` / `after()` | Unsupported | ✅ Not used |
-| `next/image` (login and register pages, Pexels and Firebase Storage images) | Supported, Sharp installed automatically, output ≤ 4.3 MB | ✅ |
-| `headers()` in next.config.js (security headers, no `has`/`missing` conditions) | Supported (conditional rules are the documented exception) | ✅ Verify headers on first deploy |
-| `output: 'standalone'` | Not mentioned as required or forbidden | ⚠️ Left unchanged (Vercel ignores it). If the first Amplify build fails on size or startup, removing this line is the first thing to try |
-| Build output (without `.next/cache`) | SSR build output limit 220 MB | ✅ 124 MB measured locally |
-| Largest response | 5.72 MB | ✅ Pages and API responses are far smaller |
-| Profile photo / import uploads through Server Actions, up to 4 MB (`bodySizeLimit: '4mb'`) | Not documented for classic | ⚠️ Verify: upload a profile photo and import a few hundred CSV rows after the first deploy |
-| Node.js | Runtime matches the build's Node major; 20, 22, 24 supported; 18 and older blocked | ✅ Pinned to Node 22 (what BGM is tested on) |
-| Vercel Cron (`vercel.json`) | No scheduler | ⚠️ Replaced — see section 6 |
-| Server settings at runtime | Only via `.env.production` written at build | ⚠️ Handled by a new build step — see section 4 |
-| Client IP for rate limits (`x-forwarded-for`) | Not documented. CloudFront *appends* to a browser-supplied `x-forwarded-for`, so its first entry can be forged | ⚠️ Fixed in code — see section 3 |
+**Nothing blocks hosting BGM on the new AWS Amplify.** The real risk is the plan limits in section 2, not compatibility.
 
-**Nothing found that blocks hosting BGM on Amplify Hosting.** The open questions are marked "verify" and are covered by the test list in section 10.
+## 2. Plan and cost — read before going live
+
+The new Amplify has monthly plans. **When an allowance runs out, the site stops, not just slows:**
+
+| | Basic (free) | Pro ($20/mo) | Pro Plus ($45/mo) |
+|---|---|---|---|
+| Compute (server rendering, middleware, **and builds**) | 5 vCPU-hours | 100 vCPU-hours | 150 vCPU-hours |
+| CDN requests | 1 million | 1 million | 10 million |
+| Data transfer | 100 GB | 1 TB | 50 TB |
+| When compute runs out | **Server rendering pauses** and builds are blocked until the month resets | Same, unless overage is on (paid, with a cap you set) | Same as Pro |
+| When CDN requests run out | **Website stops being served** above 1 M | Stops above **3 M** (or 3 months over) | Stops above 30 M |
+
+Every BGM page is rendered on the server, so a compute pause means every BGM page fails until the month resets.
+
+Measured locally: a first visit costs about **27** CDN requests, and each later page about **5**, because scripts are cached by the browser. A member's check-in (open link, check in, finish) is roughly 15–25 requests. No BGM screen polls the server on a timer; live updates come from Firebase directly and don't count. A rough guide:
+
+- **1 million requests ≈ 1,500 check-in visits a day**, before owners' and trainers' use.
+- **3 million ≈ 4,500 a day.**
+
+**Recommendation:**
+- Basic is fine for staging.
+- Use **Pro for production**, turn on **overage with a cap** so compute can't pause the site, and watch usage in the console.
+- Each build uses compute too. To avoid double builds of each commit on a pull request, run `aws amplifygen3 env edit --deploy-on-push disable --env preview`.
+- Move to Pro Plus before CDN requests approach 3 million a month.
+
+Runtime logs go to CloudWatch and **never expire by default**, so their storage cost grows. Set a retention period (for example 30 days) on the log group `/aws/amplifygen3/bgm/<environment>/runtime-logs.local`.
 
 ---
 
@@ -59,241 +68,241 @@ What BGM uses, checked against the current Amplify Hosting docs:
 
 | File | Change | Why |
 |---|---|---|
-| `amplify.yml` (new) | Build spec: Node 22 via nvm, `npm ci`, runtime-settings step, `npm run build`, `baseDirectory: .next`, cache for `node_modules` and `.next/cache` | Amplify reads this from the repository root; Vercel ignores it |
-| `scripts/amplify-write-env.mjs` (new) | Writes the server settings BGM uses into `.env.production` at build time | See section 4 |
-| `lib/server/client-ip.js` (new), `lib/server/rate-limit.js` | Client IP now prefers `cloudfront-viewer-address` (set by CloudFront itself, can't be forged), then `x-forwarded-for`, then `x-real-ip` | On CloudFront a visitor could otherwise send a fake `x-forwarded-for` and dodge per-IP limits on sign-in, password reset and invite lookups. No change on Vercel, where that header is absent |
-| `actions/db/superadmin.js` | System Health shows which header the client IP was read from, and the IP | Lets you confirm the item above on the real Amplify deployment |
-| `app/api/cron/subscriptions/route.js` | Owner trial/subscription reminders (14, 7, 3, 1 days) are recorded and not sent twice | The job could send the same reminder twice if run twice in a day (a scheduler retry, or Vercel and the new scheduler both running during the move). Member reminders already had this guard |
-| `.github/workflows/daily-cron.yml` (new) | Daily call to the job at 01:30 UTC; **does nothing until you set `BGM_CRON_URL`** | Amplify has no cron (section 6) |
-| `tests/unit/hosting.test.mjs` (new) | 6 tests: client IP order and IPv6, settings file round trip, missing-setting and secret-name failures | |
-| `tests/e2e/trainer.mjs` | Waits for the sign-out redirect before checking it (same fix the lifecycle suite already had) | The check raced the redirect |
-| `BGM_AWS_AMPLIFY_MIGRATION.md` (new) | This document | |
+| `amplify.jsonc` (new) | App `bgm`: install `npm ci`; build `npx @aws-amplifygen3/adapter-nextjs`; output `.amplify`; environments `production` and `preview` | AWS's documented setup for Next.js. No `next.config.js` change |
+| `.gitignore` | `/.amplify/` | Build output |
+| `lib/server/client-ip.js` (new), `lib/server/rate-limit.js` | Client IP: `cloudfront-viewer-address` first, then `x-forwarded-for`, then `x-real-ip` | Behind CloudFront a browser can forge the first `x-forwarded-for` entry and dodge per-IP limits. No change on Vercel |
+| `actions/db/superadmin.js` | System Health shows which header the client IP came from | To confirm the item above on the real deployment |
+| `app/api/cron/subscriptions/route.js` | Owner trial/subscription reminders aren't sent twice when the job runs twice in a day | Retries, or Vercel and the new scheduler overlapping during the move |
+| `.github/workflows/daily-cron.yml` (new) | Daily call at 01:30 UTC; **does nothing until `BGM_CRON_URL` is set** | Replaces Vercel Cron (section 6) |
+| `tests/unit/hosting.test.mjs` (new) | 3 client-IP tests | |
+| `tests/e2e/trainer.mjs` | Waits for the sign-out redirect before checking it | The check raced the redirect |
+| `BGM_AWS_AMPLIFY_MIGRATION.md` | This document | |
 
-Not changed: `vercel.json`, `next.config.js`, Firebase config, Firestore/Storage rules, `.env.example`. The privacy page still says the app is hosted on Vercel; change it on the day production moves (see section 11).
+The earlier classic-Amplify files (`amplify.yml`, `scripts/amplify-write-env.mjs`) were removed: the new Amplify has real runtime variables, so they aren't needed.
+
+Not changed: `vercel.json`, `next.config.js`, `middleware.js`, Firebase config and rules, `.env.example`. The privacy page says BGM is hosted on Vercel; change it on the day production moves (section 11).
 
 ---
 
-## 4. Build configuration and runtime settings
+## 4. Build configuration
 
-`amplify.yml`:
-
-```yaml
-version: 1
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - nvm install 22
-        - nvm use 22
-        - node --version
-        - npm ci
-    build:
-      commands:
-        - nvm use 22
-        - node scripts/amplify-write-env.mjs
-        - npm run build
-  artifacts:
-    baseDirectory: .next
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - node_modules/**/*
-      - .next/cache/**/*
+```jsonc
+{
+  "name": "bgm",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": { "production": {}, "preview": {} }
+}
 ```
 
-**Why the extra script.** Amplify Hosting passes console environment variables to the build but not to the running server. AWS's documented fix is `env | grep -e NAME >> .env.production`. That one-liner is unsafe for BGM:
-
-- It breaks the multi-line `FIREBASE_PRIVATE_KEY`.
-- Next.js expands `$` signs in `.env` files, so a password containing `$` would be changed.
-- A loose pattern copies variables the server doesn't need.
-
-`scripts/amplify-write-env.mjs` instead:
-
-- writes only the variables BGM reads (the allowlist in section 5), never `env` wholesale;
-- reads the file back with Next.js's own loader (`@next/env`) and checks every value arrives unchanged, trying another quoting style if one doesn't;
-- **stops the build** with the variable's name if a required Firebase setting is missing, if a value can't be passed safely, or if a secret-looking variable has a `NEXT_PUBLIC_` name (those are copied into every visitor's browser);
-- never prints a value, and leaves no file behind when it fails. `.env.production` is git-ignored.
-
-**What AWS warns about this method:** "any user with access to deployment artifacts can read them." The values never reach browsers: only `NEXT_PUBLIC_` names do, and those are public by design. They are readable by people who can download build artifacts in your AWS account. Keep AWS account access to the people who are already allowed to see the Vercel settings. The new AWS Amplify (section 1) avoids this.
+- The adapter runs `next build` (including lint) and writes `.amplify/`. Locally it took **55 seconds**.
+- Build caching is on by default.
+- The app name `bgm` must be unique in your AWS account. If it's taken, change `name` here and in the commands below.
+- `aws amplifygen3 create` and `aws amplifygen3 local init` rewrite this file and drop its comments. Check it after running either.
+- A build fails visibly if `next build` fails, for example on a lint error. Nothing is deployed in that case and the previous deployment keeps serving.
 
 ---
 
 ## 5. Environment variables
 
-Set these in **Amplify console → your app → Hosting → Environment variables**. Copy the values from Vercel. Vercel won't show values marked *Sensitive*, so you need the originals: the Firebase service-account JSON, the SMTP password, and so on.
+The new Amplify gives variables to both the build and the running server, and supports real **secrets** whose values can't be read back. Each variable belongs to one environment (`production` or `preview`). In the console you can tick both when adding.
 
-| Variable | Kind | Required | Notes |
-|---|---|---|---|
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Public (in browser) | **Yes** | Same as Vercel |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Public | **Yes** | Same as Vercel |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Public | **Yes** | Same as Vercel |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Public | **Yes** | Same as Vercel |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | Public | **Yes** | Same as Vercel |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Public | No | Same as Vercel |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public | For payments | Razorpay **key id** only, never the secret |
-| `FIREBASE_PROJECT_ID` | Server | **Yes** | |
-| `FIREBASE_CLIENT_EMAIL` | Server, sensitive | **Yes** | From the service-account JSON |
-| `FIREBASE_PRIVATE_KEY` | **Secret** | **Yes** | The `private_key` value. Either real line breaks or `\n` sequences work |
-| `APP_URL` | Server | Recommended | Base of every e-mail link. Staging: the Amplify URL, e.g. `https://main.d1abc.amplifyapp.com`. Production: `https://gymos.app` (also the default when unset) |
-| `EMAIL_FROM` | Server | Recommended | Same value as on Vercel |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER` | Server | For e-mail via SMTP | **`SMTP_PORT` must be 465 or 587, not 25**: AWS compute blocks outbound port 25 |
-| `SMTP_PASS` | **Secret** | For e-mail via SMTP | |
-| `RESEND_API_KEY` | **Secret** | Alternative to SMTP | Not set on Vercel today |
-| `SUPPORT_EMAIL` | Server | No | Defaults to `support@gymos.app` |
-| `RAZORPAY_KEY_SECRET` | **Secret** | For payments | Never give it a `NEXT_PUBLIC_` name (the build refuses) |
-| `RAZORPAY_WEBHOOK_SECRET` | **Secret** | For payments | Must match the webhook secret in the Razorpay dashboard |
-| `TWILIO_ACCOUNT_SID` | Server | For SMS | |
-| `TWILIO_AUTH_TOKEN` | **Secret** | For SMS | |
-| `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_PHONE_NUMBER` | Server | For SMS | |
-| `CRON_SECRET` | **Secret** | **Yes** for the daily job | Use the same value as Vercel, or a new random one — but then use the new one in GitHub (section 6) too |
-| `FIREBASE_WEBHOOK_SECRET` | **Secret** | For account-deletion cleanup | Must equal the Cloud Function's `BGM_WEBHOOK_SECRET` |
+**Console:** Amplify console → app `bgm` → **Environment variables** → **Add** → **Manual**. Enter key and value, tick **Secret** where the table says so, choose the environments, then **Save**, then **Redeploy**.
 
-Do **not** set `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIREBASE_STORAGE_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`; they are for local tests only. Don't add `NODE_ENV` either; the build sets it.
+**CLI**, for a secret:
 
-Amplify lets a variable apply to all branches or be overridden per branch. Use an override when staging and production need different values, such as `APP_URL`.
+```bash
+aws amplifygen3 var set RAZORPAY_KEY_SECRET --secret --env production
+```
 
-After the first deploy, **Super Admin → System Health** lists any variable the running server can't see, by name. That is the check that the build step worked.
+For a plain variable:
+
+```bash
+aws amplifygen3 var set APP_URL https://gymos.app --env production
+```
+
+Without `--env`, the command applies to `preview`. Changes take effect on the next deployment.
+
+| Variable | Kind | Secret? | Required | Notes |
+|---|---|---|---|---|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Public (in browser) | No | **Yes** | Same as Vercel |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Public | No | **Yes** | |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Public | No | **Yes** | |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Public | No | **Yes** | |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | Public | No | **Yes** | |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Public | No | No | |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public | No | For payments | Key **id** only |
+| `FIREBASE_PROJECT_ID` | Server | No | **Yes** | |
+| `FIREBASE_CLIENT_EMAIL` | Server | Yes | **Yes** | From the service-account JSON |
+| `FIREBASE_PRIVATE_KEY` | Server | **Yes** | **Yes** | Paste the `private_key` value as it appears in the JSON file, on one line with `\n` sequences. BGM converts them |
+| `APP_URL` | Server | No | Recommended | Base of all e-mail links. Production: `https://gymos.app`. Preview: the preview URL Amplify prints |
+| `EMAIL_FROM` | Server | No | Recommended | Same value as on Vercel |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER` | Server | No | For SMTP e-mail | **`SMTP_PORT` must be 465 or 587**; AWS compute normally blocks port 25 |
+| `SMTP_PASS` | Server | **Yes** | For SMTP e-mail | |
+| `RESEND_API_KEY` | Server | **Yes** | Alternative to SMTP | |
+| `SUPPORT_EMAIL` | Server | No | No | Defaults to `support@gymos.app` |
+| `RAZORPAY_KEY_SECRET` | Server | **Yes** | For payments | Never with a `NEXT_PUBLIC_` name |
+| `RAZORPAY_WEBHOOK_SECRET` | Server | **Yes** | For payments | Same as the Razorpay dashboard webhook |
+| `TWILIO_ACCOUNT_SID` | Server | No | For SMS | |
+| `TWILIO_AUTH_TOKEN` | Server | **Yes** | For SMS | |
+| `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_PHONE_NUMBER` | Server | No | For SMS | |
+| `CRON_SECRET` | Server | **Yes** | **Yes** for the daily job | Same value in GitHub (section 6) |
+| `FIREBASE_WEBHOOK_SECRET` | Server | **Yes** | For deletion cleanup | Must equal the Cloud Function's `BGM_WEBHOOK_SECRET` |
+
+- **Don't set** the emulator variables (`*_EMULATOR_HOST`) or `NODE_ENV`, nor any name starting `AWS_` (reserved by AWS).
+- **Use different secrets in preview and production** where you can: Razorpay test keys in preview, live keys only in production.
+- **Size limit:** all names and values in one environment, together, must stay under 4 KB, or the deployment fails. BGM needs about 3 KB. Don't add long values, such as a whole JSON file, without checking.
+- **After the first deploy:** Super Admin → System Health lists by name any variable the server can't see.
+
+Vercel won't show values marked *Sensitive*, so get the originals: the Firebase service-account JSON (or generate a new key), the SMTP password, and so on. `CRON_SECRET`, `FIREBASE_WEBHOOK_SECRET` and `EMAIL_FROM` are the ones I set on Vercel earlier. `FIREBASE_WEBHOOK_SECRET` can be viewed there. `CRON_SECRET` is Sensitive, so generate a new one for Amplify and GitHub.
 
 ---
 
 ## 6. Daily job (replaces Vercel Cron)
 
-Amplify Hosting has no scheduler. The daily job (`/api/cron/subscriptions`) sends reminders and closes abandoned sessions, and it must be called once a day with `Authorization: Bearer <CRON_SECRET>`.
+The new Amplify schedules jobs only as Lambda functions attached to an Amplify backend, which BGM doesn't have. Use the **GitHub Actions workflow** in this branch (`.github/workflows/daily-cron.yml`):
 
-**Recommended: the GitHub Actions workflow in this branch** (`.github/workflows/daily-cron.yml`). It runs at 01:30 UTC (07:00 IST), the same time as `vercel.json`, waits up to 2 minutes for the job, and fails visibly if the job errors. It only runs from `main`, so it starts after the pull request is merged, and it **does nothing until you set `BGM_CRON_URL`**. That way it can't double up with Vercel by accident.
+- It calls `/api/cron/subscriptions` at 01:30 UTC (07:00 IST), the same time as `vercel.json`.
+- It waits up to 2 minutes for the job.
+- It shows a failure in GitHub if the job doesn't return 200.
+- It runs from `main` only, so it starts after the merge, and does nothing until you set the variable.
 
-Why not EventBridge: an EventBridge API destination gives up on a request after **5 seconds** and then retries. This job takes longer than that once there are many gyms, so every run would count as failed and be retried.
-
-The job is now safe to run twice in a day, so an overlap during the switch sends no duplicate reminders.
-
----
-
-## 7. AWS Console — exact steps
-
-Do these in order. Steps 1–6 create a staging copy and change nothing for current users.
-
-1. **Region.** In the AWS console, pick **Asia Pacific (Mumbai) ap-south-1**, close to your users. If your Firestore database is in a different region (Firebase console → Project settings → General → Default GCP resource location), the region nearest to it is equally fine.
-2. **Create the app.** Amplify console → **Create new app** → **GitHub** → authorise → repository **rijul-12/GYM-OS-3**, branch **`claude/bgm-production-readiness-kzs130`** for staging (`main` doesn't contain these changes until the pull request is merged).
-3. **Build settings.** Amplify detects `amplify.yml` in the repository; leave the console build settings as detected. Framework should show **Next.js – SSR** (platform `WEB_COMPUTE`). Do not set a monorepo root.
-4. **Service role.** Choose **Create and use a new service role**. It includes the CloudWatch Logs permissions that server logs need.
-5. **Environment variables.** Go to **Hosting → Environment variables → Manage variables** and add everything from section 5. If the console offers an environment-variables section while creating the app, you can add them there instead. Use **Actions → Add variable override** for values that differ per branch, such as `APP_URL`. The first build fails with "BGM: environment check failed" if they aren't set yet; that's expected and harmless. Set `APP_URL` to the staging URL once the first deploy shows it, then redeploy.
-6. **Save and deploy.** If the build fails at "BGM: environment check failed", the log names the missing or bad variable. Fix it and redeploy.
-7. **Logs.** Server-side errors go to **Amazon CloudWatch Logs** in your account; the service role from step 4 has the permissions this needs. Open CloudWatch → Log groups and find the one named after your Amplify app.
-8. **Optional: restrict the staging URL.** **Hosting → Access control → Manage access** can put a username and password on the branch while you test.
-
-Firebase, Razorpay and GitHub steps for staging are in section 8.
+The job is now safe to run twice in a day, so a day of overlap with Vercel's cron sends no duplicate reminders.
 
 ---
 
-## 8. Firebase and third-party configuration
+## 7. AWS steps
+
+**Before you start:** an AWS account with permission to use Amplify. You need the AWS CLI v2 only for the CLI steps; check with `aws amplifygen3 help`.
+
+1. **Region.** Open the Amplify console in **Asia Pacific (Mumbai) ap-south-1**. Server rendering is offered there, and it's close to your users.
+2. **Plan.** Basic is fine to start; switch to Pro before real gyms use it (section 2).
+3. **Create the app from GitHub.**
+   - Choose **Deploy from GitHub** and install the Amplify GitHub app. "Only select repositories" with `rijul-12/GYM-OS-3` is enough.
+   - **Branch:** `main`. This becomes the production branch, and every other branch, including `claude/bgm-production-readiness-kzs130`, deploys to **preview**. Production gets no traffic until you add a domain, so its first build of the old `main` is harmless.
+   - **App name:** `bgm`. **Root directory:** `./`. Leave **Framework** and the install/build commands as detected.
+   - Let Amplify create the IAM role.
+   - Add the **preview** variables now, from section 5, or add them before the first preview build.
+   - Choose **Create and Deploy**.
+4. **Build the preview.** Push any commit to the branch (or ask me to), or redeploy the preview environment from the console. The preview URL looks like `https://preview-xxxx--bgm-xxxxxx.amplify.app/`.
+5. **Set `APP_URL`** for preview to that URL and redeploy, so e-mail links point at it.
+6. **Optional:** to build each pull-request commit once instead of twice, run `aws amplifygen3 env edit --deploy-on-push disable --env preview`.
+7. **Logs:** Amplify console → **Logs** → choose the environment → **Runtime**. From the CLI: `aws amplifygen3 logs get --env preview`. Set retention on the CloudWatch log group (section 2).
+8. **Access control:** don't turn it on for preview while you test. It would block phones scanning the QR link and Razorpay's test webhook.
+
+## 8. Firebase and third-party settings
 
 **Firebase (no change to the project, database or rules):**
-
-- **Browser API key restrictions — check this.** Google Cloud console → APIs & Services → Credentials → the "Browser key" used as `NEXT_PUBLIC_FIREBASE_API_KEY`. If **Application restrictions** is set to *Websites*, add the staging URL (`https://*.amplifyapp.com/*` or the exact URL) and keep `https://gymos.app/*`. Otherwise every sign-in on Amplify fails with an API-key error.
-- **Authorized domains** (Firebase console → Authentication → Settings): BGM signs in with email and password only, and its reset and verification links open on BGM's own domain, so this list is **not needed** for sign-in. Adding the Amplify URL is harmless.
-- **Firestore / Storage rules, indexes, Cloud Function:** unchanged by the move. The Cloud Function posts account deletions to `BGM_APP_URL`, default `https://gymos.app`, so it follows the domain automatically when DNS moves. Don't point it at staging.
+- **Browser API key restrictions — check this.** Google Cloud console → APIs & Services → Credentials → the browser key used as `NEXT_PUBLIC_FIREBASE_API_KEY`. If **Application restrictions** is *Websites*, add `https://*.amplify.app/*` and keep `https://gymos.app/*`. Otherwise sign-in fails on Amplify.
+- **Authorized domains:** BGM signs in with email and password only, and its reset and verification links open on BGM's own domain, so this list **isn't needed**. Adding the Amplify URL is harmless.
+- **Cloud Function** (account-deletion cleanup) posts to `https://gymos.app` and follows the domain when DNS moves. Don't point it at preview.
+- **Preview uses your real Firebase project**, as the Vercel preview does today. Delete test gyms afterwards. A separate Firebase project for preview is safer if you can set one up.
 
 **Razorpay:**
-- Checkout runs in the browser and works on any domain.
-- The webhook URL `https://gymos.app/api/webhooks/razorpay` stays the same; it moves with DNS.
-- To test payments on staging, add a **test-mode** webhook in the Razorpay dashboard pointing at `https://<staging-url>/api/webhooks/razorpay`, using the same secret as `RAZORPAY_WEBHOOK_SECRET` on staging.
+- Checkout works on any domain.
+- The production webhook `https://gymos.app/api/webhooks/razorpay` moves with DNS.
+- For preview, add a **test-mode** webhook to `https://<preview-url>/api/webhooks/razorpay` and use test keys.
 
-**E-mail:** links use `APP_URL`. Set it per branch (section 5) or staging e-mails will point at gymos.app.
+**E-mail:** links use `APP_URL`. **SMS:** Twilio HTTPS API, nothing host-specific.
 
-**SMS (Twilio):** HTTPS API, no host-specific settings.
+**QR codes:** printed codes contain `https://gymos.app/checkin/<code>` and keep working after DNS moves. On preview, open `https://<preview-url>/checkin/<code>` instead.
 
-**QR codes:** printed QR codes encode `https://gymos.app/checkin/<code>`, so they keep working when the domain moves. On staging, test with the staging URL instead.
-
-**Remaining Vercel references in code:** comments only, plus the privacy page's "hosted on Vercel" line. No code calls Vercel or uses `*.vercel.app` URLs.
+**Vercel references in code:** comments only, plus the privacy page's hosting line. No code calls Vercel.
 
 ---
 
 ## 9. Domain: gymos.app (no DNS change made)
 
-gymos.app isn't attached to either Vercel project, and I couldn't see who serves it today or where its DNS is managed. **Find that out before production day.**
+gymos.app isn't attached to either Vercel project, and I couldn't see who serves it or where its DNS is managed. **Find that out first.**
 
-When you are ready to switch, after staging passes section 10:
+When staging passes section 10 and you approve the move:
 
-1. Amplify console → **Hosting → Custom domains → Add domain** → `gymos.app`.
-2. If your DNS isn't Route 53, choose **Manual configuration** and pick **Amplify managed certificate**. By default Amplify adds `gymos.app` and `www.gymos.app`, with the root redirecting to `www`. If gymos.app (no www) should stay the main address, change the redirect under **Rewrites and redirects**.
-3. **Actions → View DNS records.** Add at your DNS provider:
-   - **Certificate verification:** a CNAME like `_c3e2d7…` → `_cjhw….acm-validations.aws`. Add it *straight away*: AWS checks less and less often over time, and a late record can leave the domain stuck in "Pending verification".
-   - **www:** CNAME `www` → `dxxxxxxxx.cloudfront.net` (shown in the console).
-   - **Root (gymos.app):** an **ANAME / ALIAS** record → the same CloudFront host. A plain CNAME is not allowed at the root; if your provider has no ANAME/ALIAS or CNAME flattening, AWS recommends moving DNS to Route 53.
-4. AWS recommends updating the www and root records **only after the domain shows AVAILABLE** when the site has live traffic. The certificate record can go in first without affecting visitors.
-5. Verification and propagation can take **up to 48 hours**. Keep the certificate CNAME in place permanently; the certificate renews every 13 months only while it exists.
+1. Amplify console → **Domains** → **Add custom domain** → `gymos.app`. Choose **Manually managed**, unless the DNS is in Route 53 in the same account, in which case Amplify creates the records. Connect it to **production**, and tick **Also create www. subdomain**, which redirects `www.gymos.app` to `gymos.app`.
+2. Add the records Amplify shows, under **Activation progress** or via `aws amplifygen3 domain get gymos.app`. Expect:
+   - a **CNAME** for certificate validation, which you add right away and keep for good;
+   - a record that **routes the domain to Amplify**. For the root (`gymos.app`) your DNS provider needs ALIAS/ANAME or CNAME-flattening support. If it has none, use **Amplify managed** (nameserver delegation) instead;
+   - possibly a **TXT** record proving ownership, if the domain is in use elsewhere today.
+3. If the domain has **CAA** records, they must allow Amazon to issue certificates.
+4. Setup fails after **72 hours** if a record is missing; fix it and choose **Retry**.
+5. A day before, lower the TTL of the current root and www records (for example to 300 seconds), and **write down their current values** for rollback.
 
-Before changing the root/www records, lower their TTL (for example to 300 seconds) a day ahead. Then switching back is fast.
+Each hostname is its own domain on the new Amplify. Moving from another host means a short switch-over as DNS changes, not zero downtime.
 
 ---
 
 ## 10. Tests and results
 
-Run in this environment (no AWS account):
+Run here, without AWS. The app was built with **AWS's adapter on Node.js 24.24.0** after a fresh `npm ci`. Its output was served as Amplify serves it:
+
+- static files from `.amplify/static`;
+- requests in the middleware matcher sent to AWS's middleware function (`compute/middleware`, run via its own HTTP entry point);
+- everything else sent to AWS's server function (`compute/default`).
+
+Settings were passed as runtime environment variables. Firebase ran in local emulators.
 
 | Test | Result |
 |---|---|
-| Unit tests (`npm test`) | **27/27 pass** (21 existing + 6 new hosting tests) |
-| Lint | Clean |
-| `amplify.yml` build steps run locally on Node 22.23 | Passed: settings step wrote 18 variables, `next build` succeeded |
-| Server started with **no** environment except the three emulator addresses (settings only from `.env.production`) | Settings were read: the daily job answered 401 without the secret, not "not configured" |
-| Pages send `Cache-Control: private, no-cache, no-store` | Confirmed on `/` and `/login`; `/dashboard` and `/portal` redirect to `/login` when signed out |
-| Core flows suite against that server | **33/33** |
-| Trainer suite | Pass (2 runs, after the redirect-wait fix) |
+| Unit tests | **24/24** (21 existing + 3 client-IP) |
+| Lint, `next build` | Clean |
+| Adapter build | Succeeded, 55 s; output 53 MB / 2,273 files; security headers and image settings in the manifest |
+| Middleware function | Signed-out `/dashboard` and `/portal` → `/login`; member opening `/dashboard` → `/portal`; expired cookie cleared on `/login?expired=1` |
+| Pages | `Cache-Control: private, no-cache, no-store` (Amplify won't cache them); security headers present |
+| Core flows | **33/33** |
+| Trainer suite | Pass |
 | Razorpay webhook suite | **11/11** |
-| Lifecycle suite (renewals, import, e-mail links, Super Admin) | **24/24** |
-| Screen sizes, all four portals | **446 checks, 0 problems** |
-| 20 simulated devices | **20/20 personas, 35/35 steps**, 0 page errors |
-| Daily job called twice for a gym 7 days from trial end | **1** reminder recorded (marker saved) |
-| Settings script with multi-line key, `$`, quotes, `#`, backslashes; missing key; secret with `NEXT_PUBLIC_` name; changed value | Round trip exact; failures stop the build and name the variable; values never printed |
+| Lifecycle (renewals, import, e-mail links, Super Admin) | **24/24** |
+| Screen sizes, four portals | **446 checks, 0 problems** |
+| 20 simulated devices | **20/20 personas, 35/35 steps, 0 page errors** |
+| Daily job run twice for a gym 7 days from trial end | **1** reminder |
+| Local stand-in errors | 0 across ~7,000 requests (5,438 through the middleware function: 17 redirects, 3 cookie clears) |
 
-**Not tested — needs the real Amplify deployment:**
+**Not tested — needs the real AWS deployment:**
 
-- Amplify build image, Node switch and artifact upload.
-- Server Actions, middleware, streaming fallback, 4 MB uploads and security headers on Amplify compute.
-- The client IP header that actually arrives.
+- Amplify's build service, CDN, firewall and certificate.
+- Which client-IP header arrives.
 - Real Firebase, Razorpay, e-mail and SMS from AWS.
-- Custom domain and certificate.
+- Plan metering.
 - The GitHub Actions schedule.
 
-**After the first staging deploy, check in this order:**
+My stand-in for Amplify's edge is a test harness, not Amplify.
 
-1. Super Admin → System Health: every row green except intentionally unset ones; "Client IP for rate limiting" shows **your** IP, ideally read from `cloudfront-viewer-address`.
-2. Register a test gym, sign in and out, then open `/dashboard` while signed out (must go to `/login`).
-3. Upload a profile photo (owner and member).
-4. Add a member, approve, open `/checkin/<code>` on a phone, check in, complete the session; Live Traffic goes up then down.
-5. Password reset e-mail arrives, and its link opens on the staging URL.
-6. Razorpay test payment with the staging test-mode webhook; the payment shows as verified.
-7. Import a CSV of a few hundred rows.
-8. Run the daily job once by hand: GitHub → Actions → Daily BGM job → Run workflow (with `BGM_CRON_URL` pointing at staging), or `curl -H "Authorization: Bearer $CRON_SECRET" https://<staging-url>/api/cron/subscriptions`.
-9. Response headers include `X-Frame-Options` and `Strict-Transport-Security` (`curl -I https://<staging-url>/`).
+**After the first preview deploy, check in this order:**
+1. Super Admin → System Health: everything you configured shows green. "Client IP for rate limiting" shows **your** IP, ideally from `cloudfront-viewer-address`.
+2. Register a test gym; sign in and out; open `/dashboard` signed out (must go to `/login`).
+3. Profile photo upload, owner and member.
+4. Add and approve a member. Open `/checkin/<code>` on a phone, check in, and complete the session; Live Traffic goes up, then down.
+5. Password-reset e-mail arrives, and its link opens on the preview URL.
+6. Razorpay test payment with the preview webhook: shown as verified.
+7. CSV import of a few hundred rows.
+8. Run the daily job once by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<preview-url>/api/cron/subscriptions`.
+9. `curl -I https://<preview-url>/` shows `X-Frame-Options` and `Strict-Transport-Security`.
 
-Delete the test gym from Super Admin afterwards. **Staging uses your real Firebase project**, as the Vercel preview does today.
-
----
+Delete the test gym afterwards.
 
 ## 11. Production cut-over (needs your explicit go-ahead)
 
-1. Merge the pull request into `main` (Vercel production updates as today).
-2. In Amplify, connect branch **`main`**, set the production variables (`APP_URL=https://gymos.app`), deploy, and repeat section 10 on its `amplifyapp.com` URL.
-3. Add `gymos.app` (section 9) and move DNS.
-4. Once gymos.app serves Amplify: in GitHub set `BGM_CRON_URL=https://gymos.app/api/cron/subscriptions` and secret `BGM_CRON_SECRET`, then turn off the Vercel cron (Vercel → project → Settings → Cron Jobs → Disable). `vercel.json` stays in the repo.
-5. Update the privacy page's hosting provider line to AWS.
-6. Keep Vercel running, unchanged, for at least two weeks.
+1. Merge the pull request into `main`. Vercel production updates as today, and Amplify **production** builds `main`.
+2. Set the production variables (`APP_URL=https://gymos.app`, live Razorpay keys), redeploy production, and repeat section 10 on the production `amplify.app` URL.
+3. Switch to the Pro plan with overage on and a cap.
+4. Add `gymos.app` (section 9) and switch DNS.
+5. Once gymos.app serves Amplify: in GitHub → Settings → Secrets and variables → Actions, set variable `BGM_CRON_URL=https://gymos.app/api/cron/subscriptions` and secret `BGM_CRON_SECRET` (same as Amplify's `CRON_SECRET`). Then disable the Vercel cron (Vercel → project → Settings → Cron Jobs). `vercel.json` stays.
+6. Update the privacy page's hosting provider line.
+7. Keep Vercel running, unchanged, for at least two weeks.
 
 ## 12. Rollback
 
-- **Before DNS moves:** nothing to roll back; users are still on the current host. Delete the Amplify app if you abandon the move.
-- **After DNS moves:** point the gymos.app root and www records back to their previous values (note them before step 3). With a low TTL, users return within minutes. Firebase data is shared, so nothing needs copying back.
-  - If you already turned off the Vercel cron, turn it back on and clear `BGM_CRON_URL` in GitHub.
-  - The reminder fix means one day with both running sends no duplicates.
-- **Code:** every change in this branch also works on Vercel. To undo it, revert the commit; nothing in Firestore depends on it. The only new field is `gym_subscriptions.lastOwnerReminder`, which is harmless if left.
+- **A bad Amplify deployment:** Amplify console → Deployments → active deployment → **Rollback**, or `aws amplifygen3 rollback --env production`. Traffic returns to the previous deployment in about 5–10 seconds, custom domain included.
+- **Leave Amplify after DNS moved:** set the gymos.app root and www records back to the values you wrote down. Firebase data is shared, so nothing needs copying. Re-enable the Vercel cron and clear `BGM_CRON_URL` in GitHub.
+- **Before DNS moves:** nothing to undo. Delete the Amplify app if you abandon the move (`aws amplifygen3 app delete --app bgm`; permanent).
+- **Code:** every change in this branch also works on Vercel. Revert the commit to undo it. The only new database field is `gym_subscriptions.lastOwnerReminder`, which is harmless if left.
 
 ## 13. Known limitations
 
-- Not deployed or tested on AWS (no account access). The "verify" items in sections 2 and 10 are open until the first staging deploy.
-- Server secrets sit in the deployment artifact (`.env.production`), as AWS's documented method requires on classic Amplify Hosting. The new AWS Amplify avoids this.
-- No streaming on classic Amplify: no loading skeletons on first page load.
-- The 4 MB upload limit is not documented for classic Amplify.
-- Who serves gymos.app today, and where its DNS is managed, is unknown from here.
+- Not deployed or tested on AWS. The "verify" items in sections 1 and 10 stay open until the first preview deploy.
+- Plan limits can take the site offline (section 2). This is a product rule of the new Amplify, not a BGM bug.
+- Variables share a 4 KB budget per environment.
+- The new Amplify builds only on Node.js 24. BGM passes on 24 here, but Vercel still builds with its own Node setting.
+- Who serves gymos.app today, and where its DNS lives, is unknown from here.
