@@ -187,7 +187,7 @@ The job is now safe to run twice in a day, so a day of overlap with Vercel's cro
    - Let Amplify create the IAM role.
    - Add the **preview** variables now, from section 5, or add them before the first preview build.
    - Choose **Create and Deploy**.
-4. **Build the preview.** Push any commit to the branch (or ask me to), or redeploy the preview environment from the console. The preview URL looks like `https://preview-xxxx--bgm-xxxxxx.amplify.app/`.
+4. **Build the preview.** Push any commit to the branch (or ask me to). The green **Redeploy** button shown after saving variables does **not** work for preview: it fails with "A git deployment to this environment must name its branch". Use **Deployments → Create deployment** and pick the branch `claude/bgm-production-readiness-kzs130`, or push a commit. The preview URL looks like `https://preview-xxxx--bgm-xxxxxx.amplify.app/`.
 5. **Set `APP_URL`** for preview to that URL and redeploy, so e-mail links point at it.
 6. **Optional:** to build each pull-request commit once instead of twice, run `aws amplifygen3 env edit --deploy-on-push disable --env preview`.
 7. **Logs:** Amplify console → **Logs** → choose the environment → **Runtime**. From the CLI: `aws amplifygen3 logs get --env preview`. Set retention on the CloudWatch log group (section 2).
