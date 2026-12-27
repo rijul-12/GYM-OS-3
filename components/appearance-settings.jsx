@@ -6,6 +6,7 @@ import { motion } from "framer-motion"
 import { Monitor, Moon, Sun, Check, Layout, Paintbrush, MousePointer2, Languages } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth"
+import { toast } from "sonner"
 import { useBrand } from "@/components/brand-provider"
 
 export function AppearanceSettings() {
@@ -24,14 +25,24 @@ export function AppearanceSettings() {
 
     useEffect(() => setMounted(true), [])
 
+    // The change is already visible; only tell the user if it could not be kept.
+    const saveAppearance = async (user, change) => {
+        try {
+            const { updateUserAppearance } = await import('@/actions/db/settings')
+            const ok = await updateUserAppearance(user.uid, { ...user.appearance, ...change })
+            if (!ok) toast.error("Couldn't save this setting. It applies for now but may reset next time you sign in.")
+        } catch {
+            toast.error("Couldn't save this setting. Check your connection and try again.")
+        }
+    }
+
     const handleThemeChange = (newTheme) => {
         setTheme(newTheme)
 
         // Dispatch to Firebase if authenticated without blocking UI
         if (user?.uid) {
             startTransition(async () => {
-                const { updateUserAppearance } = await import('@/actions/db/settings')
-                await updateUserAppearance(user.uid, { ...user.appearance, theme: newTheme })
+                await saveAppearance(user, { theme: newTheme })
             })
         }
     }
@@ -49,8 +60,7 @@ export function AppearanceSettings() {
 
         if (user?.uid) {
             startTransition(async () => {
-                const { updateUserAppearance } = await import('@/actions/db/settings')
-                await updateUserAppearance(user.uid, { ...user.appearance, [key]: value })
+                await saveAppearance(user, { [key]: value })
             })
         }
     }
