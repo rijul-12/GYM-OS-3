@@ -1,0 +1,18 @@
+// AWS Amplify (Amplify Gen 3) app settings. Vercel ignores this file.
+// See BGM_AWS_AMPLIFY_MIGRATION.md. Environment variables and secrets are set
+// with `aws amplifygen3 var ...` or in the Amplify console, never in this file.
+// Note: `aws amplifygen3 create` and `local init` rewrite this file and drop
+// comments; re-check it after running them.
+{
+  "name": "bgm",
+  "deploy": {
+    "install": "npm ci",
+    // AWS's Next.js adapter runs `next build` and writes the deployable output to .amplify
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}

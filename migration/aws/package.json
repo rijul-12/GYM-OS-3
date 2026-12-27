@@ -1,0 +1,12 @@
+{
+  "name": "bgm-aws-migration",
+  "private": true,
+  "type": "module",
+  "description": "Firebase → AWS data migration and database tests for BGM. Not part of the web app build.",
+  "scripts": {
+    "test:db": "node --test ../../db/tests/*.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

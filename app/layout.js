@@ -1,10 +1,10 @@
 import './globals.css'
-import { Providers } from './providers'
 import { BrandProvider } from '@/components/brand-provider'
 import { AuthProvider } from '@/lib/auth'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
 import { GlobalSearch } from '@/components/global-search'
+import { getAppUrl } from '@/lib/url-builder'
 
 // Force all routes to render at request time (SSR), not at build time (SSG).
 // Every page depends on client-side context providers (Auth, Brand) that
@@ -19,14 +19,14 @@ export const metadata = {
   keywords: ['BGM', 'Best Gym Manager', 'Gym Management', 'Attendance', 'Fitness', 'Software', 'B2B', 'Payments'],
   creator: 'BGM Technologies',
   publisher: 'BGM Technologies',
-  metadataBase: new URL('https://gymos.app'),
+  metadataBase: new URL(getAppUrl()),
   alternates: {
     canonical: '/',
   },
   openGraph: {
     title: 'BGM — Best Gym Manager | Your Gym Runs. BGM Handles the Rest.',
     description: 'BGM is an intelligent gym management platform for memberships, attendance, trainers, payments, schedules and everyday gym operations.',
-    url: 'https://gymos.app',
+    url: getAppUrl(),
     siteName: 'BGM',
     images: [
       {
@@ -48,20 +48,25 @@ export const metadata = {
   }
 }
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#000000',
+}
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          <Providers>
-            <BrandProvider>
-              <AuthProvider>
+            <AuthProvider>
+              <BrandProvider>
                 {children}
                 <GlobalSearch />
                 <Toaster theme="system" position="bottom-right" />
-              </AuthProvider>
-            </BrandProvider>
-          </Providers>
+              </BrandProvider>
+            </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
