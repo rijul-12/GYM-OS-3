@@ -282,6 +282,16 @@ My stand-in for Amplify's edge is a test harness, not Amplify.
 
 Delete the test gym afterwards.
 
+### On real AWS Amplify (27 Dec 2026, Mumbai, app `gym-os-3`)
+
+| Check | Result |
+|---|---|
+| Preview builds of this branch | Succeed (about 1.5 min each) |
+| Owner registration on the preview, against the real Firebase project | **Works** (confirmed by the owner in the browser) |
+| Console "Redeploy" / "Create deployment" for preview | Fail; rebuild by pushing a commit (section 7) |
+| Variables over 4,096 bytes with the built-in database's own variables | Build fails before starting; fixed by dropping three optional variables (section 5) |
+| E-mail through Gmail SMTP from Amplify | Pending: test with "Forgot password" after the next build |
+
 ## 11. Production cut-over (needs your explicit go-ahead)
 
 1. Merge the pull request into `main`. Vercel production updates as today, and Amplify **production** builds `main`.
