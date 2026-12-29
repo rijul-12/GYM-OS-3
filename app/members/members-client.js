@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Search, UserPlus, MoreVertical } from 'lucide-react'
@@ -15,13 +15,14 @@ import { updateMember, deleteMember, deactivateMember, reactivateMember, suspend
 import { recordMemberPayment } from '@/actions/db/member_payments'
 import { ownerCheckInMember } from '@/actions/db/attendance'
 import { addDuration, cycleToMonths } from '@/lib/domain/membership'
+import { memberReminder, waLink } from '@/lib/whatsapp'
 
 const FILTERS = ['All', 'Active', 'Pending', 'Expired', 'Suspended', 'Inactive', 'Cancelled', 'With dues']
 const METHODS = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque', 'Other']
 
 export default function MembersClient({ initialMembers, plans, trainers }) {
   const router = useRouter()
-  const { brand } = useBrand()
+  const { brand, ready: brandReady } = useBrand()
   const { user } = useAuth()
   const [pending, startTransition] = useTransition()
   const [q, setQ] = useState('')
@@ -32,6 +33,15 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
   const [dialog, setDialog] = useState(null) // { type, member }
   const members = useMemo(() => initialMembers || [], [initialMembers])
   const readOnly = !!user?.readOnly
+  const symbol = String(brand.currency || '₹ INR').split(' ')[0]
+  // Site address for the "pay in the app" link, read once the page is in the browser.
+  const [origin, setOrigin] = useState('')
+  useEffect(() => { setOrigin(window.location.origin) }, [])
+  const reminderOf = (m) => {
+    if (!brandReady || !waLink(m.phone, '.')) return null
+    const r = memberReminder(m, { gymName: brand.gymName, symbol, link: origin ? `${origin}/portal/billing` : '' })
+    return r ? { ...r, href: waLink(m.phone, r.text) } : null
+  }
 
   const counts = useMemo(() => {
     const c = { All: members.length, 'With dues': members.filter(m => m.outstandingAmount > 0).length }
@@ -70,6 +80,9 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
     items.push({ label: 'Workout schedule', onClick: () => setDialog({ type: 'schedule', member: m }) })
     items.push({ label: m.status === 'Expired' ? 'Renew membership' : 'Renew / change plan', onClick: () => setDialog({ type: 'renew', member: m }) })
     if (m.outstandingAmount > 0) items.push({ label: 'Record payment', onClick: () => setDialog({ type: 'pay', member: m }) })
+    const first = String(m.name || '').split(' ')[0]
+    const wa = reminderOf(m)?.href || waLink(m.phone, `Hi ${first}, this is ${brand.gymName || 'your gym'}. `)
+    if (wa) items.push({ label: 'Message on WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') })
     items.push({ label: 'Assign trainer', onClick: () => setDialog({ type: 'trainer', member: m }) })
     if (m.status === 'Active') items.push({ label: 'Check in now', onClick: () => run(() => ownerCheckInMember(m.id), `${m.name} checked in`) })
     if (!m.hasAccount && m.email) items.push({ label: 'Resend invitation', onClick: () => run(() => resendMemberInvite(m.id), 'Invitation sent') })
@@ -123,6 +136,17 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
                   {[m.plan || 'No plan', m.expiryDate ? `expires ${formatDate(m.expiryDate)}` : null, m.trainer_id ? `Trainer: ${m.trainer_name}` : null, m.phone || m.email].filter(Boolean).join(' · ')}
                 </div>
               </button>
+              {(() => {
+                const r = !readOnly && reminderOf(m)
+                if (!r) return null
+                return (
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" data-testid="wa-reminder" data-kind={r.kind}
+                    title={`Send a WhatsApp reminder (${r.label})`} aria-label={`Send ${m.name} a WhatsApp reminder: ${r.label}`}
+                    className="shrink-0 h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#25D366]/[0.12] text-[#128C4B] dark:text-[#4ADE80] text-xs font-medium hover:bg-[#25D366]/[0.2] active:scale-[0.97] transition">
+                    <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">Remind</span>
+                  </a>
+                )
+              })()}
               <div className="relative shrink-0">
                 <button aria-label={`Actions for ${m.name}`} onClick={() => setMenu(menu === m.id ? null : m.id)} className="p-2.5 rounded-lg hover:bg-foreground/[0.06]"><MoreVertical className="h-4 w-4" /></button>
                 {menu === m.id && (
@@ -267,5 +291,14 @@ function DeleteDialog({ m, pending, onClose, onConfirm }) {
       <p className="text-sm text-foreground/70">This removes <strong>{m.name}</strong>, their attendance history, notifications and login. Payment records are kept in anonymised form for your accounts. This cannot be undone.</p>
       <div className="mt-4"><Field label="Type DELETE to confirm"><input className={inputClass} value={text} onChange={e => setText(e.target.value.toUpperCase())} autoCapitalize="characters" /></Field></div>
     </Modal>
+  )
+}
+
+/** WhatsApp glyph (decorative; the link carries the label). */
+function WhatsAppIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z" />
+    </svg>
   )
 }

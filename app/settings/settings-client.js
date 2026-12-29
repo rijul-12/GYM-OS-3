@@ -132,6 +132,9 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
             </>}
             <Row title="Online payments (Razorpay)" desc={razorpayConfigured ? 'Cards, UPI and net-banking, verified automatically. Collected through BGM\'s Razorpay account — settlement to your bank is arranged with BGM.' : 'Not available yet: BGM has not configured Razorpay for this deployment.'}><Switch disabled={!razorpayConfigured && !brand.razorpay_enabled} checked={!!brand.razorpay_enabled} onCheckedChange={v => setBrand({ razorpay_enabled: v })} /></Row>
           </Card>
+          <Card className="mt-4" title="Receipts" subtitle="Members and you can print or save a receipt for every confirmed payment.">
+            <GstinRow value={brand.gstin || ''} onSave={v => setBrand({ gstin: v })} />
+          </Card>
           <Card className="mt-4" title="Your BGM cost" subtitle="Usage-based: platform fee plus a fee per active paid member.">
             <div className="space-y-2 text-sm max-w-md">
               <div className="flex justify-between"><span className="text-foreground/60">Active paid members</span><span>{cost?.activePaidMembers ?? 0}</span></div>
@@ -175,5 +178,30 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
         <div className="mt-4"><Field label={`Type your gym name (${brand.gymName}) to confirm`}><input className={inputClass} value={deleteText} onChange={e => setDeleteText(e.target.value)} /></Field></div>
       </Modal>
     </DashShell>
+  )
+}
+
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
+
+/** GST number for receipts: saved when the field is left, and only if valid or empty. */
+function GstinRow({ value, onSave }) {
+  const [text, setText] = useState(value)
+  const [error, setError] = useState('')
+  useEffect(() => { setText(value) }, [value])
+  const commit = () => {
+    const v = text.trim().toUpperCase()
+    if (v && !GSTIN_RE.test(v)) { setError('Enter a valid 15-character GST number, e.g. 27ABCDE1234F1Z5'); return }
+    setError('')
+    if (v !== value) { onSave(v); toast.success(v ? 'GST number saved' : 'GST number removed') }
+  }
+  return (
+    <Row title="GST number (optional)" desc="Printed on receipts. Leave empty if your gym is not GST-registered.">
+      <div className="sm:w-64">
+        <input className={inputClass} placeholder="27ABCDE1234F1Z5" autoCapitalize="characters" maxLength={15} value={text}
+          onChange={e => { setText(e.target.value.toUpperCase()); if (error) setError('') }} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          aria-invalid={!!error} aria-describedby={error ? 'gstin-error' : undefined} data-testid="gstin" />
+        {error && <p id="gstin-error" className="text-xs text-destructive mt-1">{error}</p>}
+      </div>
+    </Row>
   )
 }
