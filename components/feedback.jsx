@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth"
 import { toast } from "sonner"
 import { submitFeedback } from "@/actions/db/activity"
 
-export function FeedbackButton({ wrapperClass = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-foreground/70 hover:text-foreground hover:bg-foreground/[0.04] transition-colors cursor-pointer w-full" }) {
+export function FeedbackButton({ wrapperClass = "flex items-center gap-3 px-3 h-10 lg:h-9 rounded-lg text-[13.5px] text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors duration-150 cursor-pointer w-full" }) {
     const [open, setOpen] = useState(false)
     const [category, setCategory] = useState('Suggestion')
     const [text, setText] = useState('')
