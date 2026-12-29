@@ -5,6 +5,8 @@ import { useBrand } from '@/components/brand-provider'
 import { Card, Stat, Empty, formatDate, formatTime } from '@/components/ui-kit'
 import { UserAvatar } from '@/components/user-avatar'
 import { useLiveRefresh } from '@/components/use-live-refresh'
+import { GreetingBanner } from '@/components/greeting-banner'
+import { Users, Activity, CalendarCheck, Building2 } from 'lucide-react'
 
 export default function TrainerClient({ members, profile, live, logs }) {
   const { brand } = useBrand()
@@ -16,11 +18,12 @@ export default function TrainerClient({ members, profile, live, logs }) {
 
   return (
     <TrainerShell title={`Hi ${(profile?.name || 'Coach').split(' ')[0]}`} subtitle={profile?.gymName}>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Assigned members" value={members.length} />
-        <Stat label="In the gym now" value={inside.length} hint="of your members" />
-        <Stat label="Training today" value={todayPlan.length} hint={`scheduled for ${weekday}`} />
-        <Stat label="Gym occupancy" value={live.insideCount} hint={live.capacity ? `of ${live.capacity}` : 'members inside'} />
+      <GreetingBanner name={profile?.name} line={`${inside.length} of your ${members.length} member${members.length === 1 ? '' : 's'} in the gym right now`} value={todayPlan.length} valueLabel="training today" />
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Stat label="Assigned members" value={members.length} icon={Users} accent="red" />
+        <Stat label="In the gym now" value={inside.length} hint="of your members" icon={Activity} accent="green" />
+        <Stat label="Training today" value={todayPlan.length} hint={`scheduled for ${weekday}`} icon={CalendarCheck} accent="blue" />
+        <Stat label="Gym occupancy" value={live.insideCount} hint={live.capacity ? `of ${live.capacity}` : 'members inside'} icon={Building2} accent="violet" />
       </div>
 
       {members.length === 0 ? (

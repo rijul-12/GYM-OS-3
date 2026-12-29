@@ -7,7 +7,7 @@ import { EASE_OUT, transition } from '@/lib/motion'
 
 export function Card({ title, subtitle, action, children, className = '' }) {
   return (
-    <section className={`rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-5 min-w-0 ${className}`}>
+    <section className={`rounded-xl border border-border bg-card text-card-foreground transition-colors duration-200 hover:border-ring/40 p-4 sm:p-5 min-w-0 ${className}`}>
       {(title || action) && (
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
@@ -51,13 +51,25 @@ function LiveNumber({ value }) {
   return <>{shown}</>
 }
 
-export function Stat({ label, value, hint, tone }) {
+// Soft colour accents for stat cards: an icon tile and a faint corner wash.
+const ACCENTS = {
+  red: { tile: 'bg-rose-500/10 text-rose-500 dark:text-rose-400', wash: 'from-rose-500/[0.07]' },
+  green: { tile: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', wash: 'from-emerald-500/[0.07]' },
+  blue: { tile: 'bg-sky-500/10 text-sky-600 dark:text-sky-400', wash: 'from-sky-500/[0.07]' },
+  amber: { tile: 'bg-amber-500/15 text-amber-600 dark:text-amber-400', wash: 'from-amber-500/[0.08]' },
+  violet: { tile: 'bg-violet-500/10 text-violet-600 dark:text-violet-400', wash: 'from-violet-500/[0.07]' },
+  orange: { tile: 'bg-orange-500/10 text-orange-600 dark:text-orange-400', wash: 'from-orange-500/[0.07]' },
+}
+
+export function Stat({ label, value, hint, tone, icon: Icon, accent }) {
   const toneClass = tone ? TONE_CLASS[String(tone).toLowerCase()] : ''
+  const a = ACCENTS[accent] || null
   return (
-    <div className="rounded-xl border border-border bg-card p-4 min-w-0" data-testid="stat">
+    <div className={`lift relative overflow-hidden rounded-xl border border-border bg-card p-4 min-w-0 ${a ? `bg-gradient-to-br ${a.wash} to-transparent` : ''}`} data-testid="stat">
+      {Icon && <span className={`mb-3 h-8 w-8 rounded-lg flex items-center justify-center ${a ? a.tile : 'bg-muted text-muted-foreground'}`} aria-hidden="true"><Icon className="h-4 w-4" /></span>}
       <div className="text-[13px] text-muted-foreground truncate">{label}</div>
       <div
-        className={`font-display text-2xl sm:text-[28px] leading-tight font-semibold mt-1.5 tabular-nums truncate ${toneClass}`}
+        className={`font-display text-2xl sm:text-[28px] leading-tight font-semibold mt-1 tabular-nums truncate ${toneClass}`}
         style={tone && !toneClass ? { color: tone } : undefined}
       >
         <LiveNumber value={value} />

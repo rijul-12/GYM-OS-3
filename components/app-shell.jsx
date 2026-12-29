@@ -24,8 +24,10 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
   const { signOut, user } = useAuth()
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  // The item just tapped is highlighted at once, before its page has loaded.
+  const [pendingHref, setPendingHref] = useState(null)
 
-  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => { setOpen(false); setPendingHref(null) }, [pathname])
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -44,7 +46,8 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
     }
   }
 
-  const isActive = (href) => pathname === href || (href !== home && pathname.startsWith(href + '/'))
+  const matches = (path, href) => path === href || (href !== home && path.startsWith(href + '/'))
+  const isActive = (href) => (pendingHref ? matches(pendingHref, href) : matches(pathname, href))
   const displayName = platformBrand ? 'BGM' : brand.gymName
   const logoText = platformBrand ? 'BGM' : (brand.logoText || String(brand.gymName || 'G').slice(0, 2).toUpperCase())
 
@@ -66,14 +69,13 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
         const Icon = item.icon
         const active = isActive(item.href)
         return (
-          <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
-            className={`group relative flex items-center gap-3 px-3 h-10 lg:h-9 rounded-lg text-[13.5px] transition-colors duration-150 ${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'}`}>
+          <Link key={item.href} href={item.href} aria-current={matches(pathname, item.href) ? 'page' : undefined}
+            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; if (item.href !== pathname) setPendingHref(item.href); setOpen(false) }}
+            className={`group relative flex items-center gap-3 px-3 h-10 lg:h-9 rounded-lg text-[13.5px] duration-150 ${active ? 'text-white' : 'text-muted-foreground hover:text-foreground hover:bg-accent/60 hover:translate-x-0.5'} transition-[color,background-color,transform]`}>
             {active && (
-              <motion.span layoutId={`nav-active-${scope}`} transition={transition.base} className="absolute inset-0 rounded-lg bg-accent" aria-hidden="true">
-                <span className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full" style={{ background: brand.primaryColor }} />
-              </motion.span>
+              <motion.span layoutId={`nav-active-${scope}`} transition={transition.base} className="absolute inset-0 rounded-lg bg-brand-gradient glow-brand" aria-hidden="true" />
             )}
-            <Icon className="relative h-4 w-4 shrink-0" style={active ? { color: brand.primaryColor } : undefined} />
+            <Icon className="relative h-4 w-4 shrink-0" />
             <span className="relative font-medium truncate">{item.label}</span>
           </Link>
         )
@@ -169,7 +171,7 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
               const Icon = t.icon
               const active = isActive(t.href)
               return (
-                <Link key={t.href} href={t.href} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-1 py-2.5 min-h-[56px] transition-colors active:bg-accent/60">
+                <Link key={t.href} href={t.href} aria-current={matches(pathname, t.href) ? 'page' : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; if (t.href !== pathname) setPendingHref(t.href) }} className="relative flex flex-col items-center justify-center gap-1 py-2.5 min-h-[56px] transition-colors active:bg-accent/60">
                   {active && <motion.span layoutId="tab-active" transition={transition.base} className="absolute top-0 h-[2px] w-8 rounded-full" style={{ background: brand.primaryColor }} aria-hidden="true" />}
                   <Icon className={`h-5 w-5 transition-colors ${active ? '' : 'text-muted-foreground'}`} style={active ? { color: brand.primaryColor } : undefined} />
                   <span className={`text-[11px] font-medium ${active ? 'text-foreground' : 'text-muted-foreground'}`}>{t.label}</span>

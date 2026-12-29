@@ -51,15 +51,16 @@ export function SessionCard({ session, primaryColor }) {
   }
 
   return (
-    <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: `${primaryColor}55`, background: `${primaryColor}12` }} data-testid="active-session">
+    <div className="relative overflow-hidden rounded-2xl p-4 sm:p-5 text-white bg-brand-gradient sheen glow-brand" data-testid="active-session">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-widest" style={{ color: primaryColor }}>Active session</div>
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-white/90"><span className="relative flex h-2 w-2" aria-hidden="true"><span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-70 animate-ping [animation-duration:2s]" /><span className="relative inline-flex h-2 w-2 rounded-full bg-white" /></span>Active session</div>
           <div className="font-display text-xl font-bold mt-1">{session.actual_workout?.length ? session.actual_workout.join(' + ') : 'Workout in progress'}</div>
-          <div className="text-xs text-foreground/60 mt-1">Checked in at {formatTime(session.check_in_time)} · {elapsed}</div>
+          <div className="text-xs text-white/85 mt-1">Checked in at {formatTime(session.check_in_time)} · {elapsed}</div>
         </div>
       </div>
-      <Button className="w-full sm:w-auto mt-4 h-11 text-white border-0" style={{ background: primaryColor }} onClick={() => setConfirm(true)} data-testid="complete-session">Complete Session</Button>
+      <Button className="relative w-full sm:w-auto mt-4 h-11 bg-white text-zinc-900 hover:bg-white/90 border-0 font-semibold shadow-sm" onClick={() => setConfirm(true)} data-testid="complete-session">Complete Session</Button>
 
       <Modal open={confirm} onClose={() => !pending && setConfirm(false)} title="Complete your session?"
         footer={<><Button variant="outline" disabled={pending} onClick={() => setConfirm(false)}>Not yet</Button><Button disabled={pending} onClick={complete} data-testid="confirm-complete">{pending ? 'Completing…' : 'Yes, complete session'}</Button></>}>
