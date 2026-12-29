@@ -9,7 +9,7 @@ export default async function HealthPage() {
   const checks = health?.checks || []
   return (
     <SuperAdminShell title="System Health" subtitle="Which integrations this deployment is configured for">
-      <ul className="divide-y divide-foreground/5 rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {checks.map(c => (
           <li key={c.name} className="px-4 py-3 flex items-start gap-3 text-sm">
             <span className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${c.ok ? 'bg-emerald-400' : 'bg-destructive'}`} aria-label={c.ok ? 'OK' : 'Needs attention'} />

@@ -1,4 +1,5 @@
 'use client'
+import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { PortalShell } from '@/components/portal-shell'
 import { useBrand } from '@/components/brand-provider'
@@ -22,7 +23,7 @@ export default function LiveClient({ live }) {
         <Card title="Check-ins today" subtitle="Per hour">
           {hasToday ? (
             <div className="h-52"><ResponsiveContainer>
-              <AreaChart data={live.dailyLine}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="hour" stroke="#88888880" fontSize={10} interval={2} /><YAxis stroke="#88888880" fontSize={11} allowDecimals={false} width={24} /><Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid #222', borderRadius: 8, fontSize: 12 }} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
+              <AreaChart data={live.dailyLine}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="hour" stroke="hsl(var(--muted-foreground))" fontSize={10} interval={2} /><YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} width={24} /><Tooltip contentStyle={CHART_TOOLTIP} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
             </ResponsiveContainer></div>
           ) : <div className="text-sm text-muted-foreground py-8 text-center">No check-ins yet today.</div>}
         </Card>

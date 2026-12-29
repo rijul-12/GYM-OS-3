@@ -21,7 +21,7 @@ export default function SuperAdminClient({ gyms, analytics: a }) {
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
         <Card title="Newest gyms" action={<Link href="/super-admin/gyms" className="text-xs text-muted-foreground hover:text-foreground">All gyms →</Link>}>
           {recent.length === 0 ? <div className="text-sm text-muted-foreground">No gyms have registered yet.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{recent.map(g => <li key={g.id} className="py-2.5 flex items-center justify-between gap-3 text-sm"><div className="min-w-0"><div className="truncate font-medium">{g.name}</div><div className="text-[11px] text-muted-foreground truncate">{g.members} members · joined {formatDate(g.createdAt)}</div></div><StatusBadge status={g.status} /></li>)}</ul>
+            <ul className="divide-y divide-border -my-2">{recent.map(g => <li key={g.id} className="py-2.5 flex items-center justify-between gap-3 text-sm"><div className="min-w-0"><div className="truncate font-medium">{g.name}</div><div className="text-[11px] text-muted-foreground truncate">{g.members} members · joined {formatDate(g.createdAt)}</div></div><StatusBadge status={g.status} /></li>)}</ul>
           )}
         </Card>
         <RecentActivityTimeline limit={8} />

@@ -109,7 +109,7 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
       ) : list.length === 0 ? (
         <Empty title="No members match" hint="Try a different search or filter." />
       ) : (
-        <ul className="divide-y divide-foreground/5 rounded-xl border border-border bg-card" data-testid="member-list">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card" data-testid="member-list">
           {list.map(m => (
             <li key={m.id} className="flex items-center gap-3 px-3 sm:px-4 py-3" data-member={m.name}>
               <UserAvatar src={m.photoURL} name={m.name} size={40} />

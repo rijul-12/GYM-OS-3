@@ -8,7 +8,7 @@ export default async function AuditPage() {
   return (
     <SuperAdminShell title="Audit Logs" subtitle="Sensitive actions across the platform (latest 300)">
       {logs.length === 0 ? <div className="rounded-2xl border border-dashed border-foreground/15 p-8 text-center text-sm text-muted-foreground">No audited actions yet.</div> : (
-        <ul className="divide-y divide-foreground/5 rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {logs.map(l => (
             <li key={l.id} className="px-4 py-3 text-sm">
               <div className="flex flex-wrap justify-between gap-x-4"><span className="font-mono text-xs font-semibold">{l.action}</span><time className="text-[11px] text-muted-foreground">{l.timestamp ? new Date(l.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''}</time></div>

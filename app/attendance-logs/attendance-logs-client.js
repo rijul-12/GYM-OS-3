@@ -46,9 +46,9 @@ export default function AttendanceLogsClient({ initialLogs }) {
           <div className="hidden md:block rounded-2xl border border-border overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-[11px] uppercase tracking-widest text-muted-foreground"><tr><th className="px-4 py-3">Member</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">In</th><th className="px-4 py-3">Out</th><th className="px-4 py-3">Duration</th><th className="px-4 py-3">Workout</th><th className="px-4 py-3">Method</th><th className="px-4 py-3">Status</th></tr></thead>
-              <tbody className="divide-y divide-foreground/5">
+              <tbody className="divide-y divide-border">
                 {logs.map(l => (
-                  <tr key={l.id}><td className="px-4 py-2.5 font-medium">{l.members.name}</td><td className="px-4 py-2.5">{formatDate(l.check_in_time)}</td><td className="px-4 py-2.5">{formatTime(l.check_in_time)}</td><td className="px-4 py-2.5">{l.check_out_time ? formatTime(l.check_out_time) : '—'}</td><td className="px-4 py-2.5">{l.duration_minutes !== null ? `${l.duration_minutes} min` : '—'}</td><td className="px-4 py-2.5">{l.actual_workout.join(' + ') || '—'}</td><td className="px-4 py-2.5">{l.method || '—'}{l.method_out === 'Auto' ? ' (auto out)' : ''}</td><td className="px-4 py-2.5"><StatusBadge status={l.status === 'Active' ? 'Active' : 'COMPLETED'} /></td></tr>
+                  <tr key={l.id} className="hover:bg-accent/40 transition-colors"><td className="px-4 py-2.5 font-medium">{l.members.name}</td><td className="px-4 py-2.5">{formatDate(l.check_in_time)}</td><td className="px-4 py-2.5">{formatTime(l.check_in_time)}</td><td className="px-4 py-2.5">{l.check_out_time ? formatTime(l.check_out_time) : '—'}</td><td className="px-4 py-2.5">{l.duration_minutes !== null ? `${l.duration_minutes} min` : '—'}</td><td className="px-4 py-2.5">{l.actual_workout.join(' + ') || '—'}</td><td className="px-4 py-2.5">{l.method || '—'}{l.method_out === 'Auto' ? ' (auto out)' : ''}</td><td className="px-4 py-2.5"><StatusBadge status={l.status === 'Active' ? 'Active' : 'COMPLETED'} /></td></tr>
                 ))}
               </tbody>
             </table>

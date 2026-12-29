@@ -30,7 +30,7 @@ export default function SubscriptionsClient({ requests, gyms }) {
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
         <Card title="Manual payment requests" subtitle="Bank/UPI transfers a gym reported to BGM. Verify the money before approving.">
           {requests.length === 0 ? <div className="text-sm text-muted-foreground">No manual requests.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{requests.map(r => (
+            <ul className="divide-y divide-border -my-2">{requests.map(r => (
               <li key={r.id} className="py-3 text-sm">
                 <div className="flex justify-between gap-2"><span className="font-medium truncate">{r.gymName}</span><StatusBadge status={r.status} /></div>
                 <div className="text-[11px] text-muted-foreground">{r.plan} · {formatMoney(r.amount)} · ref {r.referenceNumber} · {formatDate(r.requestDate)}</div>
@@ -40,7 +40,7 @@ export default function SubscriptionsClient({ requests, gyms }) {
         </Card>
         <Card title="Ending within 14 days">
           {soon.length === 0 ? <div className="text-sm text-muted-foreground">Nothing ending soon.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{soon.map(({ g, end }) => <li key={g.id} className="py-2.5 flex justify-between gap-3 text-sm"><span className="truncate">{g.name}</span><span className="text-muted-foreground shrink-0">{g.subscriptionStatus} · {formatDate(end)}</span></li>)}</ul>
+            <ul className="divide-y divide-border -my-2">{soon.map(({ g, end }) => <li key={g.id} className="py-2.5 flex justify-between gap-3 text-sm"><span className="truncate">{g.name}</span><span className="text-muted-foreground shrink-0">{g.subscriptionStatus} · {formatDate(end)}</span></li>)}</ul>
           )}
         </Card>
       </div>

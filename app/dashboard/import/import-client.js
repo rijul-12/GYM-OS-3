@@ -158,7 +158,7 @@ export default function ImportClient({ history }) {
             <div className="overflow-x-auto -mx-4 sm:-mx-5">
               <table className="w-full text-xs min-w-[720px]" data-testid="import-preview">
                 <thead className="text-left text-muted-foreground uppercase tracking-wider"><tr><th className="px-4 py-2">Row</th><th className="px-2 py-2">Status</th><th className="px-2 py-2">Name</th><th className="px-2 py-2">Phone</th><th className="px-2 py-2">Plan</th><th className="px-2 py-2">Start → Expiry</th><th className="px-2 py-2">Fee / Paid / Due</th><th className="px-2 py-2">Trainer</th><th className="px-4 py-2">Notes</th></tr></thead>
-                <tbody className="divide-y divide-foreground/5">
+                <tbody className="divide-y divide-border">
                   {visibleRows.map(r => (
                     <tr key={r.rowNumber} className="align-top">
                       <td className="px-4 py-2 text-muted-foreground">{r.rowNumber}</td>
@@ -203,7 +203,7 @@ export default function ImportClient({ history }) {
 
       <Card className="mt-6" title="Import history">
         {(history || []).length === 0 ? <div className="text-sm text-muted-foreground">No imports yet.</div> : (
-          <ul className="divide-y divide-foreground/5 -my-2">
+          <ul className="divide-y divide-border -my-2">
             {history.map(h => (
               <li key={h.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex-1 min-w-0"><div className="text-sm truncate">{h.fileName}</div><div className="text-[11px] text-muted-foreground">{formatDate(h.createdAt)} · {h.id} · {h.successCount} imported{h.errorCount ? ` · ${h.errorCount} not imported` : ''}</div></div>

@@ -74,7 +74,7 @@ export default function RootLayout({ children }) {
               <BrandProvider>
                 {children}
                 <GlobalSearch />
-                <Toaster theme="system" position="bottom-right" />
+                <Toaster position="bottom-right" />
               </BrandProvider>
             </AuthProvider>
           </MotionProvider>

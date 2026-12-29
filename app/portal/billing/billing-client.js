@@ -103,7 +103,7 @@ export default function BillingClient({ ctx }) {
 
         <Card title="Payment history">
           {ctx.history.length === 0 ? <div className="text-sm text-muted-foreground">No payments recorded yet.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+            <ul className="divide-y divide-border -my-2">
               {ctx.history.map(h => (
                 <li key={h.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                   <div><div>{formatDate(h.resolved_at || h.created_at)}</div><div className="text-[11px] text-muted-foreground">{h.method}</div></div>

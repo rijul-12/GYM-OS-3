@@ -86,7 +86,7 @@ export default function SubscriptionClient({ status, cost, history, razorpay, ow
 
       <Card className="mt-5" title="Payment history">
         {history.length === 0 ? <div className="text-sm text-muted-foreground">No payments yet.</div> : (
-          <ul className="divide-y divide-foreground/5 -my-2">
+          <ul className="divide-y divide-border -my-2">
             {history.map(h => (
               <li key={h.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                 <div className="min-w-0"><div className="truncate">{formatDate(h.date)}</div><div className="text-[11px] text-muted-foreground font-mono truncate">{h.id}</div></div>

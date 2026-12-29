@@ -1,4 +1,5 @@
 'use client'
+import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { useState } from 'react'
 import Link from 'next/link'
 import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
@@ -13,7 +14,7 @@ import { RecentActivityTimeline } from '@/components/recent-activity'
 import { useLiveRefresh } from '@/components/use-live-refresh'
 import { Button } from '@/components/ui/button'
 
-const tooltipStyle = { background: '#0a0a0a', border: '1px solid #222', borderRadius: 8, fontSize: 12 }
+const tooltipStyle = CHART_TOOLTIP
 
 export default function DashboardClient({ stats }) {
   const { brand } = useBrand()
@@ -89,14 +90,14 @@ export default function DashboardClient({ stats }) {
         <Card title="Check-ins today" subtitle="Per hour, gym local time">
           {hasToday ? (
             <div className="h-56"><ResponsiveContainer>
-              <AreaChart data={stats.dailyLine}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="hour" stroke="#88888880" fontSize={11} interval={2} /><YAxis stroke="#88888880" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={tooltipStyle} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} connectNulls={false} /></AreaChart>
+              <AreaChart data={stats.dailyLine}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="hour" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={2} /><YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={tooltipStyle} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} connectNulls={false} /></AreaChart>
             </ResponsiveContainer></div>
           ) : <div className="text-sm text-muted-foreground py-10 text-center">No check-ins yet today.</div>}
         </Card>
         <Card title="Last 7 days" subtitle="Check-ins and unique members per day">
           {hasWeekly ? (
             <div className="h-56"><ResponsiveContainer>
-              <BarChart data={weekly}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="day" stroke="#88888880" fontSize={11} /><YAxis stroke="#88888880" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="checkins" name="Check-ins" fill={brand.primaryColor} radius={[4, 4, 0, 0]} /><Bar dataKey="unique" name="Unique members" fill="#737373" radius={[4, 4, 0, 0]} /></BarChart>
+              <BarChart data={weekly}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} /><YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="checkins" name="Check-ins" fill={brand.primaryColor} radius={[4, 4, 0, 0]} /><Bar dataKey="unique" name="Unique members" fill="#737373" radius={[4, 4, 0, 0]} /></BarChart>
             </ResponsiveContainer></div>
           ) : <div className="text-sm text-muted-foreground py-10 text-center">Attendance will appear after the first check-in.</div>}
         </Card>

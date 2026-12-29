@@ -38,7 +38,7 @@ export default function AttendanceClient({ member }) {
         </Card>
         <Card title="History">
           {logs.length === 0 ? <Empty title="No check-ins yet" hint="Scan your gym's QR code to check in." /> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+            <ul className="divide-y divide-border -my-2">
               {logs.slice(0, 60).map(l => (
                 <li key={l.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0"><div>{formatDate(l.check_in_time)}</div><div className="text-[11px] text-muted-foreground truncate">{l.actual_workout.join(' + ') || 'No workout selected'}</div></div>

@@ -1,4 +1,5 @@
 'use client'
+import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -44,7 +45,7 @@ export default function OccupancyClient({ stats }) {
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
         <Card title={`On the floor (${live.length})`} subtitle="Open sessions">
           {live.length === 0 ? <div className="text-sm text-muted-foreground py-6 text-center">Nobody is checked in right now.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+            <ul className="divide-y divide-border -my-2">
               {live.map(m => (
                 <li key={m.id} className="flex items-center gap-3 py-2.5">
                   <UserAvatar src={m.member_photo} name={m.member_name} size={36} />
@@ -58,7 +59,7 @@ export default function OccupancyClient({ stats }) {
         <Card title="Check-ins today" subtitle="Per hour, gym local time">
           {hasToday ? (
             <div className="h-64"><ResponsiveContainer>
-              <AreaChart data={stats.hourly}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="hour" stroke="#88888880" fontSize={11} interval={2} /><YAxis stroke="#88888880" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid #222', borderRadius: 8, fontSize: 12 }} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
+              <AreaChart data={stats.hourly}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="hour" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={2} /><YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={CHART_TOOLTIP} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
             </ResponsiveContainer></div>
           ) : <div className="text-sm text-muted-foreground py-10 text-center">No check-ins yet today.</div>}
         </Card>

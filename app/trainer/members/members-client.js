@@ -32,10 +32,10 @@ export default function TrainerMembersClient({ initialMembers }) {
   return (
     <TrainerShell title="Assigned Members" subtitle={`${members.length} member${members.length === 1 ? '' : 's'}`}>
       {members.length === 0 ? <Empty title="No members assigned yet" hint="The gym owner assigns members to you from the Members page." /> : (
-        <ul className="divide-y divide-foreground/5 rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
           {members.map(m => (
             <li key={m.id}>
-              <button className="w-full flex items-center gap-3 px-4 py-3 text-left" onClick={() => setOpen(m.id)}>
+              <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-accent/40 transition-colors" onClick={() => setOpen(m.id)}>
                 <UserAvatar src={m.photoURL} name={m.name} size={40} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap"><span className="font-medium truncate">{m.name}</span><StatusBadge status={m.status} />{m.checkedIn && <span className="text-[11px] text-success">● in the gym</span>}</div>

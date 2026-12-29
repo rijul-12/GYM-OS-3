@@ -32,7 +32,7 @@ export default function ReconciliationPage() {
       {orphans === null ? <Empty title="Run a scan" hint="The scan compares member, trainer and gym records against Firebase Authentication. Nothing is changed until you clean a record yourself." /> :
         all.length === 0 ? <Empty title="No orphaned records found" /> : (
           <Card title={`${all.length} orphaned record${all.length === 1 ? '' : 's'}`}>
-            <ul className="divide-y divide-foreground/5 -my-2">
+            <ul className="divide-y divide-border -my-2">
               {all.map((o, i) => (
                 <li key={`${o.uid}-${i}`} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
                   <div className="flex-1 min-w-0"><div className="truncate">{o.type} · {o.email || '(no e-mail)'}</div><div className="text-[11px] text-muted-foreground truncate">{o.reason} · {o.uid}</div></div>
