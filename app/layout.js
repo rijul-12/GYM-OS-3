@@ -1,3 +1,4 @@
+import { RouteProgress } from '@/components/route-progress'
 import './globals.css'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { MotionProvider } from '@/components/motion-provider'
@@ -72,6 +73,7 @@ export default function RootLayout({ children }) {
           <MotionProvider>
             <AuthProvider>
               <BrandProvider>
+                <RouteProgress />
                 {children}
                 <GlobalSearch />
                 <Toaster position="bottom-right" />

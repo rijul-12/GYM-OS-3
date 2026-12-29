@@ -311,3 +311,21 @@ body {
   .stagger > *, .grow-x, .sheen, .float-a, .float-b { animation: none !important; }
   .lift:hover { transform: none; }
 }
+
+/* ---------- Loading ---------- */
+/* Skeleton bones: muted block with a soft light sweep passing over it. */
+.skeleton { position: relative; overflow: hidden; background: hsl(var(--muted)); }
+.skeleton::after, .skeleton-sweep {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+  animation: sweep 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.skeleton-sweep { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); }
+@keyframes sweep { to { transform: translateX(100%); } }
+/* Skip the placeholder entirely on quick loads (no flash), fade in otherwise. */
+.skeleton-delay { animation: skeleton-in 200ms ease-out 140ms backwards; }
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after, .skeleton-sweep { animation: none; }
+}
