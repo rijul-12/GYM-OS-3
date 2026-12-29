@@ -5,6 +5,7 @@ import { Bell, CheckCircle2, Circle, AlertCircle, Info } from 'lucide-react'
 import { getNotifications, markAsRead, markAllAsRead } from '@/actions/db/notifications'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { useBrand } from './brand-provider'
 
 export function NotificationDropdown() {
@@ -40,7 +41,10 @@ export function NotificationDropdown() {
     const handleRead = async (id, url) => {
         const wasUnread = notifications.some(n => n.id === id && !n.read)
         setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n))
-        if (wasUnread) { setServerUnread(c => Math.max(0, c - 1)); await markAsRead(id) }
+        if (wasUnread) {
+            setServerUnread(c => Math.max(0, c - 1))
+            try { await markAsRead(id) } catch { /* stays unread on the server; the next refresh shows it again */ }
+        }
         if (url) {
             router.push(url)
             setOpen(false)
@@ -50,8 +54,14 @@ export function NotificationDropdown() {
     const handleMarkAll = async () => {
         setNotifications(prev => prev.map(n => ({ ...n, read: true })))
         setServerUnread(0)
-        const res = await markAllAsRead()
-        if (res?.error) fetchNots()
+        let res
+        try { res = await markAllAsRead() } catch { res = { error: true } }
+        if (res?.error) {
+            toast.error("Couldn't mark notifications as read. Please try again.")
+            fetchNots()
+        } else {
+            toast.success('All notifications marked as read')
+        }
     }
 
     return (
