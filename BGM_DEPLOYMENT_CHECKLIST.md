@@ -4,10 +4,10 @@ Follow in order. Nothing here has been done for you except where marked ✅. Nev
 
 ## 0. Before anything
 
-- [ ] **Secure the legacy accounts.** In Firebase console → Authentication, search for `superadmin@gymos.com` and `owner@gymos.com`. Old scripts created them with the passwords `admin123` / `123456`. Delete them, or set strong passwords and revoke their sessions.
-- [ ] **Confirm a real Super Admin exists** with the custom claim `role: super_admin` and a strong password. The app has no screen that creates one (by design).
+- [x] ✅ (28 Dec 2026, owner confirmed both deleted) **Secure the legacy accounts.** In Firebase console → Authentication, search for `superadmin@gymos.com` and `owner@gymos.com`. Old scripts created them with the passwords `admin123` / `123456`. Delete them, or set strong passwords and revoke their sessions.
+- [x] ✅ (28 Dec 2026, a new owner-controlled account was given the claim through the Identity Toolkit API in Cloud Shell; sign-in to /super-admin confirmed) **Confirm a real Super Admin exists** with the custom claim `role: super_admin` and a strong password. The app has no screen that creates one (by design).
 - [ ] **Back up Firestore**: `gcloud firestore export gs://<your-backup-bucket>/pre-bgm-$(date +%F)`. Keep the export path; it is the data rollback.
-- [ ] Review and merge the branch through a pull request (`main` has not been touched).
+- [x] ✅ Merged through rijul-12/GYM-OS-3#1 on 27 Dec 2026.
 
 ## 1. Vercel project
 
@@ -45,6 +45,11 @@ Generate the two secrets with `openssl rand -hex 32`.
 - [ ] Super Admin → System Health shows no red items.
 
 ## 3. Firebase (production)
+
+**Status, 28–29 Dec 2026 (project `gymos-45d11`), done by the owner from the console:**
+the deny-all Firestore and Storage rules below were pasted and published in the Firebase console;
+the 16 composite indexes were created with `gcloud firestore indexes composite create` in Cloud Shell.
+Still open: the `rate_limits.expireAt` TTL policy and the auth-deletion function.
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes,storage --project <prod-project-id>
