@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, CheckCircle2, Circle, AlertCircle, Info } from 'lucide-react'
 import { getNotifications, markAsRead, markAllAsRead } from '@/actions/db/notifications'
@@ -36,12 +36,17 @@ export function NotificationDropdown() {
         return () => { clearInterval(iv); document.removeEventListener('visibilitychange', onVisible) }
     }, [])
 
-    // Esc closes the panel, like every other menu.
+    // Esc or a tap anywhere outside closes the panel. (The header's blur
+    // effect confines a full-screen backdrop to the header itself, so an
+    // outside tap is detected on the document instead.)
+    const rootRef = useRef(null)
     useEffect(() => {
         if (!open) return
         const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+        const onDown = (e) => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false) }
         document.addEventListener('keydown', onKey)
-        return () => document.removeEventListener('keydown', onKey)
+        document.addEventListener('pointerdown', onDown)
+        return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown) }
     }, [open])
 
     const unreadCount = Math.max(serverUnread, notifications.filter(n => !n.read).length)
@@ -73,7 +78,7 @@ export function NotificationDropdown() {
     }
 
     return (
-        <div className="relative">
+        <div className="relative" ref={rootRef}>
             <motion.button
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
                 onClick={() => { setOpen(!open); if (!open) fetchNots(); }}

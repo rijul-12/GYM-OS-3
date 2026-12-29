@@ -22,10 +22,10 @@ export default function FeedbackClient({ items }) {
       {list.length === 0 ? <Empty title="Nothing here" /> : (
         <ul className="space-y-3">
           {list.map(i => (
-            <li key={i.id} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 text-sm">
-              <div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{i.category}</span><time className="text-[11px] text-foreground/50">{i.timestamp ? new Date(i.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''}</time></div>
+            <li key={i.id} className="rounded-xl border border-border bg-card p-4 text-sm">
+              <div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{i.category}</span><time className="text-[11px] text-muted-foreground">{i.timestamp ? new Date(i.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''}</time></div>
               <p className="mt-1 whitespace-pre-wrap break-words">{i.text}</p>
-              <div className="text-[11px] text-foreground/50 mt-2 break-all">{i.email} · {i.role}{i.gymCode ? ` · gym ${i.gymCode}` : ''}{i.page ? ` · ${i.page}` : ''}</div>
+              <div className="text-[11px] text-muted-foreground mt-2 break-all">{i.email} · {i.role}{i.gymCode ? ` · gym ${i.gymCode}` : ''}{i.page ? ` · ${i.page}` : ''}</div>
               <Button variant="outline" className="h-8 text-xs mt-3" disabled={pending} onClick={() => toggle(i)}>{i.status === 'resolved' ? 'Reopen' : 'Mark resolved'}</Button>
             </li>
           ))}

@@ -54,7 +54,7 @@ function LiveNumber({ value }) {
 export function Stat({ label, value, hint, tone }) {
   const toneClass = tone ? TONE_CLASS[String(tone).toLowerCase()] : ''
   return (
-    <div className="rounded-xl border border-border bg-card p-4 min-w-0">
+    <div className="rounded-xl border border-border bg-card p-4 min-w-0" data-testid="stat">
       <div className="text-[13px] text-muted-foreground truncate">{label}</div>
       <div
         className={`font-display text-2xl sm:text-[28px] leading-tight font-semibold mt-1.5 tabular-nums truncate ${toneClass}`}

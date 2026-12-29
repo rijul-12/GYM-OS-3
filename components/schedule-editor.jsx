@@ -15,20 +15,20 @@ export function ScheduleEditor({ value, noFixedSchedule, onChange, options = MUS
   }
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-3 rounded-xl border border-foreground/10 bg-foreground/[0.02] px-4 py-3 cursor-pointer">
+      <label className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 cursor-pointer">
         <input type="checkbox" className="h-4 w-4 accent-red-500" checked={!!noFixedSchedule} disabled={disabled}
           onChange={(e) => onChange({ noFixedSchedule: e.target.checked, schedule })} data-testid="no-fixed-schedule" />
-        <span className="text-sm"><span className="font-medium">No Fixed Schedule</span><span className="block text-xs text-foreground/50">Choose the workout at check-in each day.</span></span>
+        <span className="text-sm"><span className="font-medium">No Fixed Schedule</span><span className="block text-xs text-muted-foreground">Choose the workout at check-in each day.</span></span>
       </label>
       {!noFixedSchedule && (
         <div className="space-y-2">
           {WEEK_ORDER.map(day => {
             const selected = Array.isArray(schedule[day]) ? schedule[day] : []
             return (
-              <div key={day} className="rounded-xl border border-foreground/10 px-3 py-2.5">
+              <div key={day} className="rounded-xl border border-border px-3 py-2.5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium">{day}</span>
-                  <span className="text-[11px] text-foreground/40">{selected.length ? selected.join(' + ') : 'Rest day'}</span>
+                  <span className="text-[11px] text-muted-foreground">{selected.length ? selected.join(' + ') : 'Rest day'}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {options.map(group => {

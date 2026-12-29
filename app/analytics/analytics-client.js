@@ -6,7 +6,7 @@ import { Card, Stat, formatMoney } from '@/components/ui-kit'
 
 const tip = { background: '#0a0a0a', border: '1px solid #222', borderRadius: 8, fontSize: 12 }
 const monthLabel = (m) => new Date(`${m}-15T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' })
-const NoData = ({ children = 'Not enough data yet.' }) => <div className="text-sm text-foreground/40 py-10 text-center">{children}</div>
+const NoData = ({ children = 'Not enough data yet.' }) => <div className="text-sm text-muted-foreground py-10 text-center">{children}</div>
 
 export default function AnalyticsClient({ stats }) {
   const { brand } = useBrand()
@@ -43,7 +43,7 @@ export default function AnalyticsClient({ stats }) {
         </Card>
         <Card title="Revenue" subtitle="Confirmed member payments per month">
           {hasRevenue ? <div className="h-60"><ResponsiveContainer><BarChart data={r.monthly}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="month" tickFormatter={monthLabel} stroke="#88888880" fontSize={11} /><YAxis stroke="#88888880" fontSize={11} width={48} /><Tooltip contentStyle={tip} labelFormatter={monthLabel} formatter={(v) => formatMoney(v, sym)} /><Bar dataKey="amount" name="Revenue" fill={c} radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div> : <NoData>No confirmed payments yet.</NoData>}
-          {r.pendingVerification > 0 && <div className="text-xs text-amber-400 mt-2">{formatMoney(r.pendingVerification, sym)} in UPI payments is waiting for your verification and is not counted.</div>}
+          {r.pendingVerification > 0 && <div className="text-xs text-warning mt-2">{formatMoney(r.pendingVerification, sym)} in UPI payments is waiting for your verification and is not counted.</div>}
         </Card>
       </div>
 
@@ -53,10 +53,10 @@ export default function AnalyticsClient({ stats }) {
         </Card>
         <Card title="Most frequent members" subtitle="Visits in the last 30 days">
           {(a.topMembers || []).length ? <ol className="space-y-2">{a.topMembers.map((t, i) => <li key={t.id} className="flex justify-between text-sm"><span className="truncate">{i + 1}. {t.name}</span><span className="tabular-nums text-foreground/60 shrink-0">{t.visits}</span></li>)}</ol> : <NoData />}
-          {a.activeMembers > 0 && <div className="text-xs text-foreground/50 mt-3">{a.activeMembersVisited} of {a.activeMembers} active members visited in the last 30 days.</div>}
+          {a.activeMembers > 0 && <div className="text-xs text-muted-foreground mt-3">{a.activeMembersVisited} of {a.activeMembers} active members visited in the last 30 days.</div>}
         </Card>
         <Card title="Trainer activity" subtitle="Assigned members and their visits (30 days)">
-          {(stats.trainers || []).length ? <ul className="space-y-2.5">{stats.trainers.map(t => <li key={t.id} className="text-sm"><div className="flex justify-between"><span className="truncate">{t.name}</span><span className="text-foreground/60 shrink-0">{t.assignedMembers} member{t.assignedMembers === 1 ? '' : 's'}</span></div><div className="text-[11px] text-foreground/40">{t.activeMembers} active · {t.memberVisits30d} visits</div></li>)}</ul> : <NoData>No trainers yet.</NoData>}
+          {(stats.trainers || []).length ? <ul className="space-y-2.5">{stats.trainers.map(t => <li key={t.id} className="text-sm"><div className="flex justify-between"><span className="truncate">{t.name}</span><span className="text-foreground/60 shrink-0">{t.assignedMembers} member{t.assignedMembers === 1 ? '' : 's'}</span></div><div className="text-[11px] text-muted-foreground">{t.activeMembers} active · {t.memberVisits30d} visits</div></li>)}</ul> : <NoData>No trainers yet.</NoData>}
         </Card>
       </div>
 

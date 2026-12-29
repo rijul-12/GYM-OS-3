@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronRight, Loader2, ShieldCheck, Dumbb
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Logo } from '@/components/logo'
+import { RoleIcon } from '@/components/role-icon'
 import { useBrand } from '@/components/brand-provider'
 import { toast } from 'sonner'
 import { processOwnerRegistration, processTrainerRegistration, processMemberRegistration, getTrainerInvite } from '@/actions/db/registration'
@@ -155,9 +156,9 @@ function RegisterContent() {
                     <AnimatePresence mode="wait">
                         {step === 'role' && (
                             <motion.div key="role" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
-                                <div className="text-xs uppercase tracking-widest text-foreground/40 mb-2">Step 1 of 2</div>
+                                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Step 1 of 2</div>
                                 <h1 className="font-display text-3xl font-bold tracking-tight">Create your Account</h1>
-                                <p className="text-sm text-foreground/50 mt-1">Pick your role to configure your workspace.</p>
+                                <p className="text-sm text-muted-foreground mt-1">Pick your role to configure your workspace.</p>
 
                                 <div className="mt-6 space-y-2.5">
                                     {ROLE_LIST.map((r, i) => (
@@ -169,21 +170,21 @@ function RegisterContent() {
                                             onClick={() => pickRole(r.id)}
                                             whileHover={{ scale: 1.01 }}
                                             whileTap={{ scale: 0.99 }}
-                                            className="group w-full text-left rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 hover:border-foreground/25 transition relative overflow-hidden"
+                                            className="group w-full text-left rounded-xl border border-border bg-card p-4 hover:border-foreground/25 transition relative overflow-hidden"
                                         >
                                             <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full blur-2xl opacity-0 group-hover:opacity-40 transition" style={{ background: r.accent }} />
                                             <div className="relative flex items-start gap-4">
-                                                <div className="h-12 w-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style={{ background: `${r.accent}22`, border: `1px solid ${r.accent}55` }}>{ROLES[r.id].icon}</div>
+                                                <div className="h-11 w-11 rounded-lg flex items-center justify-center shrink-0 ring-1 ring-inset" style={{ background: `${r.accent}14`, color: r.accent, '--tw-ring-color': `${r.accent}33` }}><RoleIcon role={r.id} /></div>
                                                 <div className="flex-1 min-w-0">
                                                     <div className="font-display font-semibold">{r.title}</div>
-                                                    <div className="text-xs text-foreground/50">{r.tagline}</div>
+                                                    <div className="text-xs text-muted-foreground">{r.tagline}</div>
                                                     <div className="mt-2 flex flex-wrap gap-1.5">
                                                         {r.points.map((p) => (
-                                                            <span key={p} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-foreground/60">{p}</span>
+                                                            <span key={p} className="text-[10px] px-1.5 py-0.5 rounded bg-foreground/5 text-foreground/60">{p}</span>
                                                         ))}
                                                     </div>
                                                 </div>
-                                                <ChevronRight className="h-4 w-4 text-foreground/30 group-hover:text-foreground transition" />
+                                                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
                                             </div>
                                         </motion.button>
                                     ))}
@@ -193,14 +194,14 @@ function RegisterContent() {
 
                         {step === 'form' && (
                             <motion.div key="form" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
-                                <button type="button" onClick={() => { setStep('role'); setError('') }} className="flex items-center gap-1 text-xs text-foreground/50 hover:text-foreground mb-4">
+                                <button type="button" onClick={() => { setStep('role'); setError('') }} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4">
                                     <ArrowLeft className="h-3.5 w-3.5" /> Back to roles
                                 </button>
-                                <div className="text-xs uppercase tracking-widest text-foreground/40 mb-2">Step 2 of 2</div>
+                                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Step 2 of 2</div>
                                 <h1 className="font-display text-3xl font-bold tracking-tight">{ROLES[role].label} Registration</h1>
 
                                 {role !== 'owner' && (
-                                    <div className="mt-4 rounded-xl border border-foreground/5 bg-foreground/[0.02] p-3 flex items-start gap-2 text-xs text-foreground/60">
+                                    <div className="mt-4 rounded-xl border border-border bg-card p-3 flex items-start gap-2 text-xs text-foreground/60">
                                         <MapPin className="h-4 w-4 shrink-0" style={{ color: brand.primaryColor }} />
                                         <p>You must have a valild <strong>Gym Code</strong> provided by your facility to register. Validation is strict.</p>
                                     </div>
@@ -209,8 +210,8 @@ function RegisterContent() {
                                 <motion.form key={shake} initial={{ x: 0 }} animate={shake ? { x: [0, -8, 8, -6, 6, 0] } : {}} transition={{ duration: 0.35 }} onSubmit={submit} className="mt-6 space-y-5">
 
                                     {/* --- GENERIC AUTH --- */}
-                                    <div className="space-y-4 border-b border-foreground/10 pb-6 relative">
-                                        <h3 className="text-xs uppercase tracking-widest text-foreground/50 font-bold">1. Account Details</h3>
+                                    <div className="space-y-4 border-b border-border pb-6 relative">
+                                        <h3 className="text-xs uppercase tracking-widest text-muted-foreground font-bold">1. Account Details</h3>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="col-span-2">
                                                 <label className="text-xs text-foreground/60">Email Address *</label>
@@ -230,7 +231,7 @@ function RegisterContent() {
                                     {/* --- GYM OWNER FIELDS --- */}
                                     {role === 'owner' && (
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-                                            <h3 className="text-xs uppercase tracking-widest text-foreground/50 font-bold">2. Gym Information</h3>
+                                            <h3 className="text-xs uppercase tracking-widest text-muted-foreground font-bold">2. Gym Information</h3>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="col-span-2">
                                                     <label className="text-xs text-foreground/60">Gym Name *</label>
@@ -254,7 +255,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Gym Type</label>
-                                                    <select name="gymType" value={formData.gymType} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="gymType" value={formData.gymType} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="Commercial">Commercial</option>
                                                         <option value="Boutique">Boutique</option>
                                                         <option value="Franchise">Franchise</option>
@@ -263,7 +264,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Expected Membership</label>
-                                                    <select name="membershipCapacity" value={formData.membershipCapacity} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="membershipCapacity" value={formData.membershipCapacity} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="100">{'< 100'}</option>
                                                         <option value="500">100 - 500</option>
                                                         <option value="1000">500 - 1000</option>
@@ -272,7 +273,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Currency</label>
-                                                    <select name="currency" value={formData.currency} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="currency" value={formData.currency} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="₹ INR">₹ INR</option>
                                                         <option value="$ USD">$ USD</option>
                                                         <option value="€ EUR">€ EUR</option>
@@ -281,7 +282,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Timezone</label>
-                                                    <select name="timezone" value={formData.timezone} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="timezone" value={formData.timezone} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                                                         <option value="America/New_York">America/New_York (EST)</option>
                                                         <option value="Europe/London">Europe/London (GMT)</option>
@@ -300,7 +301,7 @@ function RegisterContent() {
                                                 <label className="text-xs text-foreground/60">Facility Gym Code *</label>
                                                 <Input required readOnly={!!invite} name="gymCode" value={formData.gymCode} onChange={handleChange} placeholder="GYM-XXX-0000" className="mt-1.5 h-12 bg-foreground/[0.03] border-[#f59e0b]/50 text-xl tracking-widest text-center uppercase" />
                                             </div>
-                                            <h3 className="text-xs uppercase tracking-widest text-foreground/50 font-bold mt-8 block">3. Trainer Profile</h3>
+                                            <h3 className="text-xs uppercase tracking-widest text-muted-foreground font-bold mt-8 block">3. Trainer Profile</h3>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="col-span-2">
                                                     <label className="text-xs text-foreground/60">Full Name *</label>
@@ -316,7 +317,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Experience</label>
-                                                    <select name="experience" value={formData.experience} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="experience" value={formData.experience} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="1 Year">1 Year</option>
                                                         <option value="3 Years">3 Years</option>
                                                         <option value="5+ Years">5+ Years</option>
@@ -338,7 +339,7 @@ function RegisterContent() {
                                                 <label className="text-xs text-foreground/60">Facility Gym Code *</label>
                                                 <Input required name="gymCode" value={formData.gymCode} onChange={handleChange} placeholder="GYM-XXX-0000" className="mt-1.5 h-12 bg-foreground/[0.03] border-[#22c55e]/50 text-xl tracking-widest text-center uppercase" />
                                             </div>
-                                            <h3 className="text-xs uppercase tracking-widest text-foreground/50 font-bold mt-8 block">3. Member Health Profile</h3>
+                                            <h3 className="text-xs uppercase tracking-widest text-muted-foreground font-bold mt-8 block">3. Member Health Profile</h3>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="col-span-2">
                                                     <label className="text-xs text-foreground/60">Full Name *</label>
@@ -354,7 +355,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Gender</label>
-                                                    <select name="gender" value={formData.gender} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="gender" value={formData.gender} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="Male">Male</option>
                                                         <option value="Female">Female</option>
                                                         <option value="Other">Other</option>
@@ -371,13 +372,13 @@ function RegisterContent() {
                                                     <label className="text-xs text-foreground/60">Medical Conditions</label>
                                                     <Input name="medicalConditions" value={formData.medicalConditions} onChange={handleChange} placeholder="Any prior injuries or conditions?" className="mt-1.5 h-11 bg-foreground/[0.03]" />
                                                 </div>
-                                                <div className="col-span-2 pt-4 border-t border-foreground/10">
+                                                <div className="col-span-2 pt-4 border-t border-border">
                                                     <h3 className="text-xs uppercase tracking-widest text-[#22c55e] font-bold">4. Live Intelligence Configuration</h3>
-                                                    <p className="text-[10px] text-foreground/40 mb-3 mt-1">This data powers your customized AI Insights on the Gym Floor.</p>
+                                                    <p className="text-[10px] text-muted-foreground mb-3 mt-1">This data powers your customized AI Insights on the Gym Floor.</p>
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Workout Goal *</label>
-                                                    <select required name="fitnessGoal" value={formData.fitnessGoal} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select required name="fitnessGoal" value={formData.fitnessGoal} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="" disabled>Select Goal</option>
                                                         <option value="Weight Loss">Weight Loss</option>
                                                         <option value="Muscle Gain">Muscle Gain</option>
@@ -387,7 +388,7 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Primary Split</label>
-                                                    <select name="primaryWorkoutSplit" value={formData.primaryWorkoutSplit} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="primaryWorkoutSplit" value={formData.primaryWorkoutSplit} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="Push Pull Legs">Push Pull Legs</option>
                                                         <option value="Bro Split">Bro Split</option>
                                                         <option value="Upper Lower">Upper Lower</option>
@@ -400,37 +401,37 @@ function RegisterContent() {
                                                 </div>
                                                 <div>
                                                     <label className="text-xs text-foreground/60">Avg. Duration</label>
-                                                    <select name="preferredWorkoutDuration" value={formData.preferredWorkoutDuration} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-foreground/10 bg-card px-3 py-2 text-sm text-foreground">
+                                                    <select name="preferredWorkoutDuration" value={formData.preferredWorkoutDuration} onChange={handleChange} className="mt-1.5 h-11 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground">
                                                         <option value="60 min">60 min</option>
                                                         <option value="90 min">90 min</option>
                                                         <option value="120 min">120 min</option>
                                                     </select>
                                                 </div>
-                                                <div className="col-span-2 pt-4 border-t border-foreground/10 mt-2">
+                                                <div className="col-span-2 pt-4 border-t border-border mt-2">
                                                     <h3 className="text-xs uppercase tracking-widest text-[#22c55e] font-bold">5. Daily Structural Schedule</h3>
-                                                    <p className="text-[10px] text-foreground/40 mb-3 mt-1">Map your target muscle groups per day to power our live occupancy prediction engine allowing others to see live demand capacities accurately.</p>
+                                                    <p className="text-[10px] text-muted-foreground mb-3 mt-1">Map your target muscle groups per day to power our live occupancy prediction engine allowing others to see live demand capacities accurately.</p>
 
-                                                    <label className="flex items-center gap-3 mb-6 p-4 rounded-xl border border-foreground/10 bg-foreground/[0.02] cursor-pointer hover:border-[#22c55e]/50 transition">
+                                                    <label className="flex items-center gap-3 mb-6 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-[#22c55e]/50 transition">
                                                         <div className={`h-5 w-5 rounded border flex items-center justify-center transition-colors ${formData.noFixedSchedule ? 'bg-[#22c55e] border-[#22c55e]' : 'border-foreground/20'}`}>
                                                             {formData.noFixedSchedule && <Check className="h-3.5 w-3.5 text-black" />}
                                                         </div>
                                                         <input type="checkbox" className="hidden" checked={formData.noFixedSchedule === true} onChange={e => setFormData({ ...formData, noFixedSchedule: e.target.checked })} />
                                                         <div>
                                                             <div className="text-sm font-semibold text-foreground">No Fixed Schedule</div>
-                                                            <div className="text-[10px] text-foreground/50 mt-0.5">I train different muscles at different times each week without a strict routine.</div>
+                                                            <div className="text-[10px] text-muted-foreground mt-0.5">I train different muscles at different times each week without a strict routine.</div>
                                                         </div>
                                                     </label>
 
                                                     {!formData.noFixedSchedule && (
                                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                                             {Object.keys(formData.weeklySchedule).map(day => (
-                                                                <div key={day} className="bg-foreground/[0.015] border border-foreground/5 p-4 rounded-xl">
+                                                                <div key={day} className="bg-card border border-border p-4 rounded-xl">
                                                                     <div className="text-xs text-foreground block mb-3 font-bold uppercase tracking-wider">{day}</div>
                                                                     <div className="flex flex-wrap gap-2">
                                                                         {MUSCLES.map(muscle => {
                                                                             const isSelected = formData.weeklySchedule[day].includes(muscle);
                                                                             return (
-                                                                                <label key={muscle} className={`flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] font-medium cursor-pointer transition-colors ${isSelected ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]' : 'bg-transparent border-foreground/10 text-foreground/60 hover:bg-foreground/[0.05]'}`}>
+                                                                                <label key={muscle} className={`flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] font-medium cursor-pointer transition-colors ${isSelected ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]' : 'bg-transparent border-border text-foreground/60 hover:bg-foreground/[0.05]'}`}>
                                                                                     <input type="checkbox" className="hidden" checked={isSelected} onChange={(e) => {
                                                                                         const isChecked = e.target.checked;
                                                                                         let newDaySchedule = [...formData.weeklySchedule[day]];
@@ -455,7 +456,7 @@ function RegisterContent() {
 
                                     <AnimatePresence>
                                         {error && (
-                                            <motion.div initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -6, height: 0 }} className="rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-xs px-3 py-2">
+                                            <motion.div initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -6, height: 0 }} className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-xs px-3 py-2">
                                                 {error}
                                             </motion.div>
                                         )}
@@ -482,7 +483,7 @@ function RegisterContent() {
                                         <p className="text-sm text-foreground/70 max-w-md mx-auto mb-6">Save your gym code. Trainers and members use it to join your gym, and it is the code behind your check-in QRs.</p>
 
                                         <div className="rounded-2xl border border-foreground/20 bg-foreground/[0.05] p-6 mb-8 w-full">
-                                            <p className="text-xs uppercase tracking-widest text-foreground/50 font-bold mb-2">Gym code</p>
+                                            <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold mb-2">Gym code</p>
                                             <div className="text-3xl font-display font-black tracking-wider" style={{ color: brand.primaryColor }}>
                                                 {gymCodeFinal}
                                             </div>
@@ -495,7 +496,7 @@ function RegisterContent() {
                                     </>
                                 )}
 
-                                <Button onClick={() => router.push('/login')} variant="outline" className="h-11 px-8 rounded-full border-foreground/10 hover:bg-white/5 text-foreground">
+                                <Button onClick={() => router.push('/login')} variant="outline" className="h-11 px-8 rounded-full border-border hover:bg-foreground/5 text-foreground">
                                     Go to sign in <ArrowRight className="h-4 w-4 ml-2" />
                                 </Button>
                             </motion.div>
@@ -503,7 +504,7 @@ function RegisterContent() {
                     </AnimatePresence>
 
                     {step !== 'success' && (
-                        <div className="mt-8 text-center text-sm text-foreground/50">
+                        <div className="mt-8 text-center text-sm text-muted-foreground">
                             Already have an account? <Link href="/login" className="text-foreground hover:underline">Sign in</Link>
                         </div>
                     )}

@@ -86,8 +86,8 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
       actions={!readOnly && <Button onClick={() => setAddOpen(true)} style={{ background: brand.primaryColor }} className="text-white border-0 h-10" data-testid="add-member"><UserPlus className="h-4 w-4 mr-2" />Add member</Button>}>
 
       <div className="flex flex-col gap-3 mb-4">
-        <div className="flex items-center gap-2 rounded-lg border border-foreground/10 bg-foreground/[0.03] px-3 h-11">
-          <Search className="h-4 w-4 text-foreground/40 shrink-0" />
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-foreground/[0.03] px-3 h-11">
+          <Search className="h-4 w-4 text-muted-foreground shrink-0" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, phone, e-mail or plan" className="bg-transparent outline-none text-base sm:text-sm flex-1 min-w-0" aria-label="Search members" />
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
@@ -109,7 +109,7 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
       ) : list.length === 0 ? (
         <Empty title="No members match" hint="Try a different search or filter." />
       ) : (
-        <ul className="divide-y divide-foreground/5 rounded-2xl border border-foreground/10 bg-foreground/[0.02]" data-testid="member-list">
+        <ul className="divide-y divide-foreground/5 rounded-xl border border-border bg-card" data-testid="member-list">
           {list.map(m => (
             <li key={m.id} className="flex items-center gap-3 px-3 sm:px-4 py-3" data-member={m.name}>
               <UserAvatar src={m.photoURL} name={m.name} size={40} />
@@ -117,9 +117,9 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium truncate">{m.name}</span>
                   <StatusBadge status={m.status} />
-                  {m.outstandingAmount > 0 && <span className="text-[11px] text-amber-400">{formatMoney(m.outstandingAmount)} due</span>}
+                  {m.outstandingAmount > 0 && <span className="text-[11px] text-warning">{formatMoney(m.outstandingAmount)} due</span>}
                 </div>
-                <div className="text-xs text-foreground/50 truncate mt-0.5">
+                <div className="text-xs text-muted-foreground truncate mt-0.5">
                   {[m.plan || 'No plan', m.expiryDate ? `expires ${formatDate(m.expiryDate)}` : null, m.trainer_id ? `Trainer: ${m.trainer_name}` : null, m.phone || m.email].filter(Boolean).join(' · ')}
                 </div>
               </button>
@@ -128,10 +128,10 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
                 {menu === m.id && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setMenu(null)} />
-                    <div className="absolute right-0 top-10 z-50 w-56 max-h-[60dvh] overflow-y-auto rounded-xl border border-foreground/10 bg-background shadow-2xl py-1" role="menu">
+                    <div className="absolute right-0 top-10 z-50 w-56 max-h-[60dvh] overflow-y-auto rounded-xl border border-border bg-background shadow-2xl py-1" role="menu">
                       {actionsFor(m).map(a => (
                         <button key={a.label} role="menuitem" disabled={pending} onClick={() => { setMenu(null); a.onClick() }}
-                          className={`w-full text-left text-sm px-3 py-2.5 hover:bg-foreground/[0.06] disabled:opacity-50 ${a.danger ? 'text-red-400' : ''}`}>{a.label}</button>
+                          className={`w-full text-left text-sm px-3 py-2.5 hover:bg-foreground/[0.06] disabled:opacity-50 ${a.danger ? 'text-destructive' : ''}`}>{a.label}</button>
                       ))}
                     </div>
                   </>
@@ -152,7 +152,7 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
       {dialog?.type === 'pay' && <PayDialog m={dialog.member} pending={pending} onClose={() => setDialog(null)} onSave={(v) => run(() => recordMemberPayment(dialog.member.id, v), 'Payment recorded')} />}
       {dialog?.type === 'trainer' && <TrainerDialog m={dialog.member} trainers={trainers} pending={pending} onClose={() => setDialog(null)} onSave={(id) => run(() => assignTrainerToMember(dialog.member.id, id || null), id ? 'Trainer assigned' : 'Trainer unassigned')} />}
       {dialog?.type === 'cancel' && (
-        <Modal open onClose={() => setDialog(null)} title="Cancel membership?" footer={<><Button variant="outline" onClick={() => setDialog(null)}>Keep</Button><Button disabled={pending} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={() => run(() => cancelMember(dialog.member.id), 'Membership cancelled')}>Cancel membership</Button></>}>
+        <Modal open onClose={() => setDialog(null)} title="Cancel membership?" footer={<><Button variant="outline" onClick={() => setDialog(null)}>Keep</Button><Button disabled={pending} className="bg-destructive hover:bg-destructive text-white border-0" onClick={() => run(() => cancelMember(dialog.member.id), 'Membership cancelled')}>Cancel membership</Button></>}>
           <p className="text-sm text-foreground/70">{dialog.member.name} will no longer be able to check in. Their record and payment history are kept, and you can reactivate them later.</p>
         </Modal>
       )}
@@ -162,17 +162,17 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
 }
 
 function ViewDialog({ m, onClose }) {
-  const Row = ({ k, v }) => <div className="flex justify-between gap-4 py-1.5 text-sm border-b border-foreground/5 last:border-0"><span className="text-foreground/50 shrink-0">{k}</span><span className="text-right break-words min-w-0">{v || '—'}</span></div>
+  const Row = ({ k, v }) => <div className="flex justify-between gap-4 py-1.5 text-sm border-b border-border last:border-0"><span className="text-muted-foreground shrink-0">{k}</span><span className="text-right break-words min-w-0">{v || '—'}</span></div>
   return (
     <Modal open onClose={onClose} title={m.name} wide>
-      <div className="flex items-center gap-3 mb-4"><UserAvatar src={m.photoURL} name={m.name} size={56} /><div><StatusBadge status={m.status} /><div className="text-xs text-foreground/50 mt-1">{m.hasAccount ? 'Has a login' : 'No login yet'}{m.sourceSystem === 'import' ? ' · Imported' : ''}</div></div></div>
+      <div className="flex items-center gap-3 mb-4"><UserAvatar src={m.photoURL} name={m.name} size={56} /><div><StatusBadge status={m.status} /><div className="text-xs text-muted-foreground mt-1">{m.hasAccount ? 'Has a login' : 'No login yet'}{m.sourceSystem === 'import' ? ' · Imported' : ''}</div></div></div>
       <div className="grid sm:grid-cols-2 gap-x-8">
         <div><Row k="Phone" v={m.phone} /><Row k="E-mail" v={m.email} /><Row k="Gender" v={m.gender} /><Row k="Date of birth" v={m.dob ? formatDate(m.dob) : ''} /><Row k="Emergency contact" v={m.emergencyContact} /><Row k="Goal" v={m.goal} /><Row k="Trainer" v={m.trainer_name} /></div>
         <div><Row k="Plan" v={m.plan} /><Row k="Start" v={formatDate(m.startDate)} /><Row k="Expiry" v={m.expiryDate ? formatDate(m.expiryDate) : 'No expiry'} /><Row k="Fee" v={formatMoney(m.paymentFee)} /><Row k="Paid" v={formatMoney(m.paymentAmount)} /><Row k="Outstanding" v={formatMoney(m.outstandingAmount)} /><Row k="Payment status" v={m.payment_status} /></div>
       </div>
-      <div className="mt-4 text-[11px] uppercase tracking-widest text-foreground/40 mb-1">Workout schedule</div>
+      <div className="mt-4 text-[11px] uppercase tracking-widest text-muted-foreground mb-1">Workout schedule</div>
       {m.noFixedSchedule ? <div className="text-sm">No Fixed Schedule</div> : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">{Object.entries(m.schedule || {}).map(([d, v]) => <div key={d} className="rounded-lg border border-foreground/10 px-2.5 py-1.5"><div className="text-[11px] text-foreground/40">{d}</div>{v?.length ? v.join(' + ') : 'Rest'}</div>)}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">{Object.entries(m.schedule || {}).map(([d, v]) => <div key={d} className="rounded-lg border border-border px-2.5 py-1.5"><div className="text-[11px] text-muted-foreground">{d}</div>{v?.length ? v.join(' + ') : 'Rest'}</div>)}</div>
       )}
     </Modal>
   )
@@ -225,8 +225,8 @@ function RenewDialog({ m, plans, pending, onClose, onSave }) {
         <Field label="Fee for this period"><input className={inputClass} type="number" inputMode="decimal" min="0" value={f.paymentFee} onChange={e => set({ paymentFee: e.target.value })} /></Field>
         <Field label="Amount paid now"><input className={inputClass} type="number" inputMode="decimal" min="0" value={f.amountPaid} onChange={e => set({ amountPaid: e.target.value })} /></Field>
         <Field label="Payment method"><select className={inputClass} value={f.paymentMethod} onChange={e => set({ paymentMethod: e.target.value })}>{METHODS.map(x => <option key={x}>{x}</option>)}</select></Field>
-        <div className="rounded-xl border border-foreground/10 px-4 py-3 self-end text-sm">
-          {m.outstandingAmount > 0 && <div className="flex justify-between text-foreground/50"><span>Carried forward</span><span>{formatMoney(m.outstandingAmount)}</span></div>}
+        <div className="rounded-xl border border-border px-4 py-3 self-end text-sm">
+          {m.outstandingAmount > 0 && <div className="flex justify-between text-muted-foreground"><span>Carried forward</span><span>{formatMoney(m.outstandingAmount)}</span></div>}
           <div className="flex justify-between font-semibold"><span>Outstanding after renewal</span><span>{formatMoney(due)}</span></div>
         </div>
       </div>
@@ -263,7 +263,7 @@ function TrainerDialog({ m, trainers, pending, onClose, onSave }) {
 function DeleteDialog({ m, pending, onClose, onConfirm }) {
   const [text, setText] = useState('')
   return (
-    <Modal open onClose={onClose} title="Delete member permanently?" footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={pending || text !== 'DELETE'} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={onConfirm}>{pending ? 'Deleting…' : 'Delete member'}</Button></>}>
+    <Modal open onClose={onClose} title="Delete member permanently?" footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={pending || text !== 'DELETE'} className="bg-destructive hover:bg-destructive text-white border-0" onClick={onConfirm}>{pending ? 'Deleting…' : 'Delete member'}</Button></>}>
       <p className="text-sm text-foreground/70">This removes <strong>{m.name}</strong>, their attendance history, notifications and login. Payment records are kept in anonymised form for your accounts. This cannot be undone.</p>
       <div className="mt-4"><Field label="Type DELETE to confirm"><input className={inputClass} value={text} onChange={e => setText(e.target.value.toUpperCase())} autoCapitalize="characters" /></Field></div>
     </Modal>

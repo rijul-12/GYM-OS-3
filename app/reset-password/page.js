@@ -59,31 +59,31 @@ function ResetContent() {
                 <AnimatePresence mode="wait">
                     {!success ? (
                         <motion.div key="form" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}>
-                            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-8 shadow-2xl relative overflow-hidden">
+                            <div className="rounded-xl border border-border bg-card p-8 shadow-2xl relative overflow-hidden">
                                 <div className="absolute -top-16 -right-16 h-32 w-32 rounded-full blur-3xl opacity-20 transition" style={{ background: brand.primaryColor }} />
 
                                 <h1 className="font-display text-3xl font-bold tracking-tight mb-2">Create New Password</h1>
-                                <p className="text-sm text-foreground/50 mb-6">Your identity has been verified. Please enter your secure new password below.</p>
+                                <p className="text-sm text-muted-foreground mb-6">Your identity has been verified. Please enter your secure new password below.</p>
 
                                 <form onSubmit={submit} className="space-y-4 relative z-10">
                                     <div>
                                         <label className="text-xs text-foreground/60 mb-1.5 block">New Password</label>
                                         <div className="relative">
-                                            <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/40" />
-                                            <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="pl-10 h-11 bg-black/40 border-foreground/10" />
+                                            <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                            <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="pl-10 h-11 bg-black/40 border-border" />
                                         </div>
                                     </div>
 
                                     <div>
                                         <label className="text-xs text-foreground/60 mb-1.5 block">Confirm Password</label>
                                         <div className="relative">
-                                            <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/40" />
-                                            <Input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required className="pl-10 h-11 bg-black/40 border-foreground/10" />
+                                            <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                            <Input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required className="pl-10 h-11 bg-black/40 border-border" />
                                         </div>
                                     </div>
 
                                     {error && (
-                                        <div className="rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-xs px-3 py-2">
+                                        <div className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-xs px-3 py-2">
                                             {error}
                                         </div>
                                     )}
@@ -102,7 +102,7 @@ function ResetContent() {
                                 <Check className="h-7 w-7" style={{ color: brand.primaryColor }} />
                             </motion.div>
                             <h2 className="font-display text-2xl font-bold mb-2">Password Successfully Reset</h2>
-                            <p className="text-sm text-foreground/50 mb-8 px-4">Your account credentials have been securely updated. You can now access your workspace.</p>
+                            <p className="text-sm text-muted-foreground mb-8 px-4">Your account credentials have been securely updated. You can now access your workspace.</p>
 
                             <Link href="/login" className="w-full">
                                 <Button style={{ background: brand.primaryColor }} className="w-full h-11 text-foreground hover:opacity-90">

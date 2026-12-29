@@ -35,14 +35,14 @@ export default function ReconciliationPage() {
             <ul className="divide-y divide-foreground/5 -my-2">
               {all.map((o, i) => (
                 <li key={`${o.uid}-${i}`} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
-                  <div className="flex-1 min-w-0"><div className="truncate">{o.type} · {o.email || '(no e-mail)'}</div><div className="text-[11px] text-foreground/50 truncate">{o.reason} · {o.uid}</div></div>
-                  <Button variant="outline" className="h-9 text-xs text-red-400" disabled={loading} onClick={() => setConfirm(o)}>Clean up</Button>
+                  <div className="flex-1 min-w-0"><div className="truncate">{o.type} · {o.email || '(no e-mail)'}</div><div className="text-[11px] text-muted-foreground truncate">{o.reason} · {o.uid}</div></div>
+                  <Button variant="outline" className="h-9 text-xs text-destructive" disabled={loading} onClick={() => setConfirm(o)}>Clean up</Button>
                 </li>
               ))}
             </ul>
           </Card>
         )}
-      <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Clean up this record?" footer={<><Button variant="outline" onClick={() => setConfirm(null)}>Cancel</Button><Button disabled={loading} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={clean}>Delete record</Button></>}>
+      <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Clean up this record?" footer={<><Button variant="outline" onClick={() => setConfirm(null)}>Cancel</Button><Button disabled={loading} className="bg-destructive hover:bg-destructive text-white border-0" onClick={clean}>Delete record</Button></>}>
         <p className="text-sm text-foreground/70">{confirm?.type === 'Owner' ? 'This deletes the whole gym that belonged to this owner, including its members and trainers.' : 'This deletes the profile and its attendance.'} Payment records are retained in anonymised form. This cannot be undone.</p>
       </Modal>
     </SuperAdminShell>

@@ -31,8 +31,8 @@ export default function OnboardingClient({ gymName, gymCode, capacity }) {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <div className="w-full max-w-xl rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5 sm:p-8">
-        <div className="text-[11px] uppercase tracking-widest text-foreground/40">Step {step + 1} of {STEPS.length}</div>
+      <div className="w-full max-w-xl rounded-xl border border-border bg-card p-5 sm:p-8">
+        <div className="text-[11px] uppercase tracking-widest text-muted-foreground">Step {step + 1} of {STEPS.length}</div>
         <h1 className="font-display text-2xl font-bold mt-1">{STEPS[step]}</h1>
 
         {step === 0 && (
@@ -49,7 +49,7 @@ export default function OnboardingClient({ gymName, gymCode, capacity }) {
               <div key={i} className="grid grid-cols-[1fr_7rem_auto] gap-2 items-end">
                 <Field label={i === 0 ? 'Plan name' : ''}><input className={inputClass} value={p.name} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} /></Field>
                 <Field label={i === 0 ? 'Price' : ''}><input className={inputClass} type="number" min="0" inputMode="decimal" value={p.price} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, price: e.target.value } : x))} /></Field>
-                <button aria-label="Remove plan" className="h-11 px-2 text-foreground/40 hover:text-red-400" onClick={() => setPlans(plans.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
+                <button aria-label="Remove plan" className="h-11 px-2 text-muted-foreground hover:text-destructive" onClick={() => setPlans(plans.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
             <button className="text-sm underline text-foreground/60 inline-flex items-center gap-1" onClick={() => setPlans([...plans, { name: '', price: '', features: '' }])}><Plus className="h-3.5 w-3.5" />Add another plan</button>

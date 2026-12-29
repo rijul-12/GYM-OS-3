@@ -74,7 +74,7 @@ export function AppearanceSettings() {
             <section>
                 <div className="mb-4">
                     <h3 className="text-sm font-semibold">Theme Preference</h3>
-                    <p className="text-xs text-foreground/50 dark:text-foreground/50 text-foreground/50">Select your preferred lighting environment.</p>
+                    <p className="text-xs text-muted-foreground dark:text-muted-foreground text-muted-foreground">Select your preferred lighting environment.</p>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                     <button

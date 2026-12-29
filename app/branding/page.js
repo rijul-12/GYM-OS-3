@@ -32,7 +32,7 @@ export default function BrandingPage() {
     } catch { toast.error('Network error. Please try again.') } finally { setSaving(false) }
   }
 
-  if (!local) return <DashShell title="White Label" subtitle="Your gym's branding"><Card><div className="text-sm text-foreground/40">Loading…</div></Card></DashShell>
+  if (!local) return <DashShell title="White Label" subtitle="Your gym's branding"><Card><div className="text-sm text-muted-foreground">Loading…</div></Card></DashShell>
 
   return (
     <DashShell title="White Label" subtitle="How your gym appears to members and trainers"
@@ -43,8 +43,8 @@ export default function BrandingPage() {
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label="Gym name"><input className={inputClass} value={local.gymName} maxLength={80} onChange={e => update({ gymName: e.target.value })} /></Field>
               <Field label="Logo initials" hint="Up to 3 characters, shown in the logo tile."><input className={inputClass} value={local.logoText} maxLength={3} onChange={e => update({ logoText: e.target.value.toUpperCase() })} /></Field>
-              <Field label="Primary colour"><div className="flex gap-2"><input type="color" className="h-11 w-14 rounded-lg border border-foreground/10 bg-transparent" value={/^#[0-9a-fA-F]{6}$/.test(local.primaryColor) ? local.primaryColor : '#ef4444'} onChange={e => update({ primaryColor: e.target.value })} /><input className={inputClass} value={local.primaryColor} onChange={e => update({ primaryColor: e.target.value })} /></div></Field>
-              <Field label="Accent colour"><div className="flex gap-2"><input type="color" className="h-11 w-14 rounded-lg border border-foreground/10 bg-transparent" value={/^#[0-9a-fA-F]{6}$/.test(local.accentColor) ? local.accentColor : '#f87171'} onChange={e => update({ accentColor: e.target.value })} /><input className={inputClass} value={local.accentColor} onChange={e => update({ accentColor: e.target.value })} /></div></Field>
+              <Field label="Primary colour"><div className="flex gap-2"><input type="color" className="h-11 w-14 rounded-lg border border-border bg-transparent" value={/^#[0-9a-fA-F]{6}$/.test(local.primaryColor) ? local.primaryColor : '#ef4444'} onChange={e => update({ primaryColor: e.target.value })} /><input className={inputClass} value={local.primaryColor} onChange={e => update({ primaryColor: e.target.value })} /></div></Field>
+              <Field label="Accent colour"><div className="flex gap-2"><input type="color" className="h-11 w-14 rounded-lg border border-border bg-transparent" value={/^#[0-9a-fA-F]{6}$/.test(local.accentColor) ? local.accentColor : '#f87171'} onChange={e => update({ accentColor: e.target.value })} /><input className={inputClass} value={local.accentColor} onChange={e => update({ accentColor: e.target.value })} /></div></Field>
             </div>
           </Card>
           <Card title="Contact details" subtitle="Shown to your members.">
@@ -58,16 +58,16 @@ export default function BrandingPage() {
           </Card>
         </div>
         <Card title="Preview" subtitle="Member portal header">
-          <div className="rounded-xl border border-foreground/10 overflow-hidden">
-            <div className="p-4 flex items-center gap-3 border-b border-foreground/10">
+          <div className="rounded-xl border border-border overflow-hidden">
+            <div className="p-4 flex items-center gap-3 border-b border-border">
               <div className="h-10 w-10 rounded-lg flex items-center justify-center text-xs font-bold text-white" style={{ background: `linear-gradient(135deg, ${local.primaryColor}, ${local.accentColor})` }}>{local.logoText || (local.gymName || 'G').slice(0, 2).toUpperCase()}</div>
-              <div className="min-w-0"><div className="font-display font-bold truncate">{local.gymName || 'Your gym'}</div><div className="text-[10px] uppercase tracking-widest text-foreground/40">Member</div></div>
+              <div className="min-w-0"><div className="font-display font-bold truncate">{local.gymName || 'Your gym'}</div><div className="text-[10px] uppercase tracking-widest text-muted-foreground">Member</div></div>
             </div>
             <div className="p-4 space-y-3">
               <div className="text-sm">{local.banner}</div>
               <button className="w-full h-10 rounded-lg text-white text-sm font-medium" style={{ background: local.primaryColor }}>Check in</button>
-              <div className="text-[11px] text-foreground/40">{[local.phone, local.email].filter(Boolean).join(' · ')}</div>
-              <div className="text-[10px] text-foreground/40 pt-2 border-t border-foreground/5">{local.footer}</div>
+              <div className="text-[11px] text-muted-foreground">{[local.phone, local.email].filter(Boolean).join(' · ')}</div>
+              <div className="text-[10px] text-muted-foreground pt-2 border-t border-border">{local.footer}</div>
             </div>
           </div>
         </Card>

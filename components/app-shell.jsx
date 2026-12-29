@@ -159,7 +159,7 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
 
         {/* Keyed by route so each page fades in once on arrival (CSS only, so it
             never delays interaction; disabled by the reduce-motion setting). */}
-        <div key={pathname} className="p-4 sm:p-8 max-w-[1440px] mx-auto animate-fade-up">{children}</div>
+        <div className="p-4 sm:p-8 max-w-[1440px] mx-auto animate-fade-up">{children}</div>
       </main>
 
       {tabs && (

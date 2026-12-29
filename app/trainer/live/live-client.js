@@ -13,7 +13,7 @@ export default function LiveClient({ live, members }) {
       <div className="grid lg:grid-cols-3 gap-4">
         <OccupancyCard insideCount={live.insideCount} capacity={live.capacity} asOf={live.asOf} />
         <Card className="lg:col-span-2" title={`Your members in the gym (${inside.length})`}>
-          {inside.length === 0 ? <div className="text-sm text-foreground/40">None of your members is checked in right now.</div> : (
+          {inside.length === 0 ? <div className="text-sm text-muted-foreground">None of your members is checked in right now.</div> : (
             <ul className="grid sm:grid-cols-2 gap-3">{inside.map(m => <li key={m.id} className="flex items-center gap-3"><UserAvatar src={m.photoURL} name={m.name} size={34} /><span className="text-sm truncate">{m.name}</span></li>)}</ul>
           )}
         </Card>

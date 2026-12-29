@@ -17,10 +17,10 @@ function App() {
           <Clock className="h-9 w-9 relative" style={{ color: brand.primaryColor }} />
         </motion.div>
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight mt-6">Session expired</h1>
-        <p className="text-sm text-foreground/50 mt-2 leading-relaxed">For your security we’ve signed you out after inactivity. Sign back in to pick up where you left off.</p>
+        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">For your security we’ve signed you out after inactivity. Sign back in to pick up where you left off.</p>
         <div className="mt-8 flex flex-col sm:flex-row gap-2 justify-center">
           <Link href="/login"><Button style={{ background: brand.primaryColor }} className="h-11 px-6 text-foreground border-0">Sign in again <ArrowRight className="h-4 w-4 ml-2" /></Button></Link>
-          <Link href="/"><Button variant="outline" className="h-11 px-6 bg-foreground/[0.03] border-foreground/10">Back to website</Button></Link>
+          <Link href="/"><Button variant="outline" className="h-11 px-6 bg-foreground/[0.03] border-border">Back to website</Button></Link>
         </div>
       </motion.div>
     </div>

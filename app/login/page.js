@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Logo } from '@/components/logo'
 import { useBrand } from '@/components/brand-provider'
 import { useAuth, ROLES } from '@/lib/auth'
+import { RoleIcon } from '@/components/role-icon'
 import { toast } from 'sonner'
 
 const LOGIN_IMAGE = 'https://images.pexels.com/photos/1954524/pexels-photo-1954524.jpeg'
@@ -85,15 +86,15 @@ function LoginContent() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background text-foreground">
       {/* Left visual */}
-      <div className="relative hidden lg:block overflow-hidden">
+      <div className="relative hidden lg:block overflow-hidden bg-zinc-950 text-white">
         <Image src={LOGIN_IMAGE} className="absolute inset-0 w-full h-full object-cover" alt="" width={120} height={120} />
-        <div className="absolute inset-0 bg-gradient-to-tr from-black via-black/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-black via-black/75 to-black/20" />
         <div className="absolute top-8 left-8"><Link href="/"><Logo size="lg" /></Link></div>
         <div className="absolute bottom-10 left-10 right-10">
           <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-display text-4xl xl:text-5xl font-bold tracking-tight leading-tight">
             “Your gym runs. BGM handles the rest.”
           </motion.h2>
-          <p className="mt-4 text-sm text-foreground/60">Memberships, attendance, trainers and payments in one place.</p>
+          <p className="mt-4 text-sm text-white/70">Memberships, attendance, trainers and payments in one place.</p>
         </div>
       </div>
 
@@ -105,11 +106,11 @@ function LoginContent() {
           <AnimatePresence mode="wait">
             {step === 'role' && (
               <motion.div key="role" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
-                <div className="text-xs uppercase tracking-widest text-foreground/40 mb-2">Step 1 of 2</div>
+                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Step 1 of 2</div>
                 <h1 className="font-display text-3xl font-bold tracking-tight">Sign in as</h1>
-                <p className="text-sm text-foreground/50 mt-1">Pick your role to continue.</p>
-                {notice && <div className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs px-3 py-2">{notice}</div>}
-                {redirectError && <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-xs px-3 py-2">{redirectError}</div>}
+                <p className="text-sm text-muted-foreground mt-1">Pick your role to continue.</p>
+                {notice && <div className="mt-4 rounded-lg border border-success/30 bg-success/10 text-success text-xs px-3 py-2">{notice}</div>}
+                {redirectError && <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-xs px-3 py-2">{redirectError}</div>}
 
                 <div className="mt-6 space-y-2.5">
                   {ROLE_LIST.map((r, i) => (
@@ -121,21 +122,20 @@ function LoginContent() {
                       onClick={() => pickRole(r.id)}
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
-                      className="group w-full text-left rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 hover:border-foreground/25 transition relative overflow-hidden"
+                      className="group w-full text-left rounded-xl border border-border bg-card p-4 hover:border-ring/50 hover:shadow-lg hover:shadow-black/5 transition-[border-color,box-shadow] duration-200 relative overflow-hidden"
                     >
-                      <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full blur-2xl opacity-0 group-hover:opacity-40 transition" style={{ background: r.accent }} />
-                      <div className="relative flex items-start gap-4">
-                        <div className="h-12 w-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style={{ background: `${r.accent}22`, border: `1px solid ${r.accent}55` }}>{ROLES[r.id].icon}</div>
+                                            <div className="relative flex items-start gap-4">
+                        <div className="h-11 w-11 rounded-lg flex items-center justify-center shrink-0 ring-1 ring-inset" style={{ background: `${r.accent}14`, color: r.accent, '--tw-ring-color': `${r.accent}33` }}><RoleIcon role={r.id} /></div>
                         <div className="flex-1 min-w-0">
                           <div className="font-display font-semibold">{r.title}</div>
-                          <div className="text-xs text-foreground/50">{r.tagline}</div>
+                          <div className="text-xs text-muted-foreground">{r.tagline}</div>
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {r.points.map((p) => (
-                              <span key={p} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-foreground/60">{p}</span>
+                              <span key={p} className="text-[11px] px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">{p}</span>
                             ))}
                           </div>
                         </div>
-                        <ChevronRight className="h-4 w-4 text-foreground/30 group-hover:text-foreground transition" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition" />
                       </div>
                     </motion.button>
                   ))}
@@ -147,27 +147,27 @@ function LoginContent() {
 
             {step === 'creds' && (
               <motion.div key="creds" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
-                <button onClick={() => { setStep('role'); setError('') }} className="flex items-center gap-1 text-xs text-foreground/50 hover:text-foreground mb-4">
+                <button onClick={() => { setStep('role'); setError('') }} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4">
                   <ArrowLeft className="h-3.5 w-3.5" /> Change role
                 </button>
-                <div className="text-xs uppercase tracking-widest text-foreground/40 mb-2">Step 2 of 2</div>
+                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Step 2 of 2</div>
                 <h1 className="font-display text-3xl font-bold tracking-tight">Sign in as {ROLES[role].label}</h1>
-                <p className="text-sm text-foreground/50 mt-1">Enter the e-mail and password for your account.</p>
+                <p className="text-sm text-muted-foreground mt-1">Enter the e-mail and password for your account.</p>
 
                 <motion.form key={shake} initial={{ x: 0 }} animate={shake ? { x: [0, -8, 8, -6, 6, 0] } : {}} transition={{ duration: 0.35 }} onSubmit={submit} className="mt-6 space-y-4">
                   <div>
                     <label className="text-xs text-foreground/60">Email</label>
                     <div className="mt-1.5 relative">
-                      <Mail className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/40" />
-                      <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required value={email} onChange={(e) => setEmail(e.target.value)} className="pl-10 h-11 bg-foreground/[0.03] border-foreground/10" />
+                      <Mail className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required value={email} onChange={(e) => setEmail(e.target.value)} className="pl-10 h-11 bg-foreground/[0.03] border-border" />
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-foreground/60">Password</label>
                     <div className="mt-1.5 relative">
-                      <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/40" />
-                      <Input type={show ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="pl-10 pr-10 h-11 bg-foreground/[0.03] border-foreground/10" />
-                      <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40">
+                      <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Input type={show ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="pl-10 pr-10 h-11 bg-foreground/[0.03] border-border" />
+                      <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
@@ -175,7 +175,7 @@ function LoginContent() {
 
                   <AnimatePresence>
                     {error && (
-                      <motion.div initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -6, height: 0 }} className="rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-xs px-3 py-2">
+                      <motion.div initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -6, height: 0 }} className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-xs px-3 py-2">
                         {error}
                       </motion.div>
                     )}
@@ -199,7 +199,7 @@ function LoginContent() {
                   <Check className="h-9 w-9" style={{ color: brand.primaryColor }} />
                 </motion.div>
                 <h2 className="font-display text-2xl font-bold">Welcome back</h2>
-                <p className="text-sm text-foreground/50 mt-1">Opening your {ROLES[role]?.label} workspace…</p>
+                <p className="text-sm text-muted-foreground mt-1">Opening your {ROLES[role]?.label} workspace…</p>
                 <div className="mt-6 flex gap-1">
                   <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: brand.primaryColor }} />
                   <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: brand.primaryColor, animationDelay: '0.2s' }} />
@@ -209,7 +209,7 @@ function LoginContent() {
             )}
           </AnimatePresence>
 
-          <div className="mt-8 flex flex-col items-center gap-2 text-sm text-foreground/50">
+          <div className="mt-8 flex flex-col items-center gap-2 text-sm text-muted-foreground">
             <p>New to BGM? <Link href="/register" className="text-foreground hover:underline transition">Create your workspace</Link></p>
             <Link href="/" className="hover:text-foreground transition">← Back to website</Link>
           </div>

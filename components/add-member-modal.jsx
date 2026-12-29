@@ -101,7 +101,7 @@ export function AddMemberModal({ open, onOpenChange, onSuccess, plans = [], trai
     }
   }
 
-  const Row = ({ k, v }) => <div className="flex justify-between gap-4 py-1.5 text-sm"><span className="text-foreground/50 shrink-0">{k}</span><span className="text-right break-words min-w-0">{v || '—'}</span></div>
+  const Row = ({ k, v }) => <div className="flex justify-between gap-4 py-1.5 text-sm"><span className="text-muted-foreground shrink-0">{k}</span><span className="text-right break-words min-w-0">{v || '—'}</span></div>
 
   return (
     <Modal open={open} onClose={() => !saving && onOpenChange(false)} wide title={isReview ? `Review ${reviewMember?.name || 'member'}` : 'Add member'}
@@ -115,12 +115,12 @@ export function AddMemberModal({ open, onOpenChange, onSuccess, plans = [], trai
         {STEPS.map((s, i) => (
           <li key={s} className="flex-1">
             <div className="h-1 rounded-full" style={{ background: i <= step ? brand.primaryColor : 'rgba(127,127,127,0.25)' }} />
-            <div className={`text-[11px] mt-1.5 ${i === step ? 'text-foreground' : 'text-foreground/40'}`}>{s}</div>
+            <div className={`text-[11px] mt-1.5 ${i === step ? 'text-foreground' : 'text-muted-foreground'}`}>{s}</div>
           </li>
         ))}
       </ol>
 
-      {error && <div role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-sm px-3 py-2">{error}</div>}
+      {error && <div role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm px-3 py-2">{error}</div>}
 
       {step === 0 && (
         <div className="grid sm:grid-cols-2 gap-4">
@@ -155,9 +155,9 @@ export function AddMemberModal({ open, onOpenChange, onSuccess, plans = [], trai
           <Field label="Membership fee"><input className={inputClass} type="number" inputMode="decimal" min="0" value={form.paymentFee} onChange={e => set({ paymentFee: e.target.value })} name="member-fee" /></Field>
           <Field label="Amount paid"><input className={inputClass} type="number" inputMode="decimal" min="0" value={form.amountPaid} onChange={e => set({ amountPaid: e.target.value })} name="member-paid" /></Field>
           <Field label="Payment method"><select className={inputClass} value={form.paymentMethod} onChange={e => set({ paymentMethod: e.target.value })}>{METHODS.map(m => <option key={m}>{m}</option>)}</select></Field>
-          <div className="rounded-xl border border-foreground/10 bg-foreground/[0.02] px-4 py-3 self-end">
-            <div className="flex justify-between text-sm"><span className="text-foreground/50">Outstanding</span><span className="font-semibold" data-testid="member-outstanding">{formatMoney(outstanding)}</span></div>
-            <div className="flex justify-between text-sm mt-1"><span className="text-foreground/50">Payment status</span><span>{paymentStatus}</span></div>
+          <div className="rounded-xl border border-border bg-card px-4 py-3 self-end">
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Outstanding</span><span className="font-semibold" data-testid="member-outstanding">{formatMoney(outstanding)}</span></div>
+            <div className="flex justify-between text-sm mt-1"><span className="text-muted-foreground">Payment status</span><span>{paymentStatus}</span></div>
           </div>
         </div>
       )}
@@ -167,21 +167,21 @@ export function AddMemberModal({ open, onOpenChange, onSuccess, plans = [], trai
       {step === 3 && (
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4" data-testid="member-review">
           <div>
-            <div className="text-[11px] uppercase tracking-widest text-foreground/40 mb-1">Member</div>
+            <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1">Member</div>
             <Row k="Name" v={form.name} /><Row k="Phone" v={form.phone} /><Row k="E-mail" v={form.email} />
             <Row k="Gender" v={form.gender} /><Row k="Date of birth" v={form.dob ? formatDate(form.dob) : ''} /><Row k="Emergency contact" v={form.emergencyContact} /><Row k="Goal" v={form.goal} />
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-widest text-foreground/40 mb-1">Membership</div>
+            <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1">Membership</div>
             <Row k="Plan" v={form.plan} /><Row k="Start" v={formatDate(form.startDate)} /><Row k="Expiry" v={form.expiryDate ? formatDate(form.expiryDate) : 'No expiry'} />
             <Row k="Fee" v={formatMoney(fee)} /><Row k="Paid" v={`${formatMoney(paid)} (${form.paymentMethod})`} /><Row k="Outstanding" v={formatMoney(outstanding)} /><Row k="Payment status" v={paymentStatus} />
             <Row k="Trainer" v={trainer ? trainer.name : 'Unassigned'} />
           </div>
           <div className="sm:col-span-2">
-            <div className="text-[11px] uppercase tracking-widest text-foreground/40 mb-1">Workout schedule</div>
+            <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1">Workout schedule</div>
             {form.noFixedSchedule ? <div className="text-sm">No Fixed Schedule</div> : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                {Object.entries(form.schedule).filter(([, v]) => v?.length).map(([d, v]) => <div key={d} className="rounded-lg border border-foreground/10 px-2.5 py-1.5"><div className="text-[11px] text-foreground/40">{d}</div>{v.join(' + ')}</div>)}
+                {Object.entries(form.schedule).filter(([, v]) => v?.length).map(([d, v]) => <div key={d} className="rounded-lg border border-border px-2.5 py-1.5"><div className="text-[11px] text-muted-foreground">{d}</div>{v.join(' + ')}</div>)}
               </div>
             )}
           </div>

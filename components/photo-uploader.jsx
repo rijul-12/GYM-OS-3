@@ -70,16 +70,16 @@ export function PhotoUploader({ name, initialUrl = null, size = 88, onChange }) 
       <div className="flex flex-col gap-2">
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" onChange={pick} data-testid="photo-input" />
         <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-foreground/10 bg-foreground/[0.04] hover:bg-foreground/[0.08] disabled:opacity-50 transition">
+          className="inline-flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-border bg-foreground/[0.04] hover:bg-foreground/[0.08] disabled:opacity-50 transition">
           <Camera className="h-3.5 w-3.5" /> {url ? 'Change photo' : 'Upload photo'}
         </button>
         {url && (
           <button type="button" disabled={busy} onClick={remove}
-            className="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg text-foreground/50 hover:text-red-400 disabled:opacity-50 transition">
+            className="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg text-muted-foreground hover:text-destructive disabled:opacity-50 transition">
             <Trash2 className="h-3.5 w-3.5" /> Remove
           </button>
         )}
-        <p className="text-[11px] text-foreground/40">JPG, PNG or WebP. Cropped to a square.</p>
+        <p className="text-[11px] text-muted-foreground">JPG, PNG or WebP. Cropped to a square.</p>
       </div>
     </div>
   )

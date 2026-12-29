@@ -11,11 +11,11 @@ export function FeatureGate({ required, currentPlan = 'starter', currentPhase = 
     // Completely unmount if the gym's trial is expired
     if (currentPhase === 'Expired') {
         return (
-            <div className="relative rounded-2xl border border-foreground/10 bg-black/50 overflow-hidden w-full h-full min-h-[200px] flex items-center justify-center p-6 text-center shadow-lg backdrop-blur-sm">
+            <div className="relative rounded-2xl border border-border bg-black/50 overflow-hidden w-full h-full min-h-[200px] flex items-center justify-center p-6 text-center shadow-lg backdrop-blur-sm">
                 <div className="absolute inset-0 z-0 bg-background/40 backdrop-blur-md pointer-events-none" />
                 <div className="relative z-10 flex flex-col items-center">
-                    <div className="h-14 w-14 rounded-full bg-red-500/10 flex items-center justify-center mb-4 border border-red-500/20">
-                        <Lock className="h-6 w-6 text-red-500" />
+                    <div className="h-14 w-14 rounded-full bg-destructive/10 flex items-center justify-center mb-4 border border-destructive/20">
+                        <Lock className="h-6 w-6 text-destructive" />
                     </div>
                     <h3 className="font-display text-xl font-bold mb-2">Subscription Expired</h3>
                     <p className="text-sm text-foreground/60 mb-6 max-w-sm mx-auto">
@@ -36,7 +36,7 @@ export function FeatureGate({ required, currentPlan = 'starter', currentPhase = 
     }
 
     return (
-        <div className="relative rounded-2xl border border-foreground/10 bg-black/50 overflow-hidden w-full h-full min-h-[200px] flex items-center justify-center p-6 text-center shadow-lg group">
+        <div className="relative rounded-2xl border border-border bg-black/50 overflow-hidden w-full h-full min-h-[200px] flex items-center justify-center p-6 text-center shadow-lg group">
             {/* Background Blur Simulation */}
             <div className="absolute inset-0 z-0 bg-background/60 backdrop-blur-xl pointer-events-none" />
 
@@ -46,7 +46,7 @@ export function FeatureGate({ required, currentPlan = 'starter', currentPhase = 
                 </div>
 
                 <h3 className="font-display text-lg font-bold mb-1">Premium Feature Locked</h3>
-                <p className="text-xs text-foreground/50 mb-5 max-w-[260px] mx-auto leading-relaxed">
+                <p className="text-xs text-muted-foreground mb-5 max-w-[260px] mx-auto leading-relaxed">
                     This powerful module requires a higher tier plan. Upgrade to unlock its full potential.
                 </p>
 

@@ -17,9 +17,9 @@ export function FeedbackButton({ wrapperClass = "flex items-center gap-3 px-3 h-
     const { user } = useAuth()
 
     const categories = [
-        { id: 'Bug', icon: Bug, color: 'text-red-500' },
-        { id: 'Suggestion', icon: Lightbulb, color: 'text-amber-500' },
-        { id: 'Question', icon: HelpCircle, color: 'text-blue-500' },
+        { id: 'Bug', icon: Bug, color: 'text-destructive' },
+        { id: 'Suggestion', icon: Lightbulb, color: 'text-warning' },
+        { id: 'Question', icon: HelpCircle, color: 'text-info' },
         { id: 'Complaint', icon: Frown, color: 'text-purple-500' }
     ]
 
@@ -51,8 +51,8 @@ export function FeedbackButton({ wrapperClass = "flex items-center gap-3 px-3 h-
             <DialogContent className="sm:max-w-[425px] p-0 overflow-hidden border-border bg-card">
                 {submitted ? (
                     <div className="p-8 flex flex-col items-center justify-center text-center">
-                        <div className="h-16 w-16 bg-green-500/10 rounded-full flex items-center justify-center mb-4">
-                            <CheckCircle2 className="h-8 w-8 text-green-500" />
+                        <div className="h-16 w-16 bg-success/10 rounded-full flex items-center justify-center mb-4">
+                            <CheckCircle2 className="h-8 w-8 text-success" />
                         </div>
                         <h2 className="text-xl font-bold mb-2">Message Received</h2>
                         <p className="text-muted-foreground text-sm">Thank you for helping us improve BGM. Our engineering team will review your report shortly.</p>
@@ -69,7 +69,7 @@ export function FeedbackButton({ wrapperClass = "flex items-center gap-3 px-3 h-
                                     <div
                                         key={c.id}
                                         onClick={() => setCategory(c.id)}
-                                        className={`flex items-center gap-2 p-3 rounded-xl border text-sm cursor-pointer transition-all ${category === c.id ? 'border-primary bg-primary/5 text-foreground' : 'border-border bg-transparent text-muted-foreground hover:bg-foreground/[0.02]'}`}
+                                        className={`flex items-center gap-2 p-3 rounded-xl border text-sm cursor-pointer transition-all ${category === c.id ? 'border-primary bg-primary/5 text-foreground' : 'border-border bg-transparent text-muted-foreground hover:bg-card'}`}
                                     >
                                         <c.icon className={`h-4 w-4 ${c.color}`} /> {c.id}
                                     </div>

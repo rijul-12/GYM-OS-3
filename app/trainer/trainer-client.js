@@ -28,23 +28,23 @@ export default function TrainerClient({ members, profile, live, logs }) {
       ) : (
         <div className="grid lg:grid-cols-2 gap-4 mt-5">
           <Card title="Your members in the gym now">
-            {inside.length === 0 ? <div className="text-sm text-foreground/40">None of your members is checked in right now.</div> : (
-              <ul className="space-y-3">{inside.map(m => <li key={m.id} className="flex items-center gap-3"><UserAvatar src={m.photoURL} name={m.name} size={36} /><div className="min-w-0"><div className="text-sm truncate">{m.name}</div><div className="text-[11px] text-foreground/50">{(m.schedule?.[weekday] || []).join(' + ') || 'No plan for today'}</div></div></li>)}</ul>
+            {inside.length === 0 ? <div className="text-sm text-muted-foreground">None of your members is checked in right now.</div> : (
+              <ul className="space-y-3">{inside.map(m => <li key={m.id} className="flex items-center gap-3"><UserAvatar src={m.photoURL} name={m.name} size={36} /><div className="min-w-0"><div className="text-sm truncate">{m.name}</div><div className="text-[11px] text-muted-foreground">{(m.schedule?.[weekday] || []).join(' + ') || 'No plan for today'}</div></div></li>)}</ul>
             )}
           </Card>
-          <Card title={`Scheduled for ${weekday}`} action={<Link href="/trainer/plans" className="text-xs text-foreground/50 hover:text-foreground">Edit schedules →</Link>}>
-            {todayPlan.length === 0 ? <div className="text-sm text-foreground/40">No member has a workout scheduled today.</div> : (
+          <Card title={`Scheduled for ${weekday}`} action={<Link href="/trainer/plans" className="text-xs text-muted-foreground hover:text-foreground">Edit schedules →</Link>}>
+            {todayPlan.length === 0 ? <div className="text-sm text-muted-foreground">No member has a workout scheduled today.</div> : (
               <ul className="space-y-2">{todayPlan.map(m => <li key={m.id} className="flex justify-between gap-3 text-sm"><span className="truncate">{m.name}</span><span className="text-foreground/60 text-right">{m.schedule[weekday].join(' + ')}</span></li>)}</ul>
             )}
           </Card>
           <Card title="Recent check-ins" subtitle="Your members only">
-            {logs.length === 0 ? <div className="text-sm text-foreground/40">No check-ins yet.</div> : (
-              <ul className="space-y-2">{logs.slice(0, 8).map(l => <li key={l.id} className="flex justify-between gap-3 text-sm"><span className="truncate">{l.members.name}</span><span className="text-foreground/50 shrink-0">{formatDate(l.check_in_time)} · {formatTime(l.check_in_time)}</span></li>)}</ul>
+            {logs.length === 0 ? <div className="text-sm text-muted-foreground">No check-ins yet.</div> : (
+              <ul className="space-y-2">{logs.slice(0, 8).map(l => <li key={l.id} className="flex justify-between gap-3 text-sm"><span className="truncate">{l.members.name}</span><span className="text-muted-foreground shrink-0">{formatDate(l.check_in_time)} · {formatTime(l.check_in_time)}</span></li>)}</ul>
             )}
           </Card>
           <Card title="Memberships ending soon">
-            {expiring.length === 0 ? <div className="text-sm text-foreground/40">None of your members expires in the next 7 days.</div> : (
-              <ul className="space-y-2">{expiring.map(m => <li key={m.id} className="flex justify-between gap-3 text-sm"><span className="truncate">{m.name}</span><span className="text-amber-400 shrink-0">{m.daysUntilExpiry} day{m.daysUntilExpiry === 1 ? '' : 's'}</span></li>)}</ul>
+            {expiring.length === 0 ? <div className="text-sm text-muted-foreground">None of your members expires in the next 7 days.</div> : (
+              <ul className="space-y-2">{expiring.map(m => <li key={m.id} className="flex justify-between gap-3 text-sm"><span className="truncate">{m.name}</span><span className="text-warning shrink-0">{m.daysUntilExpiry} day{m.daysUntilExpiry === 1 ? '' : 's'}</span></li>)}</ul>
             )}
           </Card>
         </div>
