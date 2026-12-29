@@ -150,7 +150,7 @@ Vercel → promote the previous production deployment. Re-deploy the old Firesto
 | Gym registration works | Verified |
 | Member registration works | Verified |
 | Membership management works | Verified (create, approve, renew, suspend, reactivate, cancel, expiry) |
-| QR attendance works | Verified (QR image decoded); physical camera scan needs a real phone |
+| QR attendance works | Verified (QR image decoded); on 29 Dec 2026 the owner checked in on a real phone by scanning the live site's QR with the camera app |
 | Attendance synchronization works | Verified (polling) |
 | Live occupancy is accurate | Verified |
 | Workout demand is accurate | Verified |

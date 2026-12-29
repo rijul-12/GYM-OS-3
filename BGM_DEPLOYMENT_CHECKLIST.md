@@ -40,6 +40,7 @@ Generate the two secrets with `openssl rand -hex 32`.
 - [ ] Point the Vercel Preview variables at the staging project.
 - [ ] Deploy rules and indexes to staging (step 3 with `--project <staging>`).
 - [ ] On real phones (iPhone and Android): register a gym, add a member, scan the printed QR with the camera app, check in, complete the session, upload a photo, reset a password.
+  - ✅ 29 Dec 2026, on the live AWS site (`gym-os-3.amplify.app`): the owner signed up a member on their own phone, approved them, scanned the gym QR with the phone camera and checked in; the owner reported it worked. Not yet done: a second phone OS, photo upload from a phone.
 - [ ] Razorpay **test mode**: one gym subscription payment and one member payment; confirm the webhook marks both paid; refund one.
 - [ ] Send a password-reset e-mail and confirm it arrives from `EMAIL_FROM` with a gymos.app link.
 - [ ] Super Admin → System Health shows no red items.
