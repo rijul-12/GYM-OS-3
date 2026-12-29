@@ -35,13 +35,13 @@ export default function EquipmentsClient({ initialData }) {
       {cats.length === 0 ? <Empty title="No equipment listed" hint="Add a category such as Cardio or Free Weights, then list the machines in it." /> : (
         <div className="grid md:grid-cols-2 gap-4">
           {cats.map(cat => (
-            <Card key={cat} title={cat} action={<button aria-label={`Remove ${cat}`} className="text-foreground/40 hover:text-red-400 p-1" onClick={() => { const { [cat]: _, ...rest } = equipment; change(rest) }}><Trash2 className="h-4 w-4" /></button>}>
+            <Card key={cat} title={cat} action={<button aria-label={`Remove ${cat}`} className="text-muted-foreground hover:text-destructive p-1" onClick={() => { const { [cat]: _, ...rest } = equipment; change(rest) }}><Trash2 className="h-4 w-4" /></button>}>
               <ul className="space-y-2">
                 {equipment[cat].map((item, i) => (
                   <li key={i} className="flex gap-2">
                     <input className={`${inputClass} h-10`} value={item.name} placeholder="Item name" onChange={e => change({ ...equipment, [cat]: equipment[cat].map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} />
                     <input className={`${inputClass} h-10 w-20`} type="number" min="0" inputMode="numeric" aria-label="Quantity" value={item.qty} onChange={e => change({ ...equipment, [cat]: equipment[cat].map((x, j) => j === i ? { ...x, qty: e.target.value } : x) })} />
-                    <button aria-label="Remove item" className="px-2 text-foreground/40 hover:text-red-400" onClick={() => change({ ...equipment, [cat]: equipment[cat].filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></button>
+                    <button aria-label="Remove item" className="px-2 text-muted-foreground hover:text-destructive" onClick={() => change({ ...equipment, [cat]: equipment[cat].filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>

@@ -30,15 +30,15 @@ export default function GymsClient({ initialGyms }) {
       {list.length === 0 ? <Empty title={gyms.length ? 'No gyms match' : 'No gyms yet'} hint={gyms.length ? null : 'Gyms appear here when owners register.'} /> : (
         <ul className="space-y-3">
           {list.map(g => (
-            <li key={g.id} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4">
-              <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{g.name}</span><StatusBadge status={g.status} />{g.subscriptionStatus && <StatusBadge status={g.subscriptionStatus} />}{g.isDemo && <span className="text-[11px] text-foreground/40">demo data</span>}</div>
-              <div className="text-xs text-foreground/50 mt-1 break-words">{g.ownerName} · {g.email} · <span className="font-mono">{g.gymCode}</span>{g.city ? ` · ${g.city}` : ''}</div>
-              <div className="text-xs text-foreground/50">{g.members} members · joined {formatDate(g.createdAt)}{g.subscriptionStatus === 'Trial' && g.trialEndDate ? ` · trial ends ${formatDate(g.trialEndDate)}` : ''}{g.subscriptionExpiryDate ? ` · paid until ${formatDate(g.subscriptionExpiryDate)}` : ''}</div>
+            <li key={g.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{g.name}</span><StatusBadge status={g.status} />{g.subscriptionStatus && <StatusBadge status={g.subscriptionStatus} />}{g.isDemo && <span className="text-[11px] text-muted-foreground">demo data</span>}</div>
+              <div className="text-xs text-muted-foreground mt-1 break-words">{g.ownerName} · {g.email} · <span className="font-mono">{g.gymCode}</span>{g.city ? ` · ${g.city}` : ''}</div>
+              <div className="text-xs text-muted-foreground">{g.members} members · joined {formatDate(g.createdAt)}{g.subscriptionStatus === 'Trial' && g.trialEndDate ? ` · trial ends ${formatDate(g.trialEndDate)}` : ''}{g.subscriptionExpiryDate ? ` · paid until ${formatDate(g.subscriptionExpiryDate)}` : ''}</div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {g.status !== 'Active' && <Button disabled={pending} className="h-9 text-xs" onClick={() => run(() => updateGymStatus(g.id, 'Active'), `${g.name} activated`)}>{g.status === 'Pending' ? 'Approve' : 'Reactivate'}</Button>}
                 {g.status === 'Active' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => setDialog({ type: 'suspend', g })}>Suspend</Button>}
                 <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => setDialog({ type: 'trial', g })}>Extend trial</Button>
-                <Button disabled={pending} variant="outline" className="h-9 text-xs text-red-400" onClick={() => setDialog({ type: 'delete', g })}>Delete</Button>
+                <Button disabled={pending} variant="outline" className="h-9 text-xs text-destructive" onClick={() => setDialog({ type: 'delete', g })}>Delete</Button>
               </div>
             </li>
           ))}
@@ -73,7 +73,7 @@ function TrialDialog({ g, pending, onClose, onSave }) {
 function DeleteDialog({ g, pending, onClose, onConfirm }) {
   const [text, setText] = useState('')
   return (
-    <Modal open onClose={onClose} title={`Delete ${g.name} permanently?`} footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={pending || text !== g.gymCode} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={onConfirm}>{pending ? 'Deleting…' : 'Delete gym'}</Button></>}>
+    <Modal open onClose={onClose} title={`Delete ${g.name} permanently?`} footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={pending || text !== g.gymCode} className="bg-destructive hover:bg-destructive text-white border-0" onClick={onConfirm}>{pending ? 'Deleting…' : 'Delete gym'}</Button></>}>
       <p className="text-sm text-foreground/70">Deletes the gym, its {g.members} members, trainers, attendance, plans, notifications and all of their logins, including the owner&apos;s. Payment records and the subscription history are retained (anonymised) for accounting. This cannot be undone.</p>
       <div className="mt-4"><Field label={`Type the gym code ${g.gymCode} to confirm`}><input className={`${inputClass} font-mono`} value={text} onChange={e => setText(e.target.value.trim())} /></Field></div>
     </Modal>

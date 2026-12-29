@@ -29,18 +29,18 @@ export default function SubscriptionsClient({ requests, gyms }) {
       </div>
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
         <Card title="Manual payment requests" subtitle="Bank/UPI transfers a gym reported to BGM. Verify the money before approving.">
-          {requests.length === 0 ? <div className="text-sm text-foreground/40">No manual requests.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{requests.map(r => (
+          {requests.length === 0 ? <div className="text-sm text-muted-foreground">No manual requests.</div> : (
+            <ul className="divide-y divide-border -my-2">{requests.map(r => (
               <li key={r.id} className="py-3 text-sm">
                 <div className="flex justify-between gap-2"><span className="font-medium truncate">{r.gymName}</span><StatusBadge status={r.status} /></div>
-                <div className="text-[11px] text-foreground/50">{r.plan} · {formatMoney(r.amount)} · ref {r.referenceNumber} · {formatDate(r.requestDate)}</div>
+                <div className="text-[11px] text-muted-foreground">{r.plan} · {formatMoney(r.amount)} · ref {r.referenceNumber} · {formatDate(r.requestDate)}</div>
                 {r.status === 'Pending' && <div className="mt-2 flex gap-2"><Button disabled={pending} className="h-9 text-xs" onClick={() => act(() => approveSubscription(r.id), 'Approved — 30 days added')}>Approve</Button><Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => act(() => rejectSubscription(r.id), 'Request rejected')}>Reject</Button></div>}
               </li>))}</ul>
           )}
         </Card>
         <Card title="Ending within 14 days">
-          {soon.length === 0 ? <div className="text-sm text-foreground/40">Nothing ending soon.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{soon.map(({ g, end }) => <li key={g.id} className="py-2.5 flex justify-between gap-3 text-sm"><span className="truncate">{g.name}</span><span className="text-foreground/50 shrink-0">{g.subscriptionStatus} · {formatDate(end)}</span></li>)}</ul>
+          {soon.length === 0 ? <div className="text-sm text-muted-foreground">Nothing ending soon.</div> : (
+            <ul className="divide-y divide-border -my-2">{soon.map(({ g, end }) => <li key={g.id} className="py-2.5 flex justify-between gap-3 text-sm"><span className="truncate">{g.name}</span><span className="text-muted-foreground shrink-0">{g.subscriptionStatus} · {formatDate(end)}</span></li>)}</ul>
           )}
         </Card>
       </div>

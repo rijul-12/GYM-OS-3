@@ -109,8 +109,8 @@ export default function CheckinPage({ params }) {
 
     if (loading || status === 'verifying') {
         return (
-            <div className="min-h-[100dvh] bg-[#050505] text-foreground flex flex-col items-center justify-center p-6 pb-[env(safe-area-inset-bottom)] animate-in fade-in duration-300">
-                <Loader2 className="h-10 w-10 animate-spin text-emerald-500 mb-5" />
+            <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 pb-[env(safe-area-inset-bottom)] animate-in fade-in duration-300">
+                <Loader2 className="h-10 w-10 animate-spin text-success mb-5" />
                 <p className="text-foreground/70 text-[15px] font-medium tracking-wide">
                     Loading your BGM check-in...
                 </p>
@@ -120,8 +120,8 @@ export default function CheckinPage({ params }) {
 
     if (status === 'saving') {
         return (
-            <div className="min-h-[100dvh] bg-[#050505] text-foreground flex flex-col items-center justify-center p-6 pb-[env(safe-area-inset-bottom)] animate-in fade-in duration-300">
-                <Loader2 className="h-10 w-10 animate-spin text-emerald-500 mb-5" />
+            <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 pb-[env(safe-area-inset-bottom)] animate-in fade-in duration-300">
+                <Loader2 className="h-10 w-10 animate-spin text-success mb-5" />
                 <p className="text-foreground/70 text-[15px] font-medium tracking-wide">
                     Checking you in...
                 </p>
@@ -131,19 +131,19 @@ export default function CheckinPage({ params }) {
 
     if (status === 'error') {
         return (
-            <div className="min-h-[100dvh] bg-[#050505] text-foreground flex flex-col items-center justify-center p-6 text-center pb-[env(safe-area-inset-bottom)] animate-in zoom-in-95 duration-300">
-                <div className="h-20 w-20 rounded-full bg-red-500/10 flex items-center justify-center mb-6 ring-1 ring-red-500/30">
-                    <AlertTriangle className="h-10 w-10 text-red-500" />
+            <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center pb-[env(safe-area-inset-bottom)] animate-in zoom-in-95 duration-300">
+                <div className="h-20 w-20 rounded-full bg-destructive/10 flex items-center justify-center mb-6 ring-1 ring-destructive/30">
+                    <AlertTriangle className="h-10 w-10 text-destructive" />
                 </div>
                 <h1 className="font-display text-2xl font-bold mb-3">{/waiting for approval/i.test(errorMsg) ? 'Not approved yet' : /expired/i.test(errorMsg) ? 'Membership expired' : /no longer valid|invalid/i.test(errorMsg) ? 'QR code not valid' : /network|connection/i.test(errorMsg) ? 'Connection problem' : "Can't check in"}</h1>
                 <p className="text-foreground/60 mb-10 max-w-sm text-[15px] leading-relaxed">{errorMsg}</p>
                 <div className="space-y-3 w-full max-w-xs mx-auto">
                     {errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection') ? (
-                        <Button onClick={() => { setErrorMsg(''); setStatus('verifying'); setAttempt(a => a + 1) }} variant="outline" className="w-full h-[52px] bg-white/5 border border-foreground/10 text-foreground rounded-xl text-[16px]">
+                        <Button onClick={() => { setErrorMsg(''); setStatus('verifying'); setAttempt(a => a + 1) }} variant="outline" className="w-full h-[52px] bg-foreground/5 border border-border text-foreground rounded-xl text-[16px]">
                             Try Again
                         </Button>
                     ) : (
-                        <Button onClick={() => router.push('/portal')} variant="outline" className="w-full h-[52px] bg-white/5 border border-foreground/10 text-foreground rounded-xl text-[16px]">
+                        <Button onClick={() => router.push('/portal')} variant="outline" className="w-full h-[52px] bg-foreground/5 border border-border text-foreground rounded-xl text-[16px]">
                             Back to Portal
                         </Button>
                     )}
@@ -156,10 +156,10 @@ export default function CheckinPage({ params }) {
         const firstName = user?.name ? user.name.split(' ')[0] : 'Member'
 
         return (
-            <div className="min-h-[100dvh] bg-[#050505] text-foreground flex flex-col p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-in fade-in zoom-in-95 duration-300">
+            <div className="min-h-[100dvh] bg-background text-foreground flex flex-col p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-in fade-in zoom-in-95 duration-300">
                 <div className="flex-1 flex flex-col pt-6 md:pt-10 max-w-sm mx-auto w-full">
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-                        <h1 className="font-display text-3xl font-bold tracking-tight mb-2">👋 Welcome, {firstName}!</h1>
+                        <h1 className="font-display text-3xl font-bold tracking-tight mb-2">Welcome, {firstName}!</h1>
                     </motion.div>
 
                     <AnimatePresence mode="wait">
@@ -167,8 +167,8 @@ export default function CheckinPage({ params }) {
                             <motion.div key="planned" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="mt-8 space-y-6">
                                 <p className="text-foreground/60 text-[15px]">Is this what you're training today?</p>
 
-                                <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-5 shadow-sm">
-                                    <div className="text-xs uppercase tracking-widest text-foreground/40 font-bold mb-3">Today's Workout</div>
+                                <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+                                    <div className="text-xs uppercase tracking-widest text-muted-foreground font-bold mb-3">Today's Workout</div>
                                     <div className="font-display font-semibold text-2xl text-foreground">
                                         {plannedWorkout.length > 0 ? plannedWorkout.join(' + ') : 'Rest Day'}
                                     </div>
@@ -197,7 +197,7 @@ export default function CheckinPage({ params }) {
                                                 type="button"
                                                 key={muscle}
                                                 onClick={(e) => toggleMuscle(muscle, e)}
-                                                className={`flex items-center gap-1.5 px-4 h-[44px] rounded-xl border text-[15px] font-medium transition-colors touch-manipulation active:scale-95 ${isSelected ? 'bg-emerald-500 border-emerald-500 text-black shadow-sm' : 'bg-foreground/[0.03] border-foreground/10 text-foreground/70 hover:bg-foreground/[0.08]'}`}>
+                                                className={`flex items-center gap-1.5 px-4 h-[44px] rounded-xl border text-[15px] font-medium transition-colors touch-manipulation active:scale-95 ${isSelected ? 'bg-emerald-500 border-emerald-500 text-black shadow-sm' : 'bg-card border-border text-foreground/70 hover:bg-foreground/[0.08]'}`}>
                                                 {isSelected && <Check className="h-4 w-4 shrink-0" />}
                                                 {muscle}
                                             </button>
@@ -206,11 +206,11 @@ export default function CheckinPage({ params }) {
                                 </div>
 
                                 <div className="mt-auto space-y-3">
-                                    <Button type="button" disabled={isSubmitting || actualWorkout.length === 0} onClick={confirmCheckin} className="w-full min-h-[56px] h-auto bg-white text-black text-[16px] font-bold rounded-2xl shadow-xl shadow-white/5 active:scale-[0.98] transition-transform touch-manipulation">
+                                    <Button type="button" disabled={isSubmitting || actualWorkout.length === 0} onClick={confirmCheckin} className="w-full min-h-[56px] h-auto bg-foreground text-background text-[16px] font-bold rounded-2xl shadow-xl shadow-black/10 active:scale-[0.98] transition-transform touch-manipulation">
                                         {isSubmitting ? 'Checking in...' : 'Check In'}
                                     </Button>
                                     {(!noFixedSchedule && plannedWorkout.length > 0) && (
-                                        <button type="button" onClick={(e) => { e.preventDefault(); setActualWorkout(plannedWorkout); setIsEditing(false) }} className="w-full py-4 text-[15px] text-foreground/50 hover:text-foreground/90 transition-colors touch-manipulation">
+                                        <button type="button" onClick={(e) => { e.preventDefault(); setActualWorkout(plannedWorkout); setIsEditing(false) }} className="w-full py-4 text-[15px] text-muted-foreground hover:text-foreground/90 transition-colors touch-manipulation">
                                             Cancel
                                         </button>
                                     )}
@@ -226,12 +226,12 @@ export default function CheckinPage({ params }) {
     const firstName = user?.name ? user.name.split(' ')[0] : 'Member'
 
     return (
-        <div className="min-h-[100dvh] bg-[#050505] text-foreground flex flex-col p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-in fade-in zoom-in-95 duration-500">
+        <div className="min-h-[100dvh] bg-background text-foreground flex flex-col p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-in fade-in zoom-in-95 duration-500">
             <div className="flex-1 flex flex-col justify-center max-w-sm mx-auto w-full">
 
                 <div className="text-center mb-10">
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-5 border border-emerald-500/20 shadow-[0_0_40px_rgba(16,185,129,0.15)]">
-                        <CheckCircle2 className="h-10 w-10 text-emerald-400" />
+                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-5 border border-success/20 shadow-[0_0_40px_rgba(16,185,129,0.15)]">
+                        <CheckCircle2 className="h-10 w-10 text-success" />
                     </motion.div>
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                         <h1 className="font-display text-[32px] font-bold tracking-tight mb-3">You're checked in!</h1>
@@ -240,11 +240,11 @@ export default function CheckinPage({ params }) {
                 </div>
 
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="w-full space-y-3">
-                    <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-5 shadow-sm">
+                    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
                         <div className="flex items-center justify-between mb-2">
-                            <div className="text-xs uppercase tracking-widest text-foreground/40 font-bold">Today's Workout</div>
+                            <div className="text-xs uppercase tracking-widest text-muted-foreground font-bold">Today's Workout</div>
                             {checkInTime && (
-                                <div className="text-[13px] text-foreground/50 font-medium flex items-center gap-1.5">
+                                <div className="text-[13px] text-muted-foreground font-medium flex items-center gap-1.5">
                                     <Clock className="w-3.5 h-3.5 opacity-60" />
                                     {checkInTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </div>
@@ -253,16 +253,16 @@ export default function CheckinPage({ params }) {
                         <div className="font-medium text-xl leading-snug">{actualWorkout.length > 0 ? actualWorkout.join(' + ') : 'Rest Day'}</div>
                     </div>
 
-                    <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 mt-2">
-                        <div className="text-xs uppercase tracking-widest text-blue-400/70 mb-1.5 font-bold">Trainer Note</div>
-                        <div className="text-[14px] font-medium text-blue-100/90 leading-relaxed italic">
-                            "Let's crush today's plan! Stay hydrated. 💪"
+                    <div className="rounded-2xl border border-info/20 bg-info/5 p-4 mt-2">
+                        <div className="text-xs uppercase tracking-widest text-info/70 mb-1.5 font-bold">Trainer Note</div>
+                        <div className="text-[14px] font-medium text-foreground/80 leading-relaxed italic">
+                            "Let's crush today's plan! Stay hydrated."
                         </div>
                     </div>
                 </motion.div>
 
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-8">
-                    <Button onClick={() => router.push('/portal')} className="w-full min-h-[56px] h-auto bg-white text-black text-[16px] font-bold rounded-2xl shadow-xl shadow-white/5 active:scale-[0.98] touch-manipulation transition-transform">
+                    <Button onClick={() => router.push('/portal')} className="w-full min-h-[56px] h-auto bg-foreground text-background text-[16px] font-bold rounded-2xl shadow-xl shadow-black/10 active:scale-[0.98] touch-manipulation transition-transform">
                         Go to Portal <ArrowRight className="h-5 w-5 ml-2" />
                     </Button>
                 </motion.div>

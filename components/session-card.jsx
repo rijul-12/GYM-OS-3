@@ -43,8 +43,8 @@ export function SessionCard({ session, primaryColor }) {
   if (!session) {
     if (!done) return null
     return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm" data-testid="session-done">
-        <div className="font-medium text-emerald-400">Session completed</div>
+      <div className="rounded-2xl border border-success/30 bg-success/10 p-4 text-sm" data-testid="session-done">
+        <div className="font-medium text-success">Session completed</div>
         {!done.already && done.minutes !== undefined && <div className="text-foreground/60 mt-0.5">You trained for {done.minutes >= 60 ? `${Math.floor(done.minutes / 60)}h ${done.minutes % 60}m` : `${done.minutes} min`}.</div>}
       </div>
     )

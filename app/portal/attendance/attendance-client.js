@@ -33,16 +33,16 @@ export default function AttendanceClient({ member }) {
         </div>
         <Card title="Last 5 weeks">
           <div className="grid grid-cols-7 gap-1.5">
-            {days.map(d => <div key={d.key} title={d.key} className={`aspect-square rounded-lg flex items-center justify-center text-[11px] ${d.on ? 'text-white font-semibold' : 'bg-foreground/[0.05] text-foreground/40'}`} style={d.on ? { background: brand.primaryColor } : undefined}>{d.day}</div>)}
+            {days.map(d => <div key={d.key} title={d.key} className={`aspect-square rounded-lg flex items-center justify-center text-[11px] ${d.on ? 'text-white font-semibold' : 'bg-foreground/[0.05] text-muted-foreground'}`} style={d.on ? { background: brand.primaryColor } : undefined}>{d.day}</div>)}
           </div>
         </Card>
         <Card title="History">
           {logs.length === 0 ? <Empty title="No check-ins yet" hint="Scan your gym's QR code to check in." /> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+            <ul className="divide-y divide-border -my-2">
               {logs.slice(0, 60).map(l => (
                 <li key={l.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                  <div className="min-w-0"><div>{formatDate(l.check_in_time)}</div><div className="text-[11px] text-foreground/50 truncate">{l.actual_workout.join(' + ') || 'No workout selected'}</div></div>
-                  <div className="text-right text-xs text-foreground/60 shrink-0">{formatTime(l.check_in_time)}{l.check_out_time ? ` – ${formatTime(l.check_out_time)}` : ' – in progress'}{l.duration_minutes !== null && <div className="text-foreground/40">{l.duration_minutes} min</div>}</div>
+                  <div className="min-w-0"><div>{formatDate(l.check_in_time)}</div><div className="text-[11px] text-muted-foreground truncate">{l.actual_workout.join(' + ') || 'No workout selected'}</div></div>
+                  <div className="text-right text-xs text-foreground/60 shrink-0">{formatTime(l.check_in_time)}{l.check_out_time ? ` – ${formatTime(l.check_out_time)}` : ' – in progress'}{l.duration_minutes !== null && <div className="text-muted-foreground">{l.duration_minutes} min</div>}</div>
                 </li>
               ))}
             </ul>

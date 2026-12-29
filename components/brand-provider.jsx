@@ -12,8 +12,8 @@ export const APP_URL = 'https://gymos.app'
 const DEFAULT_BRAND = {
   gymName: BRAND_NAME,
   logoText: 'BGM',
-  primaryColor: '#ef4444',
-  accentColor: '#f87171',
+  primaryColor: '#e5484d',
+  accentColor: '#ff6369',
   phone: '',
   email: 'support@gymos.app',
   address: '',

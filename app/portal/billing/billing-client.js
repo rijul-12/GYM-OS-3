@@ -66,10 +66,10 @@ export default function BillingClient({ ctx }) {
     <PortalShell title="Payments & Dues">
       <div className="space-y-4 max-w-2xl mx-auto">
         <Card>
-          <div className="text-[11px] uppercase tracking-widest text-foreground/50">Outstanding balance</div>
+          <div className="text-[11px] uppercase tracking-widest text-muted-foreground">Outstanding balance</div>
           <div className="font-display text-4xl font-bold mt-1" data-testid="member-due">{formatMoney(due, symbol)}</div>
-          {due === 0 && <div className="text-sm text-emerald-400 mt-1">You are all paid up.</div>}
-          {ctx.pendingVerification && <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-sm px-3 py-2" data-testid="upi-pending">A UPI payment you reported is waiting for your gym to verify it. Your balance updates once they confirm.</div>}
+          {due === 0 && <div className="text-sm text-success mt-1">You are all paid up.</div>}
+          {ctx.pendingVerification && <div className="mt-3 rounded-lg border border-warning/30 bg-warning/10 text-warning text-sm px-3 py-2" data-testid="upi-pending">A UPI payment you reported is waiting for your gym to verify it. Your balance updates once they confirm.</div>}
         </Card>
 
         {due > 0 && (
@@ -95,18 +95,18 @@ export default function BillingClient({ ctx }) {
                 <a className="mt-2 inline-block text-sm underline sm:hidden" href={`upi://pay?pa=${encodeURIComponent(ctx.upi.upiId)}&pn=${encodeURIComponent(brand.gymName)}&am=${due}&cu=INR`}>Open my UPI app</a>
                 <div className="mt-4"><Field label="UPI reference / UTR (recommended)" hint="Helps your gym find your payment."><input className={inputClass} value={utr} maxLength={30} inputMode="numeric" onChange={e => setUtr(e.target.value)} disabled={ctx.pendingVerification} /></Field></div>
                 <Button variant="outline" disabled={busy || ctx.pendingVerification} onClick={reportUpi} className="w-full min-h-11 h-auto py-2.5 mt-3 whitespace-normal text-center" data-testid="report-upi">{ctx.pendingVerification ? 'Waiting for your gym to verify' : busy ? 'Submitting…' : 'I have paid — notify my gym'}</Button>
-                <p className="text-[11px] text-foreground/40 mt-2">Reporting a transfer does not mark it as paid. Only your gym can confirm it.</p>
+                <p className="text-[11px] text-muted-foreground mt-2">Reporting a transfer does not mark it as paid. Only your gym can confirm it.</p>
               </Card>
             )}
           </>)
         )}
 
         <Card title="Payment history">
-          {ctx.history.length === 0 ? <div className="text-sm text-foreground/40">No payments recorded yet.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+          {ctx.history.length === 0 ? <div className="text-sm text-muted-foreground">No payments recorded yet.</div> : (
+            <ul className="divide-y divide-border -my-2">
               {ctx.history.map(h => (
                 <li key={h.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                  <div><div>{formatDate(h.resolved_at || h.created_at)}</div><div className="text-[11px] text-foreground/50">{h.method}</div></div>
+                  <div><div>{formatDate(h.resolved_at || h.created_at)}</div><div className="text-[11px] text-muted-foreground">{h.method}</div></div>
                   <div className="text-right"><div className="font-medium tabular-nums">{formatMoney(h.amount, symbol)}</div><StatusBadge status={h.status} /></div>
                 </li>
               ))}

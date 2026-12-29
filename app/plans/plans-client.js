@@ -36,18 +36,18 @@ export default function PlansClient({ initialPlans }) {
       {plans.length === 0 ? <Empty title="No plans yet" hint="Create your first membership plan — its price and duration are used when you add or renew members." /> : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {plans.map(p => (
-            <div key={p.id} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5 flex flex-col" style={p.popular ? { borderColor: `${p.color}80` } : undefined}>
+            <div key={p.id} className="rounded-xl border border-border bg-card p-5 flex flex-col" style={p.popular ? { borderColor: `${p.color}80` } : undefined}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0"><div className="font-display font-semibold text-lg truncate">{p.name}</div><div className="text-xs text-foreground/50">{p.cycle}</div></div>
+                <div className="min-w-0"><div className="font-display font-semibold text-lg truncate">{p.name}</div><div className="text-xs text-muted-foreground">{p.cycle}</div></div>
                 {p.popular && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: `${p.color}25`, color: p.color }}>Popular</span>}
               </div>
               <div className="mt-3 font-display text-3xl font-bold">{formatMoney(p.price, symbol)}</div>
-              <div className="text-xs text-foreground/50 mt-1">{p.members} member{p.members === 1 ? '' : 's'} on this plan</div>
+              <div className="text-xs text-muted-foreground mt-1">{p.members} member{p.members === 1 ? '' : 's'} on this plan</div>
               {p.features.length > 0 && <ul className="mt-3 space-y-1 text-sm text-foreground/70 flex-1">{p.features.map(f => <li key={f}>• {f}</li>)}</ul>}
               {!readOnly && (
                 <div className="mt-4 flex gap-2">
                   <Button variant="outline" className="h-9 text-xs flex-1" onClick={() => setDialog({ type: 'form', plan: p })}>Edit</Button>
-                  <Button variant="outline" className="h-9 text-xs text-red-400" disabled={pending} onClick={() => setDialog({ type: 'delete', plan: p })}>Delete</Button>
+                  <Button variant="outline" className="h-9 text-xs text-destructive" disabled={pending} onClick={() => setDialog({ type: 'delete', plan: p })}>Delete</Button>
                 </div>
               )}
             </div>
@@ -56,7 +56,7 @@ export default function PlansClient({ initialPlans }) {
       )}
       {dialog?.type === 'form' && <PlanForm plan={dialog.plan} pending={pending} onClose={() => setDialog(null)} onSave={(f) => run(() => dialog.plan ? updatePlan(dialog.plan.id, f) : createPlan(f), dialog.plan ? 'Plan updated' : 'Plan created')} />}
       {dialog?.type === 'delete' && (
-        <Modal open onClose={() => setDialog(null)} title={`Delete ${dialog.plan.name}?`} footer={<><Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button><Button disabled={pending} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={() => run(() => deletePlan(dialog.plan.id), 'Plan deleted')}>Delete plan</Button></>}>
+        <Modal open onClose={() => setDialog(null)} title={`Delete ${dialog.plan.name}?`} footer={<><Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button><Button disabled={pending} className="bg-destructive hover:bg-destructive text-white border-0" onClick={() => run(() => deletePlan(dialog.plan.id), 'Plan deleted')}>Delete plan</Button></>}>
           <p className="text-sm text-foreground/70">A plan can only be deleted when no member is on it.</p>
         </Modal>
       )}

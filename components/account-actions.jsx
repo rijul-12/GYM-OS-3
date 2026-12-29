@@ -32,15 +32,15 @@ export function AccountActions() {
   return (
     <>
       <Card title="Account">
-        <div className="text-sm text-foreground/60 mb-3 break-all">{user?.email}{user && !user.emailVerified && <span className="ml-2 text-amber-400">· not verified</span>}</div>
+        <div className="text-sm text-foreground/60 mb-3 break-all">{user?.email}{user && !user.emailVerified && <span className="ml-2 text-warning">· not verified</span>}</div>
         <div className="flex flex-wrap gap-2">
           <Link href="/forgot-password"><Button variant="outline" className="h-10">Change password</Button></Link>
           {user && !user.emailVerified && <Button variant="outline" className="h-10" disabled={pending} onClick={verify}>Verify e-mail</Button>}
           <Button variant="outline" className="h-10" disabled={signingOut} onClick={logout} data-testid="profile-sign-out"><LogOut className="h-4 w-4 mr-2" />{signingOut ? 'Signing out…' : 'Sign out'}</Button>
         </div>
-        <button className="mt-4 text-xs text-foreground/40 hover:text-red-400 underline" onClick={() => setOpen(true)}>Delete my account</button>
+        <button className="mt-4 text-xs text-muted-foreground hover:text-destructive underline" onClick={() => setOpen(true)}>Delete my account</button>
       </Card>
-      <Modal open={open} onClose={() => { setOpen(false); setText('') }} title="Delete your account?" footer={<><Button variant="outline" onClick={() => { setOpen(false); setText('') }}>Cancel</Button><Button disabled={pending || text !== 'DELETE'} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={remove}>{pending ? 'Deleting…' : 'Delete account'}</Button></>}>
+      <Modal open={open} onClose={() => { setOpen(false); setText('') }} title="Delete your account?" footer={<><Button variant="outline" onClick={() => { setOpen(false); setText('') }}>Cancel</Button><Button disabled={pending || text !== 'DELETE'} className="bg-destructive hover:bg-destructive text-white border-0" onClick={remove}>{pending ? 'Deleting…' : 'Delete account'}</Button></>}>
         <p className="text-sm text-foreground/70">Your profile, photo, attendance history and login are permanently deleted. Records of payments you made are kept by your gym in anonymised form for accounting. This cannot be undone.</p>
         <div className="mt-4"><Field label="Type DELETE to confirm"><input className={inputClass} value={text} onChange={e => setText(e.target.value.toUpperCase())} autoCapitalize="characters" /></Field></div>
       </Modal>

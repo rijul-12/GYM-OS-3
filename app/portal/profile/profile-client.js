@@ -36,7 +36,7 @@ export default function ProfileClient({ member }) {
         <Card>
           <PhotoUploader name={member.name} initialUrl={member.photoURL} onChange={() => router.refresh()} />
           <div className="mt-4 flex items-center gap-2 flex-wrap"><span className="font-display text-xl font-bold">{member.name}</span><StatusBadge status={member.status} /></div>
-          <div className="text-sm text-foreground/50">{member.gymName}{member.plan ? ` · ${member.plan}` : ''}</div>
+          <div className="text-sm text-muted-foreground">{member.gymName}{member.plan ? ` · ${member.plan}` : ''}</div>
         </Card>
         <Card title="Personal details">
           <div className="grid sm:grid-cols-2 gap-4">

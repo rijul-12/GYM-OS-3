@@ -20,8 +20,8 @@ const TABS = [['general', 'General'], ['attendance', 'QR & Attendance'], ['widge
 const TIMEZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC']
 
 const Row = ({ title, desc, children }) => (
-  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-foreground/5 last:border-0">
-    <div className="min-w-0"><div className="text-sm font-medium">{title}</div>{desc && <div className="text-xs text-foreground/50 mt-0.5">{desc}</div>}</div>
+  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-border last:border-0">
+    <div className="min-w-0"><div className="text-sm font-medium">{title}</div>{desc && <div className="text-xs text-muted-foreground mt-0.5">{desc}</div>}</div>
     <div className="shrink-0 sm:max-w-[60%]">{children}</div>
   </div>
 )
@@ -79,10 +79,10 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
   return (
     <DashShell title="Settings" subtitle="Your gym's preferences">
       <div className="flex gap-1.5 overflow-x-auto pb-2 mb-4 -mx-1 px-1">
-        {TABS.map(([id, label]) => <button key={id} onClick={() => setTab(id)} className={`shrink-0 text-sm px-3 py-2 rounded-lg border transition ${tab === id ? 'bg-foreground text-background border-foreground' : 'border-foreground/10 text-foreground/60'}`}>{label}</button>)}
+        {TABS.map(([id, label]) => <button key={id} onClick={() => setTab(id)} className={`shrink-0 text-sm px-3 py-2 rounded-lg border transition ${tab === id ? 'bg-foreground text-background border-foreground' : 'border-border text-foreground/60'}`}>{label}</button>)}
       </div>
 
-      {!ready ? <Card><div className="text-sm text-foreground/40">Loading settings…</div></Card> : <>
+      {!ready ? <Card><div className="text-sm text-muted-foreground">Loading settings…</div></Card> : <>
         {tab === 'general' && (
           <Card title="General">
             <Row title="Your profile photo" desc="Shown in the header and on your account."><PhotoUploader name={user?.name} size={64} /></Row>
@@ -101,16 +101,16 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
               <div ref={qrRef} className="bg-white p-4 rounded-xl shrink-0 mx-auto md:mx-0">{checkinUrl ? <QRCode value={checkinUrl} size={180} /> : <div className="h-[180px] w-[180px]" />}</div>
               <div className="flex-1 w-full min-w-0 space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-3">
-                  <div><div className="text-[11px] uppercase tracking-widest text-foreground/40">Gym code</div><div className="font-mono font-bold break-all" data-testid="gym-code">{brand.gymCode || '—'}</div></div>
-                  <div><div className="text-[11px] uppercase tracking-widest text-foreground/40">Last regenerated</div><div>{brand.qrLastResetDate ? formatDate(brand.qrLastResetDate) : 'Never'}</div></div>
+                  <div><div className="text-[11px] uppercase tracking-widest text-muted-foreground">Gym code</div><div className="font-mono font-bold break-all" data-testid="gym-code">{brand.gymCode || '—'}</div></div>
+                  <div><div className="text-[11px] uppercase tracking-widest text-muted-foreground">Last regenerated</div><div>{brand.qrLastResetDate ? formatDate(brand.qrLastResetDate) : 'Never'}</div></div>
                 </div>
-                <div className="text-xs text-foreground/50 break-all">{checkinUrl}</div>
-                <p className="text-xs text-foreground/50">Members scan it with their phone camera. The same code is what trainers and members enter to join your gym.</p>
+                <div className="text-xs text-muted-foreground break-all">{checkinUrl}</div>
+                <p className="text-xs text-muted-foreground">Members scan it with their phone camera. The same code is what trainers and members enter to join your gym.</p>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" className="h-10" onClick={downloadQr} disabled={!checkinUrl}>Download PNG</Button>
                   <Button variant="outline" className="h-10" onClick={() => window.print()} disabled={!checkinUrl}>Print</Button>
                   <Button variant="outline" className="h-10" disabled={!checkinUrl} onClick={() => navigator.clipboard?.writeText(brand.gymCode).then(() => toast.success('Gym code copied'))}>Copy code</Button>
-                  <Button className="h-10 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20" disabled={user?.readOnly} onClick={() => setResetOpen(true)}>Regenerate QR</Button>
+                  <Button className="h-10 bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20" disabled={user?.readOnly} onClick={() => setResetOpen(true)}>Regenerate QR</Button>
                 </div>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
               <div className="flex justify-between"><span className="text-foreground/60">Active paid members</span><span>{cost?.activePaidMembers ?? 0}</span></div>
               <div className="flex justify-between"><span className="text-foreground/60">Platform fee</span><span>{formatMoney(cost?.baseFee)}</span></div>
               <div className="flex justify-between"><span className="text-foreground/60">Member fee ({formatMoney(cost?.rate)} each)</span><span>{formatMoney(cost?.usageCost)}</span></div>
-              <div className="flex justify-between font-semibold border-t border-foreground/10 pt-2"><span>Monthly total</span><span>{formatMoney(cost?.totalCost)}</span></div>
+              <div className="flex justify-between font-semibold border-t border-border pt-2"><span>Monthly total</span><span>{formatMoney(cost?.totalCost)}</span></div>
             </div>
             <Row title="Recover the fee from members" desc="A note of how much you add to each member's fee. This is for your own planning; BGM does not charge members automatically."><Switch checked={!!brand.memberFeeRecovery} onCheckedChange={v => setBrand({ memberFeeRecovery: v })} /></Row>
             {brand.memberFeeRecovery && <Row title="Amount per member" desc={`Estimated recovery: ${formatMoney(recovery)} of ${formatMoney(cost?.totalCost)}`}><input className={`${inputClass} sm:w-32`} type="number" min="0" inputMode="numeric" value={brand.memberFeeAmount ?? ''} onChange={e => setBrand({ memberFeeAmount: parseInt(e.target.value, 10) || 0 })} /></Row>}
@@ -159,18 +159,18 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
             <Row title="Password" desc="We e-mail you a link to choose a new password."><Link href="/forgot-password"><Button variant="outline" className="h-10">Change password</Button></Link></Row>
             <Row title="BGM subscription"><Link href="/dashboard/subscription"><Button variant="outline" className="h-10">Manage subscription</Button></Link></Row>
           </Card>
-          <Card className="mt-4 border-red-500/20" title="Delete gym and account" subtitle="Permanently deletes your gym, all members, trainers, attendance and logins. Payment records are retained in anonymised form as required for accounting.">
-            <Button className="h-10 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20" onClick={() => setDeleteOpen(true)}>Delete my gym…</Button>
+          <Card className="mt-4 border-destructive/20" title="Delete gym and account" subtitle="Permanently deletes your gym, all members, trainers, attendance and logins. Payment records are retained in anonymised form as required for accounting.">
+            <Button className="h-10 bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20" onClick={() => setDeleteOpen(true)}>Delete my gym…</Button>
           </Card>
         </>)}
       </>}
 
-      <Modal open={resetOpen} onClose={() => { setResetOpen(false); setResetText('') }} title="Regenerate the QR code?" footer={<><Button variant="outline" onClick={() => { setResetOpen(false); setResetText('') }}>Cancel</Button><Button disabled={resetText !== 'RESET' || pending} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={regenerate} data-testid="confirm-regenerate">{pending ? 'Generating…' : 'Generate new QR'}</Button></>}>
+      <Modal open={resetOpen} onClose={() => { setResetOpen(false); setResetText('') }} title="Regenerate the QR code?" footer={<><Button variant="outline" onClick={() => { setResetOpen(false); setResetText('') }}>Cancel</Button><Button disabled={resetText !== 'RESET' || pending} className="bg-destructive hover:bg-destructive text-white border-0" onClick={regenerate} data-testid="confirm-regenerate">{pending ? 'Generating…' : 'Generate new QR'}</Button></>}>
         <p className="text-sm text-foreground/70">The current QR code and gym code stop working immediately. Every printed copy becomes invalid and you will need to print the new one.</p>
         <div className="mt-4"><Field label="Type RESET to confirm"><input className={`${inputClass} text-center font-bold tracking-widest`} value={resetText} onChange={e => setResetText(e.target.value.toUpperCase())} autoCapitalize="characters" /></Field></div>
       </Modal>
 
-      <Modal open={deleteOpen} onClose={() => { setDeleteOpen(false); setDeleteText('') }} title="Delete your gym permanently?" footer={<><Button variant="outline" onClick={() => { setDeleteOpen(false); setDeleteText('') }}>Cancel</Button><Button disabled={pending || deleteText.trim() !== String(brand.gymName || '').trim()} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={removeAccount}>{pending ? 'Deleting…' : 'Delete everything'}</Button></>}>
+      <Modal open={deleteOpen} onClose={() => { setDeleteOpen(false); setDeleteText('') }} title="Delete your gym permanently?" footer={<><Button variant="outline" onClick={() => { setDeleteOpen(false); setDeleteText('') }}>Cancel</Button><Button disabled={pending || deleteText.trim() !== String(brand.gymName || '').trim()} className="bg-destructive hover:bg-destructive text-white border-0" onClick={removeAccount}>{pending ? 'Deleting…' : 'Delete everything'}</Button></>}>
         <p className="text-sm text-foreground/70">This cannot be undone. All members and trainers lose access immediately.</p>
         <div className="mt-4"><Field label={`Type your gym name (${brand.gymName}) to confirm`}><input className={inputClass} value={deleteText} onChange={e => setDeleteText(e.target.value)} /></Field></div>
       </Modal>

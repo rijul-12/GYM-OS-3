@@ -34,7 +34,7 @@ export default function TrainerProfileClient({ trainer }) {
         <Card>
           <PhotoUploader name={trainer.name} initialUrl={trainer.photoURL} onChange={() => router.refresh()} />
           <div className="mt-4 flex items-center gap-2 flex-wrap"><span className="font-display text-xl font-bold">{trainer.name}</span><StatusBadge status={trainer.status} /></div>
-          <div className="text-sm text-foreground/50">{trainer.members} assigned member{trainer.members === 1 ? '' : 's'}</div>
+          <div className="text-sm text-muted-foreground">{trainer.members} assigned member{trainer.members === 1 ? '' : 's'}</div>
         </Card>
         <Card title="Your details">
           <div className="grid sm:grid-cols-2 gap-4">

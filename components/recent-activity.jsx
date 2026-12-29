@@ -15,21 +15,21 @@ export function RecentActivityTimeline({ limit = 10 }) {
   }, [limit])
 
   return (
-    <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5">
-      <div className="flex items-center gap-2 mb-4"><Activity className="h-4 w-4 text-foreground/50" /><div className="text-sm font-medium">Recent activity</div></div>
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 mb-4"><Activity className="h-4 w-4 text-muted-foreground" /><div className="text-sm font-medium">Recent activity</div></div>
       {logs === null ? (
-        <div className="text-sm text-foreground/40">Loading…</div>
+        <div className="text-sm text-muted-foreground">Loading…</div>
       ) : logs.length === 0 ? (
-        <div className="text-sm text-foreground/40">No activity recorded yet.</div>
+        <div className="text-sm text-muted-foreground">No activity recorded yet.</div>
       ) : (
         <ul className="space-y-3">
           {logs.map(l => (
             <li key={l.id} className="flex items-start justify-between gap-3 text-sm">
               <div className="min-w-0">
                 <div className="truncate capitalize">{l.actionType}</div>
-                <div className="text-[11px] text-foreground/40">{String(l.actorRole).replace('_', ' ')}{l.gymId ? '' : ''}</div>
+                <div className="text-[11px] text-muted-foreground">{String(l.actorRole).replace('_', ' ')}{l.gymId ? '' : ''}</div>
               </div>
-              <time className="text-[11px] text-foreground/40 shrink-0">{l.timestamp ? new Date(l.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TIMEZONE }) : ''}</time>
+              <time className="text-[11px] text-muted-foreground shrink-0">{l.timestamp ? new Date(l.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TIMEZONE }) : ''}</time>
             </li>
           ))}
         </ul>

@@ -2,57 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 @layer base {
+  /* BGM design tokens. Dark is the default theme; `.light` overrides it.
+     Components must use these (bg-card, text-muted-foreground, border-border,
+     text-success …) instead of raw colours, so both themes and white-label
+     brand colours keep working. --primary is replaced at runtime by the gym's
+     brand colour (components/brand-provider.jsx). */
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 93%;
-    --card: 0 0% 3%;
-    --card-foreground: 0 0% 93%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 0 0% 93%;
-    --primary: 0 84% 55%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 9%;
-    --muted-foreground: 0 0% 64%;
-    --accent: 0 0% 9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 50%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
-    --ring: 0 0% 20%;
+    --background: 240 6% 4%;
+    --foreground: 240 5% 93%;
+    --card: 240 5% 7%;
+    --card-foreground: 240 5% 93%;
+    --popover: 240 5% 8%;
+    --popover-foreground: 240 5% 93%;
+    --primary: 358 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 240 5% 93%;
+    --muted: 240 4% 11%;
+    --muted-foreground: 240 4% 60%;
+    --accent: 240 4% 12%;
+    --accent-foreground: 240 5% 93%;
+    --destructive: 358 75% 59%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 151 62% 54%;
+    --warning: 38 92% 55%;
+    --info: 212 92% 64%;
+    --border: 240 4% 15%;
+    --input: 240 4% 17%;
+    --ring: 240 5% 45%;
     --radius: 0.75rem;
-    --chart-1: 0 84% 55%;
-    --chart-2: 0 0% 80%;
-    --chart-3: 0 0% 55%;
-    --chart-4: 24 100% 55%;
-    --chart-5: 0 0% 30%;
+    --chart-1: 358 75% 59%;
+    --chart-2: 212 92% 64%;
+    --chart-3: 151 62% 54%;
+    --chart-4: 38 92% 55%;
+    --chart-5: 265 70% 70%;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: dark;
   }
 
   .light {
-    --background: 0 0% 96%;
-    --foreground: 0 0% 9%;
+    --background: 240 5% 97%;
+    --foreground: 240 10% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card-foreground: 240 10% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 0 84% 55%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 90%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 92%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 0 0% 92%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84% 50%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
-    --ring: 0 0% 80%;
+    --popover-foreground: 240 10% 9%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 93%;
+    --secondary-foreground: 240 10% 9%;
+    --muted: 240 5% 94%;
+    --muted-foreground: 240 4% 38%;
+    --accent: 240 5% 93%;
+    --accent-foreground: 240 10% 9%;
+    --destructive: 358 70% 48%;
+    --success: 152 65% 30%;
+    --warning: 32 92% 36%;
+    --info: 212 80% 42%;
+    --border: 240 6% 88%;
+    --input: 240 6% 84%;
+    --ring: 240 5% 55%;
+    --chart-2: 212 80% 50%;
+    --chart-3: 152 60% 38%;
+    --chart-4: 32 92% 45%;
+    --chart-5: 265 55% 55%;
+    color-scheme: light;
   }
 }
 
@@ -60,17 +74,46 @@ html,
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 * {
   border-color: hsl(var(--border));
 }
 
+::selection {
+  background: hsl(var(--primary) / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Respect the "reduce motion" system setting everywhere (Framer Motion is
+   covered separately by <MotionConfig reducedMotion="user">). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .font-display {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .glass {
@@ -150,16 +193,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222;
+  background: hsl(var(--foreground) / 0.12);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333;
+  background: hsl(var(--foreground) / 0.22);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -176,8 +219,8 @@ body {
 }
 
 .card-hover:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.03);
+  border-color: hsl(var(--foreground) / 0.18);
+  background: hsl(var(--foreground) / 0.03);
 }
 
 .pulse-red {

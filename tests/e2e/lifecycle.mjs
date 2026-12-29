@@ -267,7 +267,7 @@ await step('Analytics revenue and member totals match the database', async () =>
     .filter(x => x.status === 'PAID' && ist(x.resolved_at || x.created_at).slice(0, 7) === month).reduce((s, x) => s + x.amount, 0)
   const total = (await db.collection('members').where('gymId', '==', G).get()).size
   await go(o.page, `${BASE}/analytics`)
-  const card = async (label) => (await o.page.locator('div.rounded-2xl', { hasText: label }).filter({ hasNot: o.page.locator('div.rounded-2xl div.rounded-2xl') }).first().innerText()).replace(/[\s,]/g, '')
+  const card = async (label) => (await o.page.locator('[data-testid="stat"]', { hasText: label }).first().innerText()).replace(/[\s,]/g, '')
   assert((await card('Revenue this month')).includes(`₹${paid}`), `revenue card should show ₹${paid}: ${await card('Revenue this month')}`)
   assert((await card('Total members')).includes(String(total)), `total members ${total}`)
 })

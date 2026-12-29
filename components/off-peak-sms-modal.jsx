@@ -54,42 +54,42 @@ export function OffPeakSMSModal({ open, onOpenChange }) {
             {open && (
                 <>
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => onOpenChange(false)} className="fixed inset-0 z-50 bg-black/70 backdrop-blur" />
-                    <motion.div initial={{ y: 200, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 200, opacity: 0 }} transition={{ type: 'spring', damping: 30 }} className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-background border border-foreground/10 rounded-2xl p-6 shadow-2xl">
+                    <motion.div initial={{ y: 200, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 200, opacity: 0 }} transition={{ type: 'spring', damping: 30 }} className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-background border border-border rounded-2xl p-6 shadow-2xl">
 
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-display font-bold">Off-Peak SMS Campaign</h2>
-                            <button onClick={() => onOpenChange(false)} className="p-1.5 hover:bg-foreground/[0.04] rounded-lg transition-colors"><X className="h-5 w-5 text-foreground/50" /></button>
+                            <button onClick={() => onOpenChange(false)} className="p-1.5 hover:bg-foreground/[0.04] rounded-lg transition-colors"><X className="h-5 w-5 text-muted-foreground" /></button>
                         </div>
 
                         {loading ? (
                             <div className="py-10 flex flex-col items-center justify-center text-center space-y-3">
                                 <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" style={{ borderColor: `${brand.primaryColor}80`, borderTopColor: 'transparent' }} />
-                                <div className="text-foreground/50 text-sm">Evaluating eligible audience...</div>
+                                <div className="text-muted-foreground text-sm">Evaluating eligible audience...</div>
                             </div>
                         ) : errorMsg ? (
                             <div className="py-8 flex flex-col items-center justify-center text-center">
-                                <div className="h-12 w-12 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
-                                    <AlertTriangle className="h-6 w-6 text-red-500" />
+                                <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+                                    <AlertTriangle className="h-6 w-6 text-destructive" />
                                 </div>
                                 <div className="text-sm font-medium mb-1">Configuration Error</div>
-                                <div className="text-foreground/50 text-xs px-4 whitespace-pre-line">{errorMsg}</div>
+                                <div className="text-muted-foreground text-xs px-4 whitespace-pre-line">{errorMsg}</div>
                             </div>
                         ) : eligibility?.eligibleCount === 0 ? (
                             <div className="py-8 flex flex-col items-center justify-center text-center">
-                                <div className="h-12 w-12 rounded-full bg-orange-500/10 flex items-center justify-center mb-4">
-                                    <Users className="h-6 w-6 text-orange-500" />
+                                <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center mb-4">
+                                    <Users className="h-6 w-6 text-warning" />
                                 </div>
                                 <div className="text-sm font-medium mb-1">No Eligible Members found</div>
-                                <div className="text-foreground/50 text-xs px-4">All active members are either currently in the gym or missing a valid phone registry.</div>
+                                <div className="text-muted-foreground text-xs px-4">All active members are either currently in the gym or missing a valid phone registry.</div>
                             </div>
                         ) : (
                             <div className="space-y-6">
-                                <div className="bg-foreground/[0.02] border border-foreground/5 rounded-xl p-4 flex gap-4 items-center">
+                                <div className="bg-card border border-border rounded-xl p-4 flex gap-4 items-center">
                                     <div className="h-10 w-10 rounded-full flex items-center justify-center shrink-0" style={{ background: `${brand.primaryColor}15` }}>
                                         <Users className="h-5 w-5" style={{ color: brand.primaryColor }} />
                                     </div>
                                     <div className="flex-1">
-                                        <div className="text-xs text-foreground/50 uppercase tracking-widest font-semibold mb-0.5">Audience</div>
+                                        <div className="text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-0.5">Audience</div>
                                         <div className="font-medium">{eligibility.eligibleCount} offline active members</div>
                                     </div>
                                 </div>
@@ -101,11 +101,11 @@ export function OffPeakSMSModal({ open, onOpenChange }) {
                                     <div className="bg-[#1f2937] text-white p-4 rounded-[1.25rem] rounded-tr-sm text-sm leading-relaxed shadow-inner">
                                         Hi {eligibility.sampleMemberName}, {eligibility.gymName} is quiet right now - a great time for your workout. - BGM
                                     </div>
-                                    <div className="text-[10px] text-foreground/40 mt-2 text-right">Preview based on standard template</div>
+                                    <div className="text-[10px] text-muted-foreground mt-2 text-right">Preview based on standard template</div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3 mt-4">
-                                    <Button disabled={sending} onClick={() => onOpenChange(false)} variant="outline" className="w-full bg-transparent border-foreground/10 text-foreground">
+                                    <Button disabled={sending} onClick={() => onOpenChange(false)} variant="outline" className="w-full bg-transparent border-border text-foreground">
                                         Cancel
                                     </Button>
                                     <Button disabled={sending} onClick={handleSend} className="w-full text-white border-0 font-semibold" style={{ background: brand.primaryColor }}>

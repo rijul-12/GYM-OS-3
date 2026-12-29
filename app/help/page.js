@@ -19,13 +19,13 @@ export default async function HelpCenter() {
     <DashShell title="Help" subtitle="How to get things done in BGM">
       <div className="grid sm:grid-cols-2 gap-4 max-w-4xl">
         {TOPICS.map(t => (
-          <Link key={t.title} href={t.href} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5 hover:border-foreground/25 transition">
+          <Link key={t.title} href={t.href} className="rounded-xl border border-border bg-card p-5 hover:border-foreground/25 transition">
             <div className="font-display font-semibold">{t.title}</div>
             <p className="text-sm text-foreground/60 mt-1">{t.text}</p>
           </Link>
         ))}
       </div>
-      <div className="mt-6 max-w-4xl rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5 text-sm">
+      <div className="mt-6 max-w-4xl rounded-xl border border-border bg-card p-5 text-sm">
         <div className="font-display font-semibold">Need a person?</div>
         <p className="text-foreground/60 mt-1">E-mail <a className="underline" href="mailto:support@gymos.app">support@gymos.app</a>, or use “Send Feedback” in the menu — it reaches the BGM team directly.</p>
       </div>

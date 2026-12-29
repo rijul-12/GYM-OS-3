@@ -27,7 +27,7 @@ export default function SettingsClient({ pricing }) {
       <div className="space-y-4 max-w-2xl">
         <Card title="Your profile">
           <PhotoUploader name={user?.name} />
-          <div className="mt-4 text-sm"><div className="font-medium">{user?.name}</div><div className="text-foreground/50 break-all">{user?.email}</div></div>
+          <div className="mt-4 text-sm"><div className="font-medium">{user?.name}</div><div className="text-muted-foreground break-all">{user?.email}</div></div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/forgot-password"><Button variant="outline" className="h-10">Change password</Button></Link>
             <Button variant="outline" className="h-10" disabled={signingOut} onClick={logout}><LogOut className="h-4 w-4 mr-2" />{signingOut ? 'Signing out…' : 'Sign out'}</Button>

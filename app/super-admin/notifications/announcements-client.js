@@ -28,8 +28,8 @@ export default function AnnouncementsClient({ sent, gyms }) {
           </div>
         </Card>
         <Card title="Sent announcements">
-          {sent.length === 0 ? <div className="text-sm text-foreground/40">None sent yet.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">{sent.map(s => <li key={s.id} className="py-3 text-sm"><div className="font-medium">{s.title}</div><div className="text-foreground/60">{s.message}</div><div className="text-[11px] text-foreground/40 mt-1">{new Date(s.sentAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {s.recipients} recipient{s.recipients === 1 ? '' : 's'}</div></li>)}</ul>
+          {sent.length === 0 ? <div className="text-sm text-muted-foreground">None sent yet.</div> : (
+            <ul className="divide-y divide-border -my-2">{sent.map(s => <li key={s.id} className="py-3 text-sm"><div className="font-medium">{s.title}</div><div className="text-foreground/60">{s.message}</div><div className="text-[11px] text-muted-foreground mt-1">{new Date(s.sentAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {s.recipients} recipient{s.recipients === 1 ? '' : 's'}</div></li>)}</ul>
           )}
         </Card>
       </div>

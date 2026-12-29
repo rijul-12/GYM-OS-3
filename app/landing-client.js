@@ -1,9 +1,20 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { QrCode, Users, Activity, CreditCard, UserCog, Database, BarChart3, Bell, Palette, Sparkles, Menu, X, Check } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { EASE_OUT } from '@/lib/motion'
+import { QrCode, Users, Activity, CreditCard, UserCog, Database, BarChart3, Bell, Palette, Sparkles, Menu, X, Check, ScanLine, ListChecks, CircleCheck, ChevronDown, ArrowRight } from 'lucide-react'
 
-const RED = '#ef4444'
+const RED = '#e5484d'
+
+// Sections rise in once as they scroll into view (skipped with reduce-motion).
+const reveal = { initial: { opacity: 0, y: 14 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.45, ease: EASE_OUT } }
+
+const STEPS = [
+  { icon: ScanLine, title: 'Scan the gym QR', text: 'Members point their normal phone camera at the code at your entrance.' },
+  { icon: ListChecks, title: 'Confirm today’s workout', text: 'Their planned muscle groups appear; they confirm or change them.' },
+  { icon: CircleCheck, title: 'Checked in', text: 'Your dashboard and Live Traffic update the moment they arrive.' },
+]
 
 const FEATURES = [
   { icon: QrCode, title: 'QR attendance', text: 'One QR code at your entrance. Members scan it with their phone camera, confirm today’s workout and are checked in.' },
@@ -40,92 +51,123 @@ export default function LandingClient({ stats, publicGyms = [], pricing }) {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-40 bg-background/90 backdrop-blur border-b border-foreground/10 pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="h-9 w-9 rounded-lg flex items-center justify-center text-xs font-bold text-white" style={{ background: RED }}>BGM</span>
-            <span className="font-display font-bold tracking-tight">BGM <span className="hidden sm:inline font-normal text-foreground/50">· Best Gym Manager</span></span>
+            <span className="h-9 w-9 rounded-lg flex items-center justify-center text-xs font-bold text-white ring-1 ring-inset ring-white/15" style={{ background: RED }}>BGM</span>
+            <span className="font-display font-bold tracking-tight">BGM <span className="hidden sm:inline font-normal text-muted-foreground">· Best Gym Manager</span></span>
           </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm text-foreground/70">
-            <a href="#features" className="hover:text-foreground">Features</a><a href="#pricing" className="hover:text-foreground">Pricing</a><a href="#faq" className="hover:text-foreground">FAQ</a>
+          <nav className="hidden md:flex items-center gap-1 text-sm text-muted-foreground">
+            {[['#how', 'How it works'], ['#features', 'Features'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']].map(([h, l]) => <a key={h} href={h} className="px-3 py-2 rounded-lg hover:text-foreground hover:bg-accent/60 transition-colors">{l}</a>)}
           </nav>
           <div className="hidden md:flex items-center gap-2">
-            <Link href="/login" className="h-10 px-4 inline-flex items-center rounded-lg text-sm border border-foreground/15 hover:bg-foreground/[0.05]">Sign in</Link>
-            <Link href="/register" className="h-10 px-4 inline-flex items-center rounded-lg text-sm text-white font-medium" style={{ background: RED }}>Start free trial</Link>
+            <Link href="/login" className="h-10 px-4 inline-flex items-center rounded-lg text-sm border border-border hover:bg-accent transition-colors">Sign in</Link>
+            <Link href="/register" className="h-10 px-4 inline-flex items-center rounded-lg text-sm text-white font-medium hover:brightness-110 active:scale-[0.98] transition" style={{ background: RED }}>Start free trial</Link>
           </div>
           <button className="md:hidden p-2.5 -mr-2 rounded-lg" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
         {open && (
-          <div className="md:hidden border-t border-foreground/10 px-4 py-3 space-y-1 text-sm">
-            {[['#features', 'Features'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']].map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="block py-2.5">{l}</a>)}
-            <div className="grid grid-cols-2 gap-2 pt-2"><Link href="/login" className="h-11 inline-flex items-center justify-center rounded-lg border border-foreground/15">Sign in</Link><Link href="/register" className="h-11 inline-flex items-center justify-center rounded-lg text-white font-medium" style={{ background: RED }}>Start free trial</Link></div>
+          <div className="md:hidden border-t border-border px-4 py-3 space-y-1 text-sm">
+            {[['#how', 'How it works'], ['#features', 'Features'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']].map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="block py-2.5">{l}</a>)}
+            <div className="grid grid-cols-2 gap-2 pt-2"><Link href="/login" className="h-11 inline-flex items-center justify-center rounded-lg border border-border">Sign in</Link><Link href="/register" className="h-11 inline-flex items-center justify-center rounded-lg text-white font-medium" style={{ background: RED }}>Start free trial</Link></div>
           </div>
         )}
       </header>
 
       <main>
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-14 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-foreground/50">BGM — Best Gym Manager</p>
-          <h1 className="font-display font-bold tracking-tight text-4xl sm:text-6xl mt-4 leading-[1.05]">Your gym runs.<br /><span style={{ color: RED }}>BGM handles the rest.</span></h1>
-          <p className="mt-5 text-base sm:text-lg text-foreground/60 max-w-2xl mx-auto">Memberships, QR attendance, live gym traffic, trainers and payments — one system for owners, trainers and members.</p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/register" className="h-12 px-6 inline-flex items-center justify-center rounded-xl text-white font-medium" style={{ background: RED }}>Start your 2-month free trial</Link>
-            <Link href="/login" className="h-12 px-6 inline-flex items-center justify-center rounded-xl border border-foreground/15 hover:bg-foreground/[0.05]">Sign in</Link>
+        <section className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0">
+            <div className="absolute left-1/2 top-[-12rem] h-[34rem] w-[60rem] -translate-x-1/2 rounded-full opacity-[0.16] blur-3xl" style={{ background: `radial-gradient(closest-side, ${RED}, transparent)` }} />
+            <div className="absolute inset-0 [background-image:linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)] opacity-60" />
           </div>
-          <p className="mt-3 text-xs text-foreground/40">No card required to start.</p>
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-28 pb-16 text-center">
+          <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE_OUT }} className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full" style={{ background: RED }} />BGM — Best Gym Manager</motion.p>
+          <h1 className="font-display font-bold tracking-tight text-[2.6rem] sm:text-7xl mt-6 leading-[1.02]">Your gym runs.<br /><span style={{ color: RED }}>BGM handles the rest.</span></h1>
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.1 }} className="mt-6 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">Memberships, QR attendance, live gym traffic, trainers and payments — one system for owners, trainers and members.</motion.p>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.15 }} className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
+            <Link href="/register" className="group h-12 px-6 inline-flex items-center justify-center gap-2 rounded-xl text-white font-medium shadow-lg shadow-black/10 hover:brightness-110 active:scale-[0.98] transition" style={{ background: RED }}>Start your 2-month free trial<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Link>
+            <Link href="/login" className="h-12 px-6 inline-flex items-center justify-center rounded-xl border border-border bg-card/60 hover:bg-accent transition-colors">Sign in</Link>
+          </motion.div>
+          <p className="mt-3 text-xs text-muted-foreground">No card required to start.</p>
           {showStats && (
             <dl className="mt-12 grid grid-cols-3 gap-4 max-w-xl mx-auto">
-              {[['Gyms', stats.gyms], ['Members', stats.members], ['Check-ins', stats.checkins]].map(([l, v]) => <div key={l}><dd className="font-display text-2xl sm:text-3xl font-bold tabular-nums">{Number(v).toLocaleString('en-IN')}</dd><dt className="text-xs text-foreground/50">{l}</dt></div>)}
+              {[['Gyms', stats.gyms], ['Members', stats.members], ['Check-ins', stats.checkins]].map(([l, v]) => <div key={l}><dd className="font-display text-2xl sm:text-3xl font-bold tabular-nums">{Number(v).toLocaleString('en-IN')}</dd><dt className="text-xs text-muted-foreground">{l}</dt></div>)}
             </dl>
           )}
-          {publicGyms.length > 0 && <p className="mt-8 text-xs text-foreground/40">Used by {publicGyms.slice(0, 6).join(' · ')}</p>}
+          {publicGyms.length > 0 && <p className="mt-8 text-xs text-muted-foreground">Used by {publicGyms.slice(0, 6).join(' · ')}</p>}
+          </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 grid sm:grid-cols-3 gap-4">
-          {ROLES.map(r => <div key={r.title} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5"><h3 className="font-display font-semibold">{r.title}</h3><p className="text-sm text-foreground/60 mt-1">{r.text}</p></div>)}
+        <motion.section {...reveal} className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 grid sm:grid-cols-3 gap-4">
+          {ROLES.map(r => <div key={r.title} className="rounded-xl border border-border bg-card p-5"><h3 className="font-display font-semibold">{r.title}</h3><p className="text-sm text-muted-foreground mt-1 leading-relaxed">{r.text}</p></div>)}
+        </motion.section>
+
+        <section id="how" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 scroll-mt-20">
+          <motion.div {...reveal} className="text-center">
+            <p className="text-sm font-medium" style={{ color: RED }}>QR attendance</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-2">Check-in in three taps</h2>
+          </motion.div>
+          <ol className="mt-10 grid md:grid-cols-3 gap-4">
+            {STEPS.map((st, i) => (
+              <motion.li key={st.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.06 }} className="relative rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center gap-3">
+                  <span className="h-10 w-10 rounded-lg flex items-center justify-center ring-1 ring-inset" style={{ background: `${RED}14`, color: RED, '--tw-ring-color': `${RED}33` }}><st.icon className="h-5 w-5" aria-hidden="true" /></span>
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">Step {i + 1}</span>
+                </div>
+                <h3 className="font-display font-semibold mt-4">{st.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{st.text}</p>
+              </motion.li>
+            ))}
+          </ol>
         </section>
 
         <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 scroll-mt-20">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Everything your gym does, in one place</h2>
-          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <motion.h2 {...reveal} className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Everything your gym does, in one place</motion.h2>
+          <motion.div {...reveal} className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {FEATURES.map(f => (
-              <div key={f.title} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-5">
-                <f.icon className="h-5 w-5" style={{ color: RED }} />
-                <h3 className="font-display font-semibold mt-3">{f.title}</h3>
-                <p className="text-sm text-foreground/60 mt-1">{f.text}</p>
+              <div key={f.title} className="group rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow,transform] duration-200 hover:border-ring/50 hover:shadow-lg hover:shadow-black/5 hover:-translate-y-0.5">
+                <span className="h-9 w-9 rounded-lg flex items-center justify-center bg-muted text-foreground/80 transition-colors group-hover:text-foreground"><f.icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+                <h3 className="font-display font-semibold mt-4">{f.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{f.text}</p>
               </div>
             ))}
-          </div>
+          </motion.div>
         </section>
 
         <section id="pricing" className="max-w-3xl mx-auto px-4 sm:px-6 py-16 scroll-mt-20">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Simple pricing that grows with you</h2>
-          <div className="mt-8 rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-6 sm:p-8">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="font-display text-4xl font-bold">{inr(pricing.base)}</span><span className="text-foreground/60">per month</span><span className="text-foreground/60">+ {inr(pricing.perMember)} per active paid member</span></div>
-            <ul className="mt-6 space-y-2 text-sm text-foreground/70">
+          <motion.h2 {...reveal} className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Simple pricing that grows with you</motion.h2>
+          <motion.div {...reveal} className="mt-8 relative rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xl shadow-black/5">
+            <div aria-hidden="true" className="absolute inset-x-8 -top-px h-px" style={{ background: `linear-gradient(90deg, transparent, ${RED}, transparent)` }} />
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="font-display text-4xl font-bold">{inr(pricing.base)}</span><span className="text-muted-foreground">per month</span><span className="text-muted-foreground">+ {inr(pricing.perMember)} per active paid member</span></div>
+            <ul className="mt-6 space-y-2.5 text-sm text-foreground/80">
               {['2 months free — every feature included', 'No member limit: you pay for active paid members only', `One-time registration fee of ${inr(pricing.registration)} with your first payment`, 'Owner, trainer and member portals included', 'Cancel any time'].map(t => <li key={t} className="flex gap-2"><Check className="h-4 w-4 mt-0.5 shrink-0" style={{ color: RED }} />{t}</li>)}
             </ul>
-            <Link href="/register" className="mt-6 h-12 w-full inline-flex items-center justify-center rounded-xl text-white font-medium" style={{ background: RED }}>Start free trial</Link>
-          </div>
+            <Link href="/register" className="mt-7 h-12 w-full inline-flex items-center justify-center rounded-xl text-white font-medium hover:brightness-110 active:scale-[0.99] transition" style={{ background: RED }}>Start free trial</Link>
+          </motion.div>
         </section>
 
         <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-16 scroll-mt-20">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Questions</h2>
-          <div className="mt-8 divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
-            {FAQS.map((f, i) => (
-              <div key={f.q}>
-                <button className="w-full text-left px-5 py-4 flex justify-between gap-4 font-medium" aria-expanded={faq === i} onClick={() => setFaq(faq === i ? -1 : i)}><span>{f.q}</span><span className="text-foreground/40">{faq === i ? '–' : '+'}</span></button>
-                {faq === i && <p className="px-5 pb-4 text-sm text-foreground/60">{f.a}</p>}
-              </div>
-            ))}
-          </div>
+          <motion.h2 {...reveal} className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Questions</motion.h2>
+          <motion.div {...reveal} className="mt-8 divide-y divide-border rounded-xl border border-border bg-card">
+            {FAQS.map((f, i) => {
+              const isOpen = faq === i
+              return (
+                <div key={f.q}>
+                  <button className="w-full text-left px-5 py-4 flex justify-between items-center gap-4 font-medium hover:bg-accent/40 transition-colors" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setFaq(isOpen ? -1 : i)}><span>{f.q}</span><ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" /></button>
+                  <div id={`faq-${i}`} className={`grid transition-[grid-template-rows] duration-200 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`} inert={isOpen ? undefined : ''}>
+                    <p className="overflow-hidden px-5 text-sm text-muted-foreground leading-relaxed"><span className="block pb-4">{f.a}</span></p>
+                  </div>
+                </div>
+              )
+            })}
+          </motion.div>
         </section>
       </main>
 
-      <footer className="border-t border-foreground/10">
+      <footer className="border-t border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row gap-6 justify-between text-sm pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-          <div><div className="font-display font-bold">BGM — Best Gym Manager</div><p className="text-foreground/50 mt-1">Your gym runs. BGM handles the rest.</p><p className="text-foreground/40 mt-3 text-xs">© {new Date().getFullYear()} BGM. All rights reserved.</p></div>
-          <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-foreground/60">
+          <div><div className="font-display font-bold">BGM — Best Gym Manager</div><p className="text-muted-foreground mt-1">Your gym runs. BGM handles the rest.</p><p className="text-muted-foreground mt-3 text-xs">© {new Date().getFullYear()} BGM. All rights reserved.</p></div>
+          <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-muted-foreground">
             <Link href="/login" className="hover:text-foreground">Sign in</Link><Link href="/register" className="hover:text-foreground">Register</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link>
             <Link href="/refund" className="hover:text-foreground">Refunds</Link><Link href="/security" className="hover:text-foreground">Security</Link>

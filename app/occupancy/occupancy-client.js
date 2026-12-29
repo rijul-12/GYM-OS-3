@@ -1,4 +1,5 @@
 'use client'
+import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -36,20 +37,20 @@ export default function OccupancyClient({ stats }) {
       <div className="mt-5">
         <div className="mb-2">
           <h2 className="text-sm font-semibold">Workout demand</h2>
-          <p className="text-xs text-foreground/50">How many of the members present chose each muscle group. A member training two groups counts once in each, and once in occupancy.</p>
+          <p className="text-xs text-muted-foreground">How many of the members present chose each muscle group. A member training two groups counts once in each, and once in occupancy.</p>
         </div>
         <ZoneDemandGrid zones={stats.zones} emptyHint="Add facilities under Settings → Facilities." />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
         <Card title={`On the floor (${live.length})`} subtitle="Open sessions">
-          {live.length === 0 ? <div className="text-sm text-foreground/40 py-6 text-center">Nobody is checked in right now.</div> : (
-            <ul className="divide-y divide-foreground/5 -my-2">
+          {live.length === 0 ? <div className="text-sm text-muted-foreground py-6 text-center">Nobody is checked in right now.</div> : (
+            <ul className="divide-y divide-border -my-2">
               {live.map(m => (
                 <li key={m.id} className="flex items-center gap-3 py-2.5">
                   <UserAvatar src={m.member_photo} name={m.member_name} size={36} />
-                  <div className="min-w-0 flex-1"><div className="text-sm truncate">{m.member_name}</div><div className="text-[11px] text-foreground/50 truncate">{m.workout.length ? m.workout.join(' + ') : 'No workout selected'} · in at {formatTime(m.check_in_time)}{m.method ? ` · ${m.method}` : ''}</div></div>
-                  <button disabled={pending} onClick={() => checkout(m.id, m.member_name)} className="text-xs px-2.5 py-1.5 rounded-lg border border-foreground/10 hover:bg-foreground/[0.06] disabled:opacity-50 shrink-0">Check out</button>
+                  <div className="min-w-0 flex-1"><div className="text-sm truncate">{m.member_name}</div><div className="text-[11px] text-muted-foreground truncate">{m.workout.length ? m.workout.join(' + ') : 'No workout selected'} · in at {formatTime(m.check_in_time)}{m.method ? ` · ${m.method}` : ''}</div></div>
+                  <button disabled={pending} onClick={() => checkout(m.id, m.member_name)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border hover:bg-foreground/[0.06] disabled:opacity-50 shrink-0">Check out</button>
                 </li>
               ))}
             </ul>
@@ -58,9 +59,9 @@ export default function OccupancyClient({ stats }) {
         <Card title="Check-ins today" subtitle="Per hour, gym local time">
           {hasToday ? (
             <div className="h-64"><ResponsiveContainer>
-              <AreaChart data={stats.hourly}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" /><XAxis dataKey="hour" stroke="#88888880" fontSize={11} interval={2} /><YAxis stroke="#88888880" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid #222', borderRadius: 8, fontSize: 12 }} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
+              <AreaChart data={stats.hourly}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="hour" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={2} /><YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} width={28} /><Tooltip contentStyle={CHART_TOOLTIP} /><Area type="monotone" dataKey="v" name="Check-ins" stroke={brand.primaryColor} fill={brand.primaryColor} fillOpacity={0.2} strokeWidth={2} /></AreaChart>
             </ResponsiveContainer></div>
-          ) : <div className="text-sm text-foreground/40 py-10 text-center">No check-ins yet today.</div>}
+          ) : <div className="text-sm text-muted-foreground py-10 text-center">No check-ins yet today.</div>}
         </Card>
       </div>
     </DashShell>

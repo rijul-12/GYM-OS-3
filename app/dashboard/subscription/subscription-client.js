@@ -62,34 +62,34 @@ export default function SubscriptionClient({ status, cost, history, razorpay, ow
             <StatusBadge status={status?.isReadOnly ? 'Expired' : status?.currentPhase} />
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4 text-sm">
-            <div><dt className="text-[11px] uppercase tracking-widest text-foreground/40">{status?.isReadOnly ? 'Ended' : 'Valid until'}</dt><dd className="font-medium">{endDate ? formatDate(endDate) : '—'}</dd></div>
-            <div><dt className="text-[11px] uppercase tracking-widest text-foreground/40">Days remaining</dt><dd className="font-medium">{status?.isReadOnly ? 0 : status?.daysRemaining ?? '—'}</dd></div>
-            <div><dt className="text-[11px] uppercase tracking-widest text-foreground/40">Members counted</dt><dd className="font-medium">{status?.activeMembers ?? 0}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-widest text-muted-foreground">{status?.isReadOnly ? 'Ended' : 'Valid until'}</dt><dd className="font-medium">{endDate ? formatDate(endDate) : '—'}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-widest text-muted-foreground">Days remaining</dt><dd className="font-medium">{status?.isReadOnly ? 0 : status?.daysRemaining ?? '—'}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-widest text-muted-foreground">Members counted</dt><dd className="font-medium">{status?.activeMembers ?? 0}</dd></div>
           </dl>
-          {status?.isReadOnly && <p className="mt-4 text-sm text-red-400">Your account is read-only. Renew to add members, record payments and edit settings again. Check-ins keep working for active members.</p>}
+          {status?.isReadOnly && <p className="mt-4 text-sm text-destructive">Your account is read-only. Renew to add members, record payments and edit settings again. Check-ins keep working for active members.</p>}
         </Card>
         <Card title="Pay now">
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-foreground/60">Platform fee</span><span>{formatMoney(cost.baseFee)}</span></div>
             <div className="flex justify-between"><span className="text-foreground/60">{cost.activePaidMembers} active member{cost.activePaidMembers === 1 ? '' : 's'} × {formatMoney(cost.rate)}</span><span>{formatMoney(cost.usageCost)}</span></div>
             {firstPayment && <div className="flex justify-between"><span className="text-foreground/60">One-time registration fee</span><span>{formatMoney(cost.registrationFee)}</span></div>}
-            <div className="flex justify-between font-semibold border-t border-foreground/10 pt-2"><span>Total for 1 month</span><span data-testid="bgm-total">{formatMoney(dueNow)}</span></div>
+            <div className="flex justify-between font-semibold border-t border-border pt-2"><span>Total for 1 month</span><span data-testid="bgm-total">{formatMoney(dueNow)}</span></div>
           </div>
           {razorpay.configured ? (
             <Button disabled={busy} onClick={pay} className="w-full mt-4 h-11 text-white border-0" style={{ background: brand.primaryColor }}>{busy ? 'Opening payment…' : status?.currentPhase === 'Active' ? 'Renew for 1 month' : 'Activate subscription'}</Button>
           ) : (
-            <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs p-3">Online payment is not available yet — BGM has not finished payment setup. Contact support@gymos.app to renew.</div>
+            <div className="mt-4 rounded-lg border border-warning/30 bg-warning/10 text-warning text-xs p-3">Online payment is not available yet — BGM has not finished payment setup. Contact support@gymos.app to renew.</div>
           )}
-          <p className="text-[11px] text-foreground/40 mt-2">The amount is calculated by BGM at payment time. Paying while active extends your current period.</p>
+          <p className="text-[11px] text-muted-foreground mt-2">The amount is calculated by BGM at payment time. Paying while active extends your current period.</p>
         </Card>
       </div>
 
       <Card className="mt-5" title="Payment history">
-        {history.length === 0 ? <div className="text-sm text-foreground/40">No payments yet.</div> : (
-          <ul className="divide-y divide-foreground/5 -my-2">
+        {history.length === 0 ? <div className="text-sm text-muted-foreground">No payments yet.</div> : (
+          <ul className="divide-y divide-border -my-2">
             {history.map(h => (
               <li key={h.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                <div className="min-w-0"><div className="truncate">{formatDate(h.date)}</div><div className="text-[11px] text-foreground/40 font-mono truncate">{h.id}</div></div>
+                <div className="min-w-0"><div className="truncate">{formatDate(h.date)}</div><div className="text-[11px] text-muted-foreground font-mono truncate">{h.id}</div></div>
                 <div className="text-right shrink-0"><div className="font-medium">{formatMoney(h.amount)}</div><StatusBadge status={h.status === 'captured' ? 'PAID' : h.status === 'refunded' ? 'REFUNDED' : h.status} /></div>
               </li>
             ))}

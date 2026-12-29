@@ -38,16 +38,16 @@ export default function TrainersClient({ initialTrainers }) {
       ) : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {trainers.map(t => (
-            <div key={t.id} className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 flex flex-col">
+            <div key={t.id} className="rounded-xl border border-border bg-card p-4 flex flex-col">
               <div className="flex items-center gap-3">
                 <UserAvatar src={t.photoURL} name={t.name} size={48} />
-                <div className="min-w-0 flex-1"><div className="font-medium truncate">{t.name}</div><div className="text-xs text-foreground/50 truncate">{t.specialization || 'Trainer'}</div></div>
+                <div className="min-w-0 flex-1"><div className="font-medium truncate">{t.name}</div><div className="text-xs text-muted-foreground truncate">{t.specialization || 'Trainer'}</div></div>
                 <StatusBadge status={t.status} />
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-                <div><dt className="text-[11px] text-foreground/40">Assigned members</dt><dd className="font-semibold">{t.members}</dd></div>
-                <div><dt className="text-[11px] text-foreground/40">Salary</dt><dd className="font-semibold">{t.salary ? formatMoney(t.salary) : '—'}</dd></div>
-                <div className="col-span-2 min-w-0"><dt className="text-[11px] text-foreground/40">Contact</dt><dd className="truncate text-foreground/70">{t.email}{t.phone ? ` · ${t.phone}` : ''}</dd></div>
+                <div><dt className="text-[11px] text-muted-foreground">Assigned members</dt><dd className="font-semibold">{t.members}</dd></div>
+                <div><dt className="text-[11px] text-muted-foreground">Salary</dt><dd className="font-semibold">{t.salary ? formatMoney(t.salary) : '—'}</dd></div>
+                <div className="col-span-2 min-w-0"><dt className="text-[11px] text-muted-foreground">Contact</dt><dd className="truncate text-foreground/70">{t.email}{t.phone ? ` · ${t.phone}` : ''}</dd></div>
               </dl>
               {!readOnly && (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -56,7 +56,7 @@ export default function TrainersClient({ initialTrainers }) {
                   {t.status === 'Active' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => suspendTrainer(t.id), `${t.name} suspended`)}>Suspend</Button>}
                   {t.status === 'Suspended' && <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => run(() => approveTrainer(t.id), `${t.name} reactivated`)}>Reactivate</Button>}
                   <Button disabled={pending} variant="outline" className="h-9 text-xs" onClick={() => setDialog({ type: 'edit', t })}>Edit</Button>
-                  <Button disabled={pending} variant="outline" className="h-9 text-xs text-red-400" onClick={() => setDialog({ type: 'remove', t })}>Remove</Button>
+                  <Button disabled={pending} variant="outline" className="h-9 text-xs text-destructive" onClick={() => setDialog({ type: 'remove', t })}>Remove</Button>
                 </div>
               )}
             </div>
@@ -69,7 +69,7 @@ export default function TrainersClient({ initialTrainers }) {
       {dialog?.type === 'edit' && <TrainerForm title={`Edit ${dialog.t.name}`} submitLabel="Save" initial={dialog.t} pending={pending} onClose={() => setDialog(null)}
         onSave={(f) => run(() => updateTrainerProfile(dialog.t.id, f), 'Trainer updated')} />}
       {dialog?.type === 'remove' && (
-        <Modal open onClose={() => setDialog(null)} title={`Remove ${dialog.t.name}?`} footer={<><Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button><Button disabled={pending} className="bg-red-500 hover:bg-red-600 text-white border-0" onClick={() => run(() => removeTrainer(dialog.t.id), (r) => `Trainer removed${r.unassignedMembers ? ` · ${r.unassignedMembers} member${r.unassignedMembers === 1 ? '' : 's'} unassigned` : ''}`)}>{pending ? 'Removing…' : 'Remove trainer'}</Button></>}>
+        <Modal open onClose={() => setDialog(null)} title={`Remove ${dialog.t.name}?`} footer={<><Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button><Button disabled={pending} className="bg-destructive hover:bg-destructive text-white border-0" onClick={() => run(() => removeTrainer(dialog.t.id), (r) => `Trainer removed${r.unassignedMembers ? ` · ${r.unassignedMembers} member${r.unassignedMembers === 1 ? '' : 's'} unassigned` : ''}`)}>{pending ? 'Removing…' : 'Remove trainer'}</Button></>}>
           <p className="text-sm text-foreground/70">The trainer&apos;s login and profile are deleted. Their {dialog.t.members} assigned member{dialog.t.members === 1 ? '' : 's'} stay in your gym and become unassigned — no member is deleted.</p>
         </Modal>
       )}

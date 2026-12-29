@@ -17,7 +17,7 @@ export function UserAvatar({ src, name, size = 40, className = '', rounded = 'ro
     )
   }
   return (
-    <div aria-label={name || 'User'} className={`${rounded} shrink-0 flex items-center justify-center font-semibold text-white select-none ${className}`}
+    <div aria-label={name || 'User'} className={`${rounded} shrink-0 flex items-center justify-center font-semibold text-white select-none ring-1 ring-inset ring-white/10 ${className}`}
       style={{ ...style, background: getAvatarColor(name || 'User') }}>
       {getInitials(name || 'User')}
     </div>

@@ -1,4 +1,6 @@
 import './globals.css'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { MotionProvider } from '@/components/motion-provider'
 import { BrandProvider } from '@/components/brand-provider'
 import { AuthProvider } from '@/lib/auth'
 import { Toaster } from '@/components/ui/sonner'
@@ -10,6 +12,10 @@ import { getAppUrl } from '@/lib/url-builder'
 // Every page depends on client-side context providers (Auth, Brand) that
 // aren't available during static prerendering.
 export const dynamic = 'force-dynamic'
+
+// Self-hosted at build time by next/font: no render-blocking font request.
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
 
 export const metadata = {
   title: 'BGM — Best Gym Manager | Your Gym Runs. BGM Handles the Rest.',
@@ -52,21 +58,26 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#000000',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f7f8' },
+  ],
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+          <MotionProvider>
             <AuthProvider>
               <BrandProvider>
                 {children}
                 <GlobalSearch />
-                <Toaster theme="system" position="bottom-right" />
+                <Toaster position="bottom-right" />
               </BrandProvider>
             </AuthProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>
