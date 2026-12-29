@@ -67,13 +67,11 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
         const active = isActive(item.href)
         return (
           <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
-            className={`group relative flex items-center gap-3 px-3 h-10 lg:h-9 rounded-lg text-[13.5px] transition-colors duration-150 ${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'}`}>
+            className={`group relative flex items-center gap-3 px-3 h-10 lg:h-9 rounded-lg text-[13.5px] duration-150 ${active ? 'text-white' : 'text-muted-foreground hover:text-foreground hover:bg-accent/60 hover:translate-x-0.5'} transition-[color,background-color,transform]`}>
             {active && (
-              <motion.span layoutId={`nav-active-${scope}`} transition={transition.base} className="absolute inset-0 rounded-lg bg-accent" aria-hidden="true">
-                <span className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full" style={{ background: brand.primaryColor }} />
-              </motion.span>
+              <motion.span layoutId={`nav-active-${scope}`} transition={transition.base} className="absolute inset-0 rounded-lg bg-brand-gradient glow-brand" aria-hidden="true" />
             )}
-            <Icon className="relative h-4 w-4 shrink-0" style={active ? { color: brand.primaryColor } : undefined} />
+            <Icon className="relative h-4 w-4 shrink-0" />
             <span className="relative font-medium truncate">{item.label}</span>
           </Link>
         )

@@ -1,4 +1,5 @@
 'use client'
+import { Building2, BadgeCheck, Users, ScanLine, Wallet, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { SuperAdminShell } from '@/components/superadmin-shell'
 import { Card, Stat, StatusBadge, formatDate, formatMoney } from '@/components/ui-kit'
@@ -9,13 +10,13 @@ export default function SuperAdminClient({ gyms, analytics: a }) {
   const recent = gyms.slice(0, 6)
   return (
     <SuperAdminShell title="Platform Overview" subtitle="BGM — all gyms">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Gyms" value={a.totalGyms} hint={`${a.activeGyms} active · ${a.pendingGyms} pending`} />
-        <Stat label="On trial / paying" value={`${a.trialGyms} / ${a.paidGyms}`} />
-        <Stat label="Members" value={a.totalMembers} hint={`${a.totalTrainers} trainers`} />
-        <Stat label="Check-ins today" value={a.todayAttendance} />
-        <Stat label="Collected this month" value={formatMoney(a.collectedThisMonth)} hint="Captured gym subscriptions" />
-        <Stat label="Collected, 12 months" value={formatMoney(a.collectedLast12Months)} />
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Stat label="Gyms" value={a.totalGyms} hint={`${a.activeGyms} active · ${a.pendingGyms} pending`} icon={Building2} accent="red" />
+        <Stat label="On trial / paying" value={`${a.trialGyms} / ${a.paidGyms}`} icon={BadgeCheck} accent="green" />
+        <Stat label="Members" value={a.totalMembers} hint={`${a.totalTrainers} trainers`} icon={Users} accent="blue" />
+        <Stat label="Check-ins today" value={a.todayAttendance} icon={ScanLine} accent="orange" />
+        <Stat label="Collected this month" value={formatMoney(a.collectedThisMonth)} hint="Captured gym subscriptions" icon={Wallet} accent="violet" />
+        <Stat label="Collected, 12 months" value={formatMoney(a.collectedLast12Months)} icon={TrendingUp} accent="amber" />
       </div>
       {pending.length > 0 && <Link href="/super-admin/gyms" className="mt-4 block rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm"><strong>{pending.length}</strong> gym{pending.length === 1 ? '' : 's'} waiting for approval →</Link>}
       <div className="grid lg:grid-cols-2 gap-4 mt-5">

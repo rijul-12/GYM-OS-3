@@ -50,7 +50,7 @@ const browser = await chromium.launch()
 async function shoot(page, file) {
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => { })
   await page.waitForTimeout(700)
-  await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: false })
+  await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: process.env.SHOTS_FULL === "1" })
 }
 for (const theme of THEMES) for (const size of SIZES) {
   const ctx = await browser.newContext({ viewport: size.viewport, isMobile: !!size.isMobile, hasTouch: !!size.hasTouch, colorScheme: theme, deviceScaleFactor: 1 })

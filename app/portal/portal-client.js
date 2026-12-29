@@ -7,6 +7,7 @@ import { useBrand } from '@/components/brand-provider'
 import { Card, StatusBadge, formatDate, formatMoney } from '@/components/ui-kit'
 import { OccupancyCard } from '@/components/zone-demand'
 import { useLiveRefresh } from '@/components/use-live-refresh'
+import { GreetingBanner } from '@/components/greeting-banner'
 
 export default function PortalClient({ member, live }) {
   const { brand } = useBrand()
@@ -20,10 +21,10 @@ export default function PortalClient({ member, live }) {
 
   return (
     <PortalShell title="Home">
-      <div className="space-y-4 max-w-3xl mx-auto">
+      <div className="stagger space-y-4 max-w-3xl mx-auto">
         <div>
-          <h2 className="font-display text-2xl font-bold">Hi {first}</h2>
-          <p className="text-sm text-muted-foreground">{member.gymName}</p>
+          <h2 className="sr-only">Hi {first}</h2>
+          <GreetingBanner name={member.name} line={member.gymName} value={live.insideCount ?? 0} valueLabel="in the gym" />
         </div>
 
         {status !== 'Active' && (
@@ -41,7 +42,7 @@ export default function PortalClient({ member, live }) {
           {member.noFixedSchedule ? (
             <p className="text-sm text-foreground/60">No fixed schedule — you choose your workout when you check in.</p>
           ) : planned.length ? (
-            <div className="flex flex-wrap gap-2">{planned.map(g => <span key={g} className="text-sm px-3 py-1.5 rounded-lg text-white" style={{ background: brand.primaryColor }}>{g}</span>)}</div>
+            <div className="flex flex-wrap gap-2">{planned.map(g => <span key={g} className="text-sm font-medium px-3 py-1.5 rounded-lg text-white bg-brand-gradient glow-brand">{g}</span>)}</div>
           ) : <p className="text-sm text-foreground/60">Rest day.</p>}
           {!member.activeSession && status === 'Active' && <p className="text-xs text-muted-foreground mt-3">To check in, scan the QR code at your gym&apos;s entrance with your phone camera.</p>}
         </Card>

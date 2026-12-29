@@ -16,6 +16,7 @@
     --popover: 240 5% 8%;
     --popover-foreground: 240 5% 93%;
     --primary: 358 75% 59%;
+    --brand-2: 24 95% 55%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4% 12%;
     --secondary-foreground: 240 5% 93%;
@@ -251,4 +252,62 @@ body {
   100% {
     transform: translateX(-50%);
   }
+}
+
+/* ---------- Lively layer (Style A) ---------- */
+/* Gradients use the gym's own primary colour (white-label), warming to orange. */
+.bg-brand-gradient {
+  background-image: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--brand-2)));
+}
+.text-brand-gradient {
+  background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--brand-2)) 70%, hsl(42 96% 55%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.glow-brand {
+  box-shadow: 0 12px 30px -12px hsl(var(--primary) / 0.65);
+}
+/* Hover lift for cards that never contain a pop-up (a transform would trap it). */
+.lift {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms, border-color 200ms;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.35);
+  }
+}
+.lift:active { transform: translateY(0) scale(0.99); }
+
+/* Children rise in one after another on first paint. 'backwards' releases the
+   transform once finished, so nothing stays layered. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.stagger > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(n+7) { animation-delay: 240ms; }
+
+/* Progress bars grow into place. */
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Slow drifting sheen on gradient banners. */
+@keyframes sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.sheen { background-size: 200% 200%; animation: sheen 8s ease-in-out infinite alternate; }
+
+/* Floating example cards on the homepage drift gently. */
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float-a { animation: float-y 6s ease-in-out infinite; }
+.float-b { animation: float-y 7s ease-in-out 0.8s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .grow-x, .sheen, .float-a, .float-b { animation: none !important; }
+  .lift:hover { transform: none; }
 }

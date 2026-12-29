@@ -3,7 +3,7 @@ import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { useState } from 'react'
 import Link from 'next/link'
 import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
-import { MessageSquare, UserPlus, Database, QrCode } from 'lucide-react'
+import { MessageSquare, UserPlus, Database, QrCode, Users, UserCheck, UserX, ScanLine, Wallet, AlertCircle, Activity } from 'lucide-react'
 import { DashShell } from '@/components/dash-shell'
 import { useBrand } from '@/components/brand-provider'
 import { ZoneDemandGrid, OccupancyCard } from '@/components/zone-demand'
@@ -13,11 +13,14 @@ import { OffPeakSMSModal } from '@/components/off-peak-sms-modal'
 import { RecentActivityTimeline } from '@/components/recent-activity'
 import { useLiveRefresh } from '@/components/use-live-refresh'
 import { Button } from '@/components/ui/button'
+import { GreetingBanner } from '@/components/greeting-banner'
+import { useAuth } from '@/lib/auth'
 
 const tooltipStyle = CHART_TOOLTIP
 
 export default function DashboardClient({ stats }) {
   const { brand } = useBrand()
+  const { user } = useAuth()
   const [showSMS, setShowSMS] = useState(false)
   useLiveRefresh(20000)
 
@@ -30,6 +33,13 @@ export default function DashboardClient({ stats }) {
 
   return (
     <DashShell title="Dashboard" subtitle="Live view of your gym">
+      <GreetingBanner
+        name={user?.name}
+        line={`${stats.insideCount ?? 0} in the gym right now${stats.pendingMembers ? ` · ${stats.pendingMembers} new member${stats.pendingMembers === 1 ? '' : 's'} to review` : ''}`}
+        value={stats.insideCount ?? 0}
+        valueLabel="inside now"
+        action={<Link href="/occupancy" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-zinc-900 text-sm font-medium shadow-sm hover:bg-white/90 active:scale-[0.98] transition"><Activity className="h-4 w-4" />Open Live Traffic</Link>}
+      />
       {sub && (
         <div className="mb-5 rounded-xl border border-border bg-card p-4 flex flex-col md:flex-row md:items-center gap-4 justify-between">
           <div>
@@ -48,13 +58,13 @@ export default function DashboardClient({ stats }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-        <Stat label="Total members" value={stats.totalMembers ?? 0} />
-        <Stat label="Active" value={stats.activeMembers ?? 0} hint={stats.pendingMembers ? `${stats.pendingMembers} awaiting approval` : null} />
-        <Stat label="Expired" value={stats.expiredMembers ?? 0} hint={stats.expiringSoon ? `${stats.expiringSoon} expiring in 7 days` : null} tone={stats.expiredMembers ? '#f59e0b' : undefined} />
-        <Stat label="Check-ins today" value={stats.todayCheckins ?? 0} hint={`${stats.todayUniqueMembers ?? 0} unique members`} />
-        <Stat label="Revenue this month" value={formatMoney(stats.revenueMtdValue, symbol)} hint="Confirmed payments" />
-        <Stat label="Outstanding dues" value={formatMoney(stats.outstandingTotal, symbol)} tone={stats.outstandingTotal > 0 ? '#f59e0b' : undefined} />
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+        <Stat label="Total members" value={stats.totalMembers ?? 0} icon={Users} accent="red" />
+        <Stat label="Active" value={stats.activeMembers ?? 0} hint={stats.pendingMembers ? `${stats.pendingMembers} awaiting approval` : null} icon={UserCheck} accent="green" />
+        <Stat label="Expired" value={stats.expiredMembers ?? 0} hint={stats.expiringSoon ? `${stats.expiringSoon} expiring in 7 days` : null} tone={stats.expiredMembers ? '#f59e0b' : undefined} icon={UserX} accent="amber" />
+        <Stat label="Check-ins today" value={stats.todayCheckins ?? 0} hint={`${stats.todayUniqueMembers ?? 0} unique members`} icon={ScanLine} accent="blue" />
+        <Stat label="Revenue this month" value={formatMoney(stats.revenueMtdValue, symbol)} hint="Confirmed payments" icon={Wallet} accent="violet" />
+        <Stat label="Outstanding dues" value={formatMoney(stats.outstandingTotal, symbol)} tone={stats.outstandingTotal > 0 ? '#f59e0b' : undefined} icon={AlertCircle} accent="orange" />
       </div>
 
       {stats.pendingMembers > 0 && (
@@ -106,10 +116,10 @@ export default function DashboardClient({ stats }) {
       <div className="grid lg:grid-cols-3 gap-4 mt-5">
         <Card title="Quick actions">
           <div className="grid grid-cols-2 gap-2">
-            <Link href="/members"><Button variant="outline" className="w-full h-11 justify-start"><UserPlus className="h-4 w-4 mr-2" />Members</Button></Link>
-            <Link href="/settings?tab=attendance"><Button variant="outline" className="w-full h-11 justify-start"><QrCode className="h-4 w-4 mr-2" />Gym QR</Button></Link>
-            <Link href="/dashboard/import"><Button variant="outline" className="w-full h-11 justify-start"><Database className="h-4 w-4 mr-2" />Import</Button></Link>
-            <Button variant="outline" className="w-full h-11 justify-start" onClick={() => setShowSMS(true)}><MessageSquare className="h-4 w-4 mr-2" />Off-peak SMS</Button>
+            <Link href="/members"><Button variant="outline" className="w-full h-11 justify-start"><UserPlus className="h-4 w-4 mr-2 text-rose-500" />Members</Button></Link>
+            <Link href="/settings?tab=attendance"><Button variant="outline" className="w-full h-11 justify-start"><QrCode className="h-4 w-4 mr-2 text-emerald-500" />Gym QR</Button></Link>
+            <Link href="/dashboard/import"><Button variant="outline" className="w-full h-11 justify-start"><Database className="h-4 w-4 mr-2 text-sky-500" />Import</Button></Link>
+            <Button variant="outline" className="w-full h-11 justify-start" onClick={() => setShowSMS(true)}><MessageSquare className="h-4 w-4 mr-2 text-violet-500" />Off-peak SMS</Button>
           </div>
         </Card>
         <div className="lg:col-span-2"><RecentActivityTimeline limit={8} /></div>
