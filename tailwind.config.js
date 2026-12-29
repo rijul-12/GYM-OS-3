@@ -17,7 +17,17 @@ module.exports = {
         }
       },
       extend: {
+        fontFamily: {
+          sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+          mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        },
+        transitionTimingFunction: {
+          out: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        },
         colors: {
+          success: 'hsl(var(--success))',
+          warning: 'hsl(var(--warning))',
+          info: 'hsl(var(--info))',
           border: 'hsl(var(--border))',
           input: 'hsl(var(--input))',
           ring: 'hsl(var(--ring))',
@@ -75,6 +85,10 @@ module.exports = {
           sm: 'calc(var(--radius) - 4px)'
         },
         keyframes: {
+          'fade-up': {
+            from: { opacity: '0', transform: 'translateY(6px)' },
+            to: { opacity: '1', transform: 'none' }
+          },
           'accordion-down': {
             from: {
               height: '0'
@@ -93,6 +107,7 @@ module.exports = {
           }
         },
         animation: {
+          'fade-up': 'fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both',
           'accordion-down': 'accordion-down 0.2s ease-out',
           'accordion-up': 'accordion-up 0.2s ease-out'
         }
