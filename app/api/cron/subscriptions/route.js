@@ -104,5 +104,8 @@ export async function GET(req) {
         }
     }
 
+    try {
+        await adminDb.collection('platform_status').doc('daily_job').set({ lastRunAt: new Date().toISOString(), durationMs: Date.now() - now, report }, { merge: true })
+    } catch { }
     return NextResponse.json({ success: true, ...report })
 }

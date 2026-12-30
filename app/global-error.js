@@ -1,20 +1,19 @@
 'use client'
-import { ServerCrash, RefreshCw } from 'lucide-react'
+import { useEffect } from 'react'
+import { reportError } from '@/lib/report-error'
 
+// Replaces the whole page (including the root layout), so it carries its own styles.
 export default function GlobalError({ error, reset }) {
+    useEffect(() => { reportError(error, { source: 'boundary' }) }, [error])
     return (
         <html lang="en">
-            <body className="bg-background text-foreground min-h-screen flex items-center justify-center">
-                <div className="max-w-md w-full p-8 text-center">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10 mb-6 border border-destructive/20">
-                        <ServerCrash className="h-8 w-8 text-destructive" />
-                    </div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight mb-2">Fatal Application Crash</h1>
-                    <p className="text-sm text-muted-foreground mb-8">BGM experienced a catastrophic engine failure at the root boundary level. This shouldn't normally happen.</p>
-                    <button onClick={() => reset()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-foreground text-background px-6 py-3 font-medium hover:opacity-90 transition">
-                        <RefreshCw className="h-4 w-4" /> Reboot Subsystem
-                    </button>
-                </div>
+            <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0b0b0f', color: '#f4f4f5', fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', padding: 24, textAlign: 'center' }}>
+                <main style={{ maxWidth: 420 }}>
+                    <h1 style={{ fontSize: 22, margin: '0 0 8px' }}>Something went wrong</h1>
+                    <p style={{ color: '#a1a1aa', lineHeight: 1.5, margin: '0 0 24px' }}>BGM couldn&apos;t load this page. Nothing you saved is lost, and we&apos;ve been notified automatically.</p>
+                    <button onClick={() => reset()} style={{ background: '#f4f4f5', color: '#0b0b0f', border: 0, borderRadius: 10, padding: '12px 22px', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>Try again</button>
+                    {error?.digest && <p style={{ color: '#71717a', fontSize: 11, marginTop: 16 }}>Reference: {error.digest}</p>}
+                </main>
             </body>
         </html>
     )

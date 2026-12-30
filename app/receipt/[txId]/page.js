@@ -22,8 +22,8 @@ export default async function ReceiptPage({ params }) {
     return (
       <main className="min-h-[100dvh] grid place-items-center p-6 bg-background text-foreground">
         <div className="max-w-sm text-center">
-          <h1 className="font-display text-xl font-semibold">{r.error === 'unconfirmed' ? 'No receipt yet' : 'Receipt not found'}</h1>
-          <p className="text-sm text-muted-foreground mt-2">{r.error === 'unconfirmed' ? 'Receipts are issued once a payment is confirmed. A UPI transfer gets one after the gym verifies it.' : 'This receipt does not exist, or it belongs to another account.'}</p>
+          <h1 className="font-display text-xl font-semibold">{r.error === 'unconfirmed' ? 'No receipt yet' : r.error === 'disabled' ? 'Receipts are turned off' : 'Receipt not found'}</h1>
+          <p className="text-sm text-muted-foreground mt-2">{r.error === 'unconfirmed' ? 'Receipts are issued once a payment is confirmed. A UPI transfer gets one after the gym verifies it.' : r.error === 'disabled' ? 'Receipts are not available right now. Your payment is still recorded.' : 'This receipt does not exist, or it belongs to another account.'}</p>
           <Link href="/" className="inline-block mt-5 text-sm underline underline-offset-2">Go back</Link>
         </div>
       </main>
