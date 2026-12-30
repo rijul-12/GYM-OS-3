@@ -20,7 +20,7 @@ import { memberReminder, waLink } from '@/lib/whatsapp'
 const FILTERS = ['All', 'Active', 'Pending', 'Expired', 'Suspended', 'Inactive', 'Cancelled', 'With dues']
 const METHODS = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque', 'Other']
 
-export default function MembersClient({ initialMembers, plans, trainers }) {
+export default function MembersClient({ initialMembers, plans, trainers, whatsapp = true }) {
   const router = useRouter()
   const { brand, ready: brandReady } = useBrand()
   const { user } = useAuth()
@@ -38,7 +38,7 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
   const [origin, setOrigin] = useState('')
   useEffect(() => { setOrigin(window.location.origin) }, [])
   const reminderOf = (m) => {
-    if (!brandReady || !waLink(m.phone, '.')) return null
+    if (!whatsapp || !brandReady || !waLink(m.phone, '.')) return null
     const r = memberReminder(m, { gymName: brand.gymName, symbol, link: origin ? `${origin}/portal/billing` : '' })
     return r ? { ...r, href: waLink(m.phone, r.text) } : null
   }
@@ -82,7 +82,7 @@ export default function MembersClient({ initialMembers, plans, trainers }) {
     if (m.outstandingAmount > 0) items.push({ label: 'Record payment', onClick: () => setDialog({ type: 'pay', member: m }) })
     const first = String(m.name || '').split(' ')[0]
     const wa = reminderOf(m)?.href || waLink(m.phone, `Hi ${first}, this is ${brand.gymName || 'your gym'}. `)
-    if (wa) items.push({ label: 'Message on WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') })
+    if (wa && whatsapp) items.push({ label: 'Message on WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') })
     items.push({ label: 'Assign trainer', onClick: () => setDialog({ type: 'trainer', member: m }) })
     if (m.status === 'Active') items.push({ label: 'Check in now', onClick: () => run(() => ownerCheckInMember(m.id), `${m.name} checked in`) })
     if (!m.hasAccount && m.email) items.push({ label: 'Resend invitation', onClick: () => run(() => resendMemberInvite(m.id), 'Invitation sent') })

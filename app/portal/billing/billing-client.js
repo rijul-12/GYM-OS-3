@@ -13,7 +13,7 @@ import { loadRazorpay } from '@/lib/razorpay-client'
 import { createMemberPaymentOrder, verifyMemberPaymentSignature, submitDirectUpiPayment } from '@/actions/payments'
 
 // Member → gym payment. Separate from the gym's own BGM subscription.
-export default function BillingClient({ ctx }) {
+export default function BillingClient({ ctx, receipts = true }) {
   const { brand } = useBrand()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -110,7 +110,7 @@ export default function BillingClient({ ctx }) {
                   <div><div>{formatDate(h.resolved_at || h.created_at)}</div><div className="text-[11px] text-muted-foreground">{h.method}</div></div>
                   <div className="flex items-center gap-3">
                     <div className="text-right"><div className="font-medium tabular-nums">{formatMoney(h.amount, symbol)}</div><StatusBadge status={h.status} /></div>
-                    {h.status === 'PAID' && <Link href={`/receipt/${h.id}`} className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-border text-xs font-medium hover:bg-accent transition-colors" aria-label={`Receipt for ${formatMoney(h.amount, symbol)} on ${formatDate(h.resolved_at || h.created_at)}`} data-testid="receipt-link"><ReceiptText className="h-3.5 w-3.5" />Receipt</Link>}
+                    {receipts && h.status === 'PAID' && <Link href={`/receipt/${h.id}`} className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-border text-xs font-medium hover:bg-accent transition-colors" aria-label={`Receipt for ${formatMoney(h.amount, symbol)} on ${formatDate(h.resolved_at || h.created_at)}`} data-testid="receipt-link"><ReceiptText className="h-3.5 w-3.5" />Receipt</Link>}
                   </div>
                 </li>
               ))}

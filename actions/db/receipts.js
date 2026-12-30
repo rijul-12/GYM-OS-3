@@ -3,6 +3,7 @@
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, getMemberForSession, getGymContext, gymDisplayName, plain } from '@/lib/server/session'
 import { toMoney } from '@/lib/domain/membership'
+import { isEnabled } from '@/lib/server/flags'
 
 /** Stable, human-friendly receipt number derived from the payment record. */
 function receiptNumber(tx) {
@@ -34,6 +35,7 @@ export async function getReceipt(txId) {
         return { error: 'notfound' }
     }
     if (tx.status !== 'PAID') return { error: 'unconfirmed' }
+    if (!(await isEnabled('receipts', tx.gymId))) return { error: 'disabled', viewer: session.role }
 
     const { gym, settings, tz } = await getGymContext(tx.gymId)
     const currency = String(settings.currency || '₹ INR').split(' ')[0]

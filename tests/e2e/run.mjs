@@ -134,7 +134,7 @@ await step('Owner login → onboarding → dashboard; session cookie is httpOnly
   await owner.page.getByRole('button', { name: 'Continue' }).click()
   await owner.page.locator('[data-testid=\"finish-onboarding\"]:visible').first().click()
   await owner.page.waitForURL(/\/dashboard$/, { timeout: 60000 })
-  await owner.page.getByText('Total members').waitFor()
+  await owner.page.getByText('Total members').locator('visible=true').first().waitFor()
   const c = (await owner.ctx.cookies()).find(x => x.name === 'gymos_session')
   assert(c && c.httpOnly, 'cookie must be httpOnly'); eq(c.value.split('.').length, 3, 'cookie JWT segments')
   await shot(owner.page, 'owner-dashboard')
@@ -142,7 +142,7 @@ await step('Owner login → onboarding → dashboard; session cookie is httpOnly
 
 await step('Session persists across reload', async () => {
   await owner.page.reload(); await owner.page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => { })
-  await owner.page.getByText('Total members').waitFor({ timeout: 30000 })
+  await owner.page.getByText('Total members').locator('visible=true').first().waitFor({ timeout: 30000 })
   assert(owner.page.url().endsWith('/dashboard'), 'not on dashboard after reload')
 })
 

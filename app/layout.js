@@ -1,3 +1,4 @@
+import { ErrorReporter } from '@/components/error-reporter'
 import { RouteProgress } from '@/components/route-progress'
 import './globals.css'
 import { Geist, Geist_Mono } from 'next/font/google'
@@ -74,6 +75,7 @@ export default function RootLayout({ children }) {
             <AuthProvider>
               <BrandProvider>
                 <RouteProgress />
+                <ErrorReporter />
                 {children}
                 <GlobalSearch />
                 <Toaster position="bottom-right" />
