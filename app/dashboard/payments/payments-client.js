@@ -7,6 +7,7 @@ import { DashShell } from '@/components/dash-shell'
 import { Button } from '@/components/ui/button'
 import { Card, Stat, Empty, StatusBadge, formatDate, formatMoney } from '@/components/ui-kit'
 import { useLiveRefresh } from '@/components/use-live-refresh'
+import { ReceiptText } from 'lucide-react'
 import { resolveUpiPayment } from '@/actions/db/member_payments'
 
 export default function PaymentsClient({ transactions, symbol, options }) {
@@ -65,6 +66,9 @@ export default function PaymentsClient({ transactions, symbol, options }) {
               <li key={tx.id} className="py-2.5 flex items-center gap-3 text-sm">
                 <div className="flex-1 min-w-0"><div className="truncate">{tx.memberName}</div><div className="text-[11px] text-muted-foreground">{formatDate(tx.resolved_at || tx.created_at)} · {tx.method}{tx.note ? ` · ${tx.note}` : ''}</div></div>
                 <div className="text-right shrink-0"><div className="font-medium tabular-nums">{formatMoney(tx.amount, symbol)}</div><StatusBadge status={tx.status} /></div>
+                {tx.status === 'PAID'
+                  ? <Link href={`/receipt/${tx.id}`} className="shrink-0 h-9 w-9 sm:w-auto sm:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border text-xs font-medium hover:bg-accent transition-colors" aria-label={`Receipt for ${tx.memberName}, ${formatMoney(tx.amount, symbol)}`} data-testid="receipt-link"><ReceiptText className="h-3.5 w-3.5" /><span className="hidden sm:inline">Receipt</span></Link>
+                  : <span className="shrink-0 w-9 sm:w-[86px]" aria-hidden="true" />}
               </li>
             ))}
           </ul>

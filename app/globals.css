@@ -329,3 +329,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after, .skeleton-sweep { animation: none; }
 }
+
+/* ---------- Printing (receipts) ---------- */
+/* Always print dark text on white paper, whatever theme is on screen. */
+@media print {
+  :root, .dark, .light {
+    --background: 0 0% 100%; --foreground: 240 10% 9%;
+    --card: 0 0% 100%; --card-foreground: 240 10% 9%;
+    --muted: 240 5% 95%; --muted-foreground: 240 4% 35%;
+    --border: 240 6% 85%; --success: 152 65% 30%;
+    color-scheme: light;
+  }
+  html, body { background: #fff !important; color-scheme: light !important; }
+  [data-sonner-toaster] { display: none !important; }
+  @page { margin: 14mm; }
+}

@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Copy } from 'lucide-react'
+import Link from 'next/link'
+import { Copy, ReceiptText } from 'lucide-react'
 import { PortalShell } from '@/components/portal-shell'
 import { MemberMissing } from '@/components/member-missing'
 import { useBrand } from '@/components/brand-provider'
@@ -107,7 +108,10 @@ export default function BillingClient({ ctx }) {
               {ctx.history.map(h => (
                 <li key={h.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
                   <div><div>{formatDate(h.resolved_at || h.created_at)}</div><div className="text-[11px] text-muted-foreground">{h.method}</div></div>
-                  <div className="text-right"><div className="font-medium tabular-nums">{formatMoney(h.amount, symbol)}</div><StatusBadge status={h.status} /></div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right"><div className="font-medium tabular-nums">{formatMoney(h.amount, symbol)}</div><StatusBadge status={h.status} /></div>
+                    {h.status === 'PAID' && <Link href={`/receipt/${h.id}`} className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-border text-xs font-medium hover:bg-accent transition-colors" aria-label={`Receipt for ${formatMoney(h.amount, symbol)} on ${formatDate(h.resolved_at || h.created_at)}`} data-testid="receipt-link"><ReceiptText className="h-3.5 w-3.5" />Receipt</Link>}
+                  </div>
                 </li>
               ))}
             </ul>
