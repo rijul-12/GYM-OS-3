@@ -1,5 +1,5 @@
 'use client'
-import { LayoutDashboard, Users, Activity, BarChart3, Palette, UserCog, CreditCard, Settings, PlugZap, FileClock, Dumbbell, Database, Wallet, BadgeCheck } from 'lucide-react'
+import { LayoutDashboard, Users, Activity, BarChart3, Palette, UserCog, CreditCard, Settings, PlugZap, FileClock, Dumbbell, Database, Wallet, BadgeCheck, Globe } from 'lucide-react'
 import { AppShell } from './app-shell'
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { href: '/occupancy', label: 'Live Traffic', icon: Activity },
   { href: '/attendance-logs', label: 'Attendance', icon: FileClock },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/website-studio', label: 'Website Studio', icon: Globe },
   { href: '/dashboard/import', label: 'Bring Your Data', icon: Database },
   { href: '/equipments', label: 'Equipment', icon: Dumbbell },
   { href: '/attendance-integrations', label: 'Integrations', icon: PlugZap },

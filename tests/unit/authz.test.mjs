@@ -17,6 +17,7 @@ const PUBLIC = {
   'actions/db/registration.js:getTrainerInvite': 'looks up a 256-bit single-use token; rate limited',
   'actions/db/public.js:getLandingStats': 'aggregate counts only',
   'actions/db/public.js:getPublicGyms': 'names of gyms that opted in',
+  'actions/website-public.js:submitEnquiry': 'form on a published gym website; gym from the verified slug, never the browser; rate limited per IP, gym and phone; bot checks',
 }
 
 // All top-level functions in a file (exported or not) with their bodies, parsed with

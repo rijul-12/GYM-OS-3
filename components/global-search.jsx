@@ -9,7 +9,7 @@ const LINKS = {
   owner: [
     ['Dashboard', '/dashboard'], ['Members', '/members'], ['Trainers', '/trainers'], ['Membership plans', '/plans'],
     ['Payments', '/dashboard/payments'], ['Live traffic', '/occupancy'], ['Attendance', '/attendance-logs'], ['Analytics', '/analytics'],
-    ['Bring your data', '/dashboard/import'], ['White label', '/branding'], ['BGM subscription', '/dashboard/subscription'], ['Settings', '/settings'], ['Help', '/help'],
+    ['Website Studio', '/website-studio'], ['Website enquiries', '/website-studio/enquiries'], ['Bring your data', '/dashboard/import'], ['White label', '/branding'], ['BGM subscription', '/dashboard/subscription'], ['Settings', '/settings'], ['Help', '/help'],
   ],
   trainer: [['Dashboard', '/trainer'], ['Assigned members', '/trainer/members'], ['Workout schedules', '/trainer/plans'], ['Progress', '/trainer/progress'], ['Live gym', '/trainer/live'], ['Profile', '/trainer/profile']],
   member: [['Home', '/portal'], ['Workout schedule', '/portal/schedule'], ['Live gym', '/portal/live'], ['Attendance', '/portal/attendance'], ['Membership', '/portal/membership'], ['Payments & dues', '/portal/billing'], ['GymAI', '/portal/insights'], ['Profile', '/portal/profile']],

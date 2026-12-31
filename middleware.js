@@ -19,7 +19,7 @@ const ROLE_HOMES = {
     member: '/portal',
 }
 
-const OWNER_PREFIXES = ['/dashboard', '/analytics', '/members', '/branding', '/plans', '/settings', '/occupancy', '/attendance-logs', '/attendance-integrations', '/attendance-sync', '/trainers', '/equipments', '/onboarding']
+const OWNER_PREFIXES = ['/dashboard', '/analytics', '/members', '/branding', '/plans', '/settings', '/occupancy', '/attendance-logs', '/attendance-integrations', '/attendance-sync', '/trainers', '/equipments', '/onboarding', '/website-studio']
 
 const startsWithSegment = (pathname, prefix) => pathname === prefix || pathname.startsWith(prefix + '/')
 
