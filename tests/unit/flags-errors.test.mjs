@@ -13,7 +13,7 @@ test('flags: default on, off, and per-gym lists', () => {
   assert.equal(evaluateFlag('receipts', some, null), false)
   assert.equal(evaluateFlag('no_such_flag', {}, 'GYM-1'), false)
   assert.deepEqual(normalizeFlag('receipts', { mode: 'banana' }), { mode: 'on', gyms: [] })
-  assert.deepEqual(Object.keys(evaluateAll({}, 'X')).sort(), ['receipts', 'whatsapp_reminders'])
+  assert.deepEqual(Object.keys(evaluateAll({}, 'X')).sort(), ['bgm_progress', 'receipts', 'whatsapp_reminders'])
 })
 
 test('errors: scrub removes e-mails, long numbers and ids', () => {
