@@ -9,6 +9,7 @@ import { useBrand } from '@/components/brand-provider'
 import { Button } from '@/components/ui/button'
 import { Card, Field, inputClass, Empty } from '@/components/ui-kit'
 import { updateProgress } from '@/actions/db/trainer_operations'
+import { TrainerSharedProgress } from '@/components/progress/trainer-shared-progress'
 
 const METRICS = [['weight', 'Body weight (kg)'], ['bench', 'Bench press (kg)'], ['squat', 'Squat (kg)'], ['deadlift', 'Deadlift (kg)']]
 
@@ -46,6 +47,7 @@ export default function TrainerProgressClient({ initialMembers }) {
               <ul className="divide-y divide-border text-sm">{[...history].reverse().map(p => <li key={p.id} className="py-2 flex justify-between gap-3"><span className="text-muted-foreground shrink-0">{p.date}</span><span className="text-right">{METRICS.filter(([k]) => p[k] !== null && p[k] !== undefined).map(([k, l]) => `${l.split(' (')[0]} ${p[k]}`).join(' · ')}{p.note ? ` — ${p.note}` : ''}</span></li>)}</ul>
             </>)}
           </Card>
+          {m && <div className="lg:col-span-3"><TrainerSharedProgress memberId={m.id} memberName={m.name} /></div>}
         </div>
       )}
     </TrainerShell>

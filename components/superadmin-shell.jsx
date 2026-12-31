@@ -1,5 +1,5 @@
 'use client'
-import { LayoutDashboard, Building2, Users, CreditCard, BarChart3, Activity, LifeBuoy, ScrollText, Settings, Bell, Eraser, Bug, ToggleRight } from 'lucide-react'
+import { LayoutDashboard, Building2, Users, CreditCard, BarChart3, Activity, LifeBuoy, ScrollText, Settings, Bell, Eraser, Bug, ToggleRight, Dumbbell } from 'lucide-react'
 import { AppShell } from './app-shell'
 
 const NAV = [
@@ -14,6 +14,7 @@ const NAV = [
   { href: '/super-admin/health', label: 'System Health', icon: Activity },
   { href: '/super-admin/errors', label: 'Errors', icon: Bug },
   { href: '/super-admin/flags', label: 'Feature flags', icon: ToggleRight },
+  { href: '/super-admin/exercises', label: 'Exercise library', icon: Dumbbell },
   { href: '/super-admin/reconciliation', label: 'Data Cleaning', icon: Eraser },
   { href: '/super-admin/settings', label: 'Settings', icon: Settings },
 ]

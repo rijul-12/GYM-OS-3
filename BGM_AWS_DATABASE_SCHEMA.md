@@ -78,3 +78,18 @@ Database roles: `bgm_app` (web app, RLS applies, cannot delete payments or audit
 ## Indexes
 
 All 16 Firestore composite indexes in `firestore.indexes.json` have an equivalent (`0001` and `0003_indexes.sql`, checked one by one); the main ones are `members (gym_id, status)`, `(gym_id, expiry_date)`, `attendance_sessions (gym_id, check_in_at desc)`, a partial index on live sessions, `member_transactions (gym_id, created_at desc)`, and `notifications (gym_id, target_role, created_at desc)`.
+
+## BGM Progress (workout log, personal bests)
+
+Live today in Firestore; the planned PostgreSQL tables below keep the same fields. Weights are stored in **kg**, distance in **metres**, time in **seconds**; the unit a member typed is kept on each set for display only. Every member-owned row carries `memberId` and `gymId`; reads are server-side and filtered by both.
+
+| Firestore collection | Planned table(s) | Key fields |
+|---|---|---|
+| `workout_sessions/{id}` | `workout_sessions`, `workout_entries`, `workout_sets` | `memberId`, `gymId`, `date` (gym-local YYYY-MM-DD), `entries[]` → `{entryId, exerciseId, exercise{name, category, type, loadMode}, note, sets[] → {id, weightKg, reps, addedKg, assistKg, durationSec, distanceM, rpe, warmup, unit}}`, `exerciseIds[]`, `version` (optimistic lock), `requestId` (create idempotency; also the doc id) |
+| `personal_records/{memberId}__{exerciseId}` | `personal_records` (unique member + exercise) | current best per kind (`max_weight`, `reps_at_weight`, `e1rm`, `max_reps`, `min_assist`, `max_duration`, `max_distance`), each with `value`, `sessionId`, `setId`, `date` |
+| `progress_achievements/{key}` | `progress_achievements` | one row per record broken: `kind`, `value`, `previous`, `sessionId`, `date`, `voided` (set when an edit or delete means it no longer stands; history is kept, never deleted on edit) |
+| `progress_prefs/{memberId}` | `progress_prefs` | `weight` (kg/lb), `distance` (km/mi), `shareWithTrainer` (default false) |
+| `exercises/{id}` | `exercises` | `scope` `global` (Super Admin) or `member` (custom, with `memberId` + `gymId`), name, category, equipment, type, loadMode, steps, tips, `archived` |
+| `exercise_overrides/{builtinId}` | `exercise_overrides` | `hidden` for a built-in exercise (the 79 built-ins live in code, `lib/domain/progress/library.js`) |
+
+Rules: personal bests are always recomputed from saved sets inside the same transaction as the save, edit or delete, so they cannot drift from the log. Queries use a single-field filter on `memberId`, so no new composite index is needed. Deleting a member removes all of the above for that member; deleting a gym removes the gym's rows; global exercises are kept. Owners have no read path to these collections; trainers read only through `getSharedMemberProgress`, which requires the member to be assigned to them **and** `shareWithTrainer = true`.
