@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getAuth } from 'firebase-admin/auth'
+import { defaultSite } from '../../lib/domain/website/schema.js'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) { console.error('Emulator env not set.'); process.exit(2) }
@@ -33,14 +34,24 @@ await db.collection('members').doc(memberUid).set({ gymId, authUid: memberUid, n
 for (let i = 0; i < 12; i++) await db.collection('members').add({ gymId, name: `Member Number ${i} With Quite A Long Name`, email: `x${i}.${run}@example.com`, phone: `+9198000001${String(i).padStart(2, '0')}`, plan: 'Gold Annual Unlimited', status: i % 4 === 0 ? 'Pending' : 'Active', expiryDate: i % 3 === 0 ? '2020-01-01' : '2030-01-01', outstandingAmount: i * 500, payment_status: 'Partial', trainer_id: i % 2 ? trainerUid : null, trainer_name: i % 2 ? 'Tara Trainer' : 'Unassigned', noFixedSchedule: true, created_at: now })
 await db.collection('attendance').add({ gymId, member_id: memberUid, member_name: 'Mohan Member-Longsurname', check_in_time: now, check_out_time: null, status: 'Active', actual_workout: ['Chest', 'Shoulders'], method: 'QR' })
 await db.collection('member_transactions').add({ gymId, memberId: memberUid, memberName: 'Mohan Member-Longsurname', amount: 2000, method: 'UPI', status: 'PENDING_VERIFICATION', created_at: now })
+// A published gym website, so the Studio screens and the public site can be measured.
+const siteSlug = `resp-${run}`
+{
+  const content = defaultSite({ gymName: 'Responsive Fitness & Strength Club', phone: '+91 98000 00000', city: 'Pune', address: 'Lake View Plaza, Baner, Pune' }, 'premium')
+  const v = db.collection('website_versions').doc()
+  await v.set({ gymId, number: 1, content, templateId: 'premium', publishedAt: now })
+  await db.collection('website_slugs').doc(siteSlug).set({ gymId })
+  await db.collection('gym_websites').doc(gymId).set({ gymId, slug: siteSlug, templateId: 'premium', status: 'live', draft: content, draftVersion: 1, liveVersionId: v.id, liveNumber: 1, versionCount: 1, publishedAt: now, createdAt: now })
+  await db.collection('website_enquiries').add({ gymId, applicationId: 'APP-RESP01', type: 'join', name: 'Applicant With A Rather Long Name', phone: '+919811111111', email: `app.${run}@example.com`, planName: 'Gold Annual Unlimited', status: 'PENDING_REVIEW', createdAt: now })
+}
 
 const PORTALS = [
-  { role: 'owner', tag: 'Full command center', email: `o.${run}@example.com`, home: '/dashboard', routes: ['/dashboard', '/members', '/trainers', '/plans', '/dashboard/payments', '/occupancy', '/attendance-logs', '/analytics', '/dashboard/import', '/equipments', '/attendance-integrations', '/branding', '/dashboard/subscription', '/settings', '/settings?tab=attendance', '/settings?tab=billing', '/help'] },
+  { role: 'owner', tag: 'Full command center', email: `o.${run}@example.com`, home: '/dashboard', routes: ['/dashboard', '/members', '/trainers', '/plans', '/dashboard/payments', '/occupancy', '/attendance-logs', '/analytics', '/dashboard/import', '/equipments', '/attendance-integrations', '/branding', '/dashboard/subscription', '/settings', '/settings?tab=attendance', '/settings?tab=billing', '/help', '/website-studio', '/website-studio/editor', '/website-studio/enquiries'] },
   { role: 'trainer', tag: 'Coach view', email: `t.${run}@example.com`, home: '/trainer', routes: ['/trainer', '/trainer/members', '/trainer/plans', '/trainer/progress', '/trainer/live', '/trainer/profile'] },
   { role: 'member', tag: 'Your gym, in your pocket', email: `m.${run}@example.com`, home: '/portal', routes: ['/portal', '/portal/schedule', '/portal/live', '/portal/attendance', '/portal/membership', '/portal/billing', '/portal/insights', '/portal/profile', '/portal/progress', '/portal/progress/log', '/portal/progress/exercises', '/portal/progress/exercises/chest.barbell-bench-press', '/portal/progress/records', '/portal/progress/history', '/portal/progress/quick', `/checkin/${gymId}`] },
   { role: 'super_admin', tag: 'Full command center', email: `a.${run}@example.com`, home: '/super-admin', routes: ['/super-admin', '/super-admin/gyms', '/super-admin/owners', '/super-admin/subscriptions', '/super-admin/analytics', '/super-admin/notifications', '/super-admin/support', '/super-admin/audit', '/super-admin/health', '/super-admin/reconciliation', '/super-admin/settings'] },
 ]
-const PUBLIC = ['/', '/login', '/register', '/register?role=member', '/forgot-password', '/privacy', '/terms', '/refund', '/security']
+const PUBLIC = ['/', '/login', '/register', '/register?role=member', '/forgot-password', '/privacy', '/terms', '/refund', '/security', `/s/${siteSlug}`, `/s/${siteSlug}/plans`, `/s/${siteSlug}/contact`]
 const WIDTHS = [320, 360, 375, 390, 393, 414, 430, 768]
 
 async function open(page, url) { for (let i = 0; i < 3; i++) { try { await page.goto(url); return } catch (e) { if (i === 2) throw e; await page.waitForTimeout(1500) } } }

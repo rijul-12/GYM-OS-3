@@ -93,3 +93,20 @@ Live today in Firestore; the planned PostgreSQL tables below keep the same field
 | `exercise_overrides/{builtinId}` | `exercise_overrides` | `hidden` for a built-in exercise (the 79 built-ins live in code, `lib/domain/progress/library.js`) |
 
 Rules: personal bests are always recomputed from saved sets inside the same transaction as the save, edit or delete, so they cannot drift from the log. Queries use a single-field filter on `memberId`, so no new composite index is needed. Deleting a member removes all of the above for that member; deleting a gym removes the gym's rows; global exercises are kept. Owners have no read path to these collections; trainers read only through `getSharedMemberProgress`, which requires the member to be assigned to them **and** `shareWithTrainer = true`.
+
+## Website Studio (gym websites and enquiries)
+
+Every row carries `gymId`; public pages read only published versions, found through the address (slug), never from anything the browser sends.
+
+| Firestore (today) | Target table | Notes |
+|---|---|---|
+| `gym_websites/{gymId}` | `gym_websites` | one per gym: `slug`, `previousSlugs[]` (old addresses forward to the new one), `templateId`, `status` (draft / live / unpublished), `draft` (JSON content), `draftVersion` (optimistic lock for autosave), `liveVersionId`, `liveNumber`, `versionCount`, `publishedAt` |
+| `website_slugs/{slug}` | `website_slugs` | unique address → `gymId`; claimed and released in transactions, so two gyms can never hold one address |
+| `website_versions/{id}` | `website_versions` | immutable published snapshots: `number`, `content`, `templateId`, `publishedAt`, `publishedBy`, `restoredFrom`. Roll back = publish an old snapshot again as a new version |
+| `website_media/{id}` | `website_media` | uploaded images: `path` (`websites/{gymId}/…` in Storage), `url`, `width`, `height`, `alt`, `kind`; cannot be deleted while any draft or version uses it |
+| `website_enquiries/{id}` | `website_enquiries` | visitor applications: `applicationId` (APP-XXXXXX), `type` (join / visit / contact), name, phone (E.164), email, plan snapshot (`planId`, `planName`, `planPrice`), `startDate`, `dob`, `message`, `status` (PENDING_REVIEW, CONTACTED, APPROVED, REJECTED, PAYMENT_PENDING, PAID, CONVERTED_TO_MEMBER), `memberId` once converted |
+| `website_enquiry_notes/{id}` | `website_enquiry_notes` | owner-only internal notes: `enquiryId`, `text`, `createdBy`, `createdAt` |
+| `website_enquiry_locks/{key}` | (unique index) | prevents the same phone submitting the same request twice within 10 minutes |
+| `website_visits/{gymId}_{day}` | `website_visits` | daily page-view count only (`gymId`, `day`, `count`); no cookies, IPs or personal data; bots skipped |
+
+Conversion uses the normal member creation (`members` + `member_transactions`); the member row is tagged `sourceSystem: 'website'`, `websiteApplicationId`, `websiteEnquiryId`. There is no separate member table for website sign-ups. Deleting a gym deletes all of the above and its `websites/{gymId}/` images; deleting a member deletes their enquiries.
