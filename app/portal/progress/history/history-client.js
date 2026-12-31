@@ -3,7 +3,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Zap } from 'lucide-react'
 import { Card, Empty, Modal } from '@/components/ui-kit'
 import { Button } from '@/components/ui/button'
 import { ProgressFrame } from '@/components/progress/progress-frame'
@@ -45,7 +45,7 @@ export default function HistoryClient({ data }) {
                     <div className="flex items-start justify-between gap-3" data-testid="history-item">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold">{formatDay(s.date)}</div>
-                        <div className="text-xs text-muted-foreground">{s.entries.length} exercise{s.entries.length === 1 ? '' : 's'} · {s.entries.reduce((n, e) => n + e.sets.length, 0)} sets</div>
+                        <div className="text-xs text-muted-foreground">{s.quick ? <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium"><Zap className="h-3 w-3" aria-hidden="true" />Quick PB</span> : <>{s.entries.length} exercise{s.entries.length === 1 ? '' : 's'} · {s.entries.reduce((n, e) => n + e.sets.length, 0)} sets</>}</div>
                       </div>
                       <div className="flex gap-1 shrink-0">
                         <Button asChild variant="ghost" size="sm" className="h-9"><Link href={`/portal/progress/log?id=${s.id}`} aria-label={`Edit workout on ${formatDay(s.date)}`} data-testid="edit-workout"><Pencil className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Edit</span></Link></Button>

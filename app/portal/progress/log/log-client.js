@@ -100,7 +100,7 @@ export default function LogClient({ boot, existing, startExercise }) {
     setError(null)
     const payload = {
       date, note, units, requestId,
-      ...(editing ? { id: editing.id, version: editing.version } : {}),
+      ...(editing ? { id: editing.id, version: editing.version, ...(editing.quick ? { quick: true } : {}) } : {}),
       entries: entries.map(e => ({ exerciseId: e.exerciseId, note: e.note, sets: e.sets.map(s => ({ ...s })) })),
     }
     try {

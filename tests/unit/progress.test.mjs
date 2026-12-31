@@ -131,3 +131,20 @@ test('achievement history is rebuilt from saved workouts', async () => {
   h = achievementHistory('weight', 'bench', [A, C]).filter(x => x.kind === 'max_weight')
   assert.deepEqual(h.map(x => [x.sessionId, x.previous, x.value]), [['c', 60, 70]])
 })
+
+test('quick PB: summary picks the right number per type and marks quick saves', async () => {
+  const { quickSummary, normalizeWorkout } = await import('../../lib/domain/progress/engine.js')
+  const bench = { id: 'chest.barbell-bench-press', type: 'weight' }
+  const s = (date, kg, reps = 1) => ({ id: date, date, entries: [{ exerciseId: bench.id, sets: [{ weightKg: kg, reps }] }] })
+  const q = quickSummary(bench, [s('2026-01-01', 50), s('2026-02-01', 55, 3), s('2026-03-01', 52.5)])
+  assert.equal(q.best.value, 55); assert.equal(q.best.reps, 3); assert.equal(q.points.length, 3); assert.equal(q.change, 2.5)
+  const pull = { id: 'back.assisted-pull-ups', type: 'assisted' }
+  const a = (date, kg) => ({ id: date, date, entries: [{ exerciseId: pull.id, sets: [{ assistKg: kg, reps: 6 }] }] })
+  assert.equal(quickSummary(pull, [a('2026-01-01', 30), a('2026-02-01', 20)]).best.value, 20, 'less assistance is better')
+  assert.equal(quickSummary(bench, []), null)
+  const resolve = () => ({ id: bench.id, name: 'Bench', category: 'chest', type: 'weight' })
+  const one = normalizeWorkout({ date: '2026-03-01', quick: true, entries: [{ exerciseId: bench.id, sets: [{ weight: '60', reps: '1' }] }] }, { resolve, todayKey: '2026-03-02' })
+  assert.equal(one.workout.quick, true)
+  const two = normalizeWorkout({ date: '2026-03-01', quick: true, entries: [{ exerciseId: bench.id, sets: [{ weight: '60', reps: '1' }, { weight: '50', reps: '5' }] }] }, { resolve, todayKey: '2026-03-02' })
+  assert.equal(two.workout.quick, undefined, 'only a single set counts as a quick PB')
+})

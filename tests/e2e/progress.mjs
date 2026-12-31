@@ -43,6 +43,7 @@ async function member(name, email, extra = {}) {
 }
 const ravi = await member('Ravi Lifter', `pr.${run}@example.com`, { trainer_id: trainerRef.id, trainer_name: 'Tara Trainer', trainer_status: 'Active' })
 const sana = await member('Sana Other', `ps.${run}@example.com`)
+const kiran = await member('Kiran Casual', `pk.${run}@example.com`)
 const admin = await user(`pa.${run}@example.com`, 'Prog Admin', { role: 'super_admin' })
 
 const browser = await chromium.launch()
@@ -253,6 +254,66 @@ await step('Trainer sees nothing until the member shares; then a read-only view'
   await V(t.page, '[data-testid="trainer-progress-shared"]').first().waitFor()
   await t.page.getByText('Dumbbell Bench Press').first().waitFor()
   await t.ctx.close()
+})
+
+await step('Quick PB: a new member adds a best in two taps; it becomes the starting point', async () => {
+  const k = await session('member', kiran.email)
+  globalThis.__k = k
+  await k.page.goto(`${BASE}/portal/progress`)
+  await V(k.page, '[data-testid="quick-first"]').first().click()
+  await k.page.waitForURL(u => new URL(u).pathname === '/portal/progress/quick')
+  await V(k.page, '[data-testid="quick-chip"]').filter({ hasText: /^Barbell Bench Press$/ }).first().click()
+  await V(k.page, '[data-testid="quick-weight"]').first().fill('40')
+  await k.page.getByRole('button', { name: 'different day?' }).click()
+  await V(k.page, '[data-testid="quick-date"]').first().fill(ist(-7))
+  await V(k.page, '[data-testid="quick-save"]').first().click()
+  await k.page.getByText('Saved as your starting point').first().waitFor()
+  await V(k.page, '[data-testid="quick-best"]').first().waitFor()
+  assert((await V(k.page, '[data-testid="quick-best"]').first().innerText()).trim() === '40 kg', 'best shown')
+  const s = await sessionsOf(kiran.uid)
+  assert(s.length === 1 && s[0].quick === true && s[0].entries[0].sets[0].weightKg === 40 && s[0].entries[0].sets[0].reps === 1 && s[0].date === ist(-7), JSON.stringify(s[0]))
+})
+
+await step('Quick PB: beating it celebrates simply (no estimate jargon) and draws the line', async () => {
+  const { page } = globalThis.__k
+  await V(page, '[data-testid="quick-update"]').first().click()
+  await V(page, '[data-testid="quick-weight"]').first().fill('45')
+  await V(page, '[data-testid="quick-save"]').first().click()
+  const list = V(page, '[data-testid="pb-list"]').first(); await list.waitFor()
+  const t = await list.innerText()
+  assert(/Heaviest weight/.test(t) && /40 kg/.test(t) && /45 kg/.test(t) && !/Estimated/.test(t), t)
+  await V(page, '[data-testid="pb-done"]').first().click()
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="quick-best"]')].some(e => e.textContent.trim() === '45 kg'))
+  await V(page, '[data-testid="quick-item"] .recharts-area').first().waitFor()
+})
+
+await step('Quick PB: a lower entry is saved but the best stays; time exercises via "Other exercise"', async () => {
+  const { page } = globalThis.__k
+  await V(page, '[data-testid="quick-update"]').first().click()
+  await V(page, '[data-testid="quick-weight"]').first().fill('42.5')
+  await V(page, '[data-testid="quick-save"]').first().click()
+  await page.getByText(/Your best is still 45 kg/).first().waitFor()
+  await V(page, '[data-testid="quick-other"]').first().click()
+  await V(page, '[data-testid="exercise-search"]').first().fill('Side Plank')
+  await V(page, '[data-testid="pick-exercise"]').filter({ hasText: 'Side Plank' }).first().click()
+  await V(page, '[data-testid="quick-duration"]').first().fill('1:00')
+  await V(page, '[data-testid="quick-save"]').first().click()
+  await page.getByText('Saved as your starting point').first().waitFor()
+  for (let i = 0; i < 20 && (await sessionsOf(kiran.uid)).length < 4; i++) await sleep(500)
+  assert((await sessionsOf(kiran.uid)).length === 4, 'four quick entries')
+  await page.goto(`${BASE}/portal/progress/history`)
+  assert(await page.getByText('Quick PB', { exact: true }).locator('visible=true').count() >= 4, 'history labels quick PBs')
+})
+
+await step('Quick PB on a 375 px phone: no sideways scrolling', async () => {
+  const p = await session('member', kiran.email, { width: 375, height: 812 })
+  await p.page.goto(`${BASE}/portal/progress/quick`)
+  await V(p.page, '[data-testid="quick-item"]').first().waitFor()
+  await V(p.page, '[data-testid="quick-chip"]').first().click()
+  const over = await p.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  const clipped = await p.page.evaluate(() => [...document.querySelectorAll('[data-testid="quick-item"], [data-testid="quick-form"]')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).length)
+  assert(over <= 1 && clipped === 0, `overflow ${over}px, clipped ${clipped}`)
+  await p.ctx.close(); await globalThis.__k.ctx.close()
 })
 
 await step('Super Admin can hide a built-in exercise from members', async () => {

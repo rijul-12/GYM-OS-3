@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { Dumbbell, Flame, Trophy, ListChecks, Plus, ChevronRight } from 'lucide-react'
+import { Dumbbell, Flame, Trophy, ListChecks, Plus, ChevronRight, Zap } from 'lucide-react'
 import { BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { CHART_TOOLTIP } from '@/lib/chart-theme'
 import { Card, Stat, Empty } from '@/components/ui-kit'
@@ -24,8 +24,11 @@ export default function OverviewClient({ data }) {
         <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-6 sm:p-10 text-center">
           <div className="mx-auto h-12 w-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center mb-4"><Dumbbell className="h-6 w-6" aria-hidden="true" /></div>
           <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">Start your strength log</h2>
-          <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">Record each set you do. BGM keeps your personal bests, draws your progress for every exercise and points out what's improving. It's private to you.</p>
-          <Button asChild className="mt-6 h-11 px-6"><Link href="/portal/progress/log" data-testid="log-first"><Plus className="h-4 w-4 mr-1.5" />Log your first workout</Link></Button>
+          <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">Two ways to start, both private to you. Just want to keep your best lifts? Add a quick PB. Track every set? Log a full workout.</p>
+          <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+            <Button asChild className="h-11 px-6"><Link href="/portal/progress/quick" data-testid="quick-first"><Zap className="h-4 w-4 mr-1.5" />Add a quick PB</Link></Button>
+            <Button asChild variant="outline" className="h-11 px-6"><Link href="/portal/progress/log" data-testid="log-first"><Plus className="h-4 w-4 mr-1.5" />Log a full workout</Link></Button>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

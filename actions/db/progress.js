@@ -12,7 +12,7 @@ import { isEnabled } from '@/lib/server/flags'
 import { hit } from '@/lib/server/rate-limit'
 import { dateKey, weekdayInTz } from '@/lib/domain/dates'
 import { getPlannedWorkout } from '@/lib/domain/schedule'
-import { normalizeWorkout, exerciseSeries, exerciseInsights, overviewStats, EXERCISE_TYPES, LOAD_MODES } from '@/lib/domain/progress/engine'
+import { normalizeWorkout, exerciseSeries, exerciseInsights, overviewStats, quickSummary, EXERCISE_TYPES, LOAD_MODES } from '@/lib/domain/progress/engine'
 import { CATEGORY_IDS, CATEGORIES, EQUIPMENT, BUILTIN_BY_ID } from '@/lib/domain/progress/library'
 import * as store from '@/lib/server/progress/store'
 
@@ -45,6 +45,18 @@ export async function getProgressBootstrap() {
     if (!last[e.exerciseId]) { last[e.exerciseId] = { date: s.date, sets: e.sets }; recent.push(e.exerciseId) }
   }
   return plain({ prefs, todayKey, planned, exercises: exercises.map(summary), recent: recent.slice(0, 12), last, categories: CATEGORIES, equipment: EQUIPMENT })
+}
+
+export async function getQuickPbs() {
+  const { fail, memberId, gymId, todayKey } = await memberContext()
+  if (fail) return fail
+  const [prefs, exercises, sessions] = await Promise.all([store.getPrefs(memberId), store.listExercises(memberId, gymId), store.listSessions(memberId, gymId)])
+  const used = new Set(sessions.flatMap(s => s.exerciseIds || []))
+  const items = exercises.filter(e => used.has(e.id)).map(e => {
+    const q = quickSummary(e, sessions)
+    return q && { exercise: summary(e), ...q }
+  }).filter(Boolean).sort((a, b) => b.last.date.localeCompare(a.last.date))
+  return plain({ prefs, todayKey, items, exercises: exercises.map(summary), categories: CATEGORIES })
 }
 
 export async function getProgressOverview() {

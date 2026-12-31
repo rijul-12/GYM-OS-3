@@ -1,10 +1,11 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Plus, BookOpen, Trophy, History } from 'lucide-react'
+import { LayoutDashboard, Plus, BookOpen, Trophy, History, Zap } from 'lucide-react'
 
 const TABS = [
   { href: '/portal/progress', label: 'Overview', icon: LayoutDashboard, exact: true },
+  { href: '/portal/progress/quick', label: 'Quick PB', icon: Zap },
   { href: '/portal/progress/log', label: 'Log workout', icon: Plus },
   { href: '/portal/progress/exercises', label: 'Exercises & tips', icon: BookOpen },
   { href: '/portal/progress/records', label: 'Personal bests', icon: Trophy },
