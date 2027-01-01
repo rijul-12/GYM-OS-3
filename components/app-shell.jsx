@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth'
 import { UserAvatar } from './user-avatar'
 import { NotificationDropdown } from './notifications-dropdown'
 import { FeedbackButton } from './feedback'
+import { PrivacyButton, PrivacyBar } from './privacy-mode'
 
 const ROLE_LABEL = { owner: 'Owner', trainer: 'Trainer', member: 'Member', super_admin: 'Super Admin' }
 
@@ -138,6 +139,7 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
               {subtitle && <p className="text-xs sm:text-[13px] text-muted-foreground truncate">{subtitle}</p>}
             </div>
             {actions && <div className="hidden sm:flex items-center gap-2 shrink-0">{actions}</div>}
+            {user?.role === 'owner' && <PrivacyButton />}
             <NotificationDropdown />
             {profileHref
               ? <Link href={profileHref} aria-label="Profile" className="shrink-0 rounded-full transition-opacity hover:opacity-85"><UserAvatar src={user?.photoURL} name={user?.name} size={32} /></Link>
@@ -145,6 +147,7 @@ export function AppShell({ children, title, subtitle, actions, nav, tabs = null,
           </div>
           {actions && <div className="sm:hidden px-3 pb-3 flex flex-wrap gap-2">{actions}</div>}
         </header>
+        {user?.role === 'owner' && <PrivacyBar />}
 
         {showBanners && user?.readOnly && (
           <div className="bg-destructive/10 border-b border-destructive/20 px-4 sm:px-8 py-3 flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-sm">

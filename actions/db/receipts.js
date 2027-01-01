@@ -1,6 +1,7 @@
 'use server'
 
 import { adminDb } from '@/lib/firebase/server'
+import { getPrivacy, hides } from '@/lib/server/privacy'
 import { getSession, getMemberForSession, getGymContext, gymDisplayName, plain } from '@/lib/server/session'
 import { toMoney } from '@/lib/domain/membership'
 import { isEnabled } from '@/lib/server/flags'
@@ -28,6 +29,7 @@ export async function getReceipt(txId) {
 
     if (session.role === 'owner') {
         if (tx.gymId !== session.gymId) return { error: 'notfound' }
+        if (hides(await getPrivacy(session), 'finance')) return { error: 'private', viewer: 'owner' }
     } else if (session.role === 'member') {
         const member = await getMemberForSession()
         if (!member || tx.memberId !== member.id || tx.gymId !== session.gymId) return { error: 'notfound' }

@@ -1,5 +1,6 @@
 'use client'
 import { CHART_TOOLTIP } from '@/lib/chart-theme'
+import { PrivacyHidden } from '@/components/privacy-hidden'
 import { useState } from 'react'
 import Link from 'next/link'
 import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
@@ -30,13 +31,15 @@ export default function DashboardClient({ stats }) {
   const weekly = stats.weeklyLine || []
   const hasWeekly = weekly.some(d => d.checkins > 0)
   const hasToday = (stats.dailyLine || []).some(d => d.v > 0)
+  const hideOps = (stats.privacy?.hide || []).includes('operations')
+  const hideMoney = (stats.privacy?.hide || []).includes('finance')
 
   return (
     <DashShell title="Dashboard" subtitle="Live view of your gym">
       <GreetingBanner
         name={user?.name}
-        line={`${stats.insideCount ?? 0} in the gym right now${stats.pendingMembers ? ` · ${stats.pendingMembers} new member${stats.pendingMembers === 1 ? '' : 's'} to review` : ''}`}
-        value={stats.insideCount ?? 0}
+        line={`${hideOps ? 'Live traffic hidden' : `${stats.insideCount ?? 0} in the gym right now`}${stats.pendingMembers ? ` · ${stats.pendingMembers} new member${stats.pendingMembers === 1 ? '' : 's'} to review` : ''}`}
+        value={hideOps ? '••' : stats.insideCount ?? 0}
         valueLabel="inside now"
         action={<Link href="/occupancy" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-zinc-900 text-sm font-medium shadow-sm hover:bg-white/90 active:scale-[0.98] transition"><Activity className="h-4 w-4" />Open Live Traffic</Link>}
       />
@@ -62,8 +65,8 @@ export default function DashboardClient({ stats }) {
         <Stat label="Total members" value={stats.totalMembers ?? 0} icon={Users} accent="red" />
         <Stat label="Active" value={stats.activeMembers ?? 0} hint={stats.pendingMembers ? `${stats.pendingMembers} awaiting approval` : null} icon={UserCheck} accent="green" />
         <Stat label="Expired" value={stats.expiredMembers ?? 0} hint={stats.expiringSoon ? `${stats.expiringSoon} expiring in 7 days` : null} tone={stats.expiredMembers ? '#f59e0b' : undefined} icon={UserX} accent="amber" />
-        <Stat label="Check-ins today" value={stats.todayCheckins ?? 0} hint={`${stats.todayUniqueMembers ?? 0} unique members`} icon={ScanLine} accent="blue" />
-        <Stat label="Revenue this month" value={formatMoney(stats.revenueMtdValue, symbol)} hint="Confirmed payments" icon={Wallet} accent="violet" />
+        <Stat label="Check-ins today" value={hideOps ? '••' : stats.todayCheckins ?? 0} hint={hideOps ? 'Hidden' : `${stats.todayUniqueMembers ?? 0} unique members`} icon={ScanLine} accent="blue" />
+        <Stat label="Revenue this month" value={formatMoney(stats.revenueMtdValue, symbol)} hint={hideMoney ? 'Hidden' : 'Confirmed payments'} icon={Wallet} accent="violet" />
         <Stat label="Outstanding dues" value={formatMoney(stats.outstandingTotal, symbol)} tone={stats.outstandingTotal > 0 ? '#f59e0b' : undefined} icon={AlertCircle} accent="orange" />
       </div>
 
@@ -73,6 +76,7 @@ export default function DashboardClient({ stats }) {
         </Link>
       )}
 
+      {hideOps ? <div className="mt-5"><PrivacyHidden title="Live traffic and attendance hidden" text="Who is in the gym, workout demand and check-in charts are hidden in this mode." /></div> : <>
       <div className="grid lg:grid-cols-3 gap-4 mt-5">
         <OccupancyCard insideCount={stats.insideCount} capacity={stats.capacity} asOf={stats.asOf} />
         <Card className="lg:col-span-2" title="Live now on the floor" subtitle="Members with an open session" action={<Link href="/occupancy" className="text-xs text-muted-foreground hover:text-foreground">Live traffic →</Link>}>
@@ -112,6 +116,8 @@ export default function DashboardClient({ stats }) {
           ) : <div className="text-sm text-muted-foreground py-10 text-center">Attendance will appear after the first check-in.</div>}
         </Card>
       </div>
+
+      </>}
 
       <div className="grid lg:grid-cols-3 gap-4 mt-5">
         <Card title="Quick actions">

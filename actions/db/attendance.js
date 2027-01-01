@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, hides } from '@/lib/server/privacy'
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, authorize, getMemberForSession, getTrainerForSession, getGymContext, isMemberAssignedToTrainer, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { maxSessionMinutes, queryAttendanceSince, sinceDaysAgo } from '@/lib/server/live'
@@ -48,6 +49,7 @@ export async function getAttendanceLogs(limit = 50) {
             .sort((a, b) => String(b.check_in_time).localeCompare(String(a.check_in_time))).slice(0, max))
     }
 
+    if (hides(await getPrivacy(session), 'operations')) return []
     let logs = (await queryAttendanceSince(session.gymId, sinceDaysAgo(60))).map(d => shapeLog(d.id, d))
     if (session.role === 'trainer') {
         const trainer = await getTrainerForSession()

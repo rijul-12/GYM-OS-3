@@ -3,6 +3,7 @@
 // and uploading the gym's payment QR image. (UPI ID, bank details and the
 // payment link are ordinary settings saved with saveGymBrand.)
 import crypto from 'crypto'
+import { getPrivacy, hides } from '@/lib/server/privacy'
 import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { revalidatePath } from 'next/cache'
 import { adminDb, adminStorage } from '@/lib/firebase/server'
@@ -23,8 +24,9 @@ async function owner() {
 
 /** What the owner needs to see on the "Member payments" settings tab. */
 export async function getPaymentSetup() {
-    const { fail, gymId } = await owner()
+    const { fail, gymId, session } = await owner()
     if (fail) return fail
+    if (hides(await getPrivacy(session), 'finance')) return { privacyHidden: true }
     return plain({
         gateway: await getGatewayView(gymId),
         encryptionReady: secretBoxReady(),

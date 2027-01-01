@@ -1,6 +1,7 @@
 'use server'
 
 import crypto from 'crypto'
+import { getPrivacy, redactDashboard, redactOwnerSettings, hides, PAYMENT_SETTING_KEYS } from '@/lib/server/privacy'
 import { revalidatePath } from 'next/cache'
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, authorize, getGymContext, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
@@ -20,7 +21,7 @@ export async function getMyGymSettings() {
     if (!session || !adminDb || !session.gymId) return null
     const { gym, settings } = await getGymContext(session.gymId)
     if (!gym) return null
-    return plain(session.role === 'owner' ? ownerSettingsView(gym, settings) : memberSettingsView(gym, settings, session.role))
+    return plain(session.role === 'owner' ? redactOwnerSettings(ownerSettingsView(gym, settings), await getPrivacy(session)) : memberSettingsView(gym, settings, session.role))
 }
 
 /** Legacy name kept for existing callers; the gym id always comes from the session. */
@@ -36,6 +37,9 @@ export async function saveGymBrand(_unused, patch) {
 
     const { clean, errors } = sanitizeOwnerPatch(patch)
     if (Object.keys(clean).length === 0) return { success: false, error: errors[0] || 'Nothing to save.' }
+    if (hides(await getPrivacy(session), 'finance') && Object.keys(clean).some(k => PAYMENT_SETTING_KEYS.includes(k) || /^(upi|bank|paylink|razorpay)_/.test(k))) {
+        return { success: false, error: 'Exit Privacy Mode to change payment settings.' }
+    }
     // The UPI ID is optional: UPI can be enabled without one, members simply see no UPI option until it is set.
 
     try {
@@ -164,7 +168,7 @@ export async function getDashboardStats() {
     const todays = recent.filter(a => dateKey(a.check_in_time || a.checkIn, tz) === today)
     const currencySymbol = String(settings.currency || '₹ INR').split(' ')[0]
 
-    return plain({
+    return plain(redactDashboard({
         ...aggregate,
         live: liveState.live,
         totalMembers: counts.total,
@@ -182,7 +186,7 @@ export async function getDashboardStats() {
         outstandingTotal: Math.round(outstandingTotal * 100) / 100,
         currencySymbol,
         subscription,
-    })
+    }, await getPrivacy(session)))
 }
 
 // --------------------------------------------------------------------

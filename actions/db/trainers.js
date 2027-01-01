@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, redactPerson, stripHiddenUpdates } from '@/lib/server/privacy'
 import { adminDb, adminAuth } from '@/lib/firebase/server'
 import { getSession, authorize, getTrainerForSession, getGymContext, getGymScopedDoc, gymDisplayName, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { assertGymWritable } from '@/lib/server/subscription'
@@ -67,7 +68,8 @@ export async function getTrainers() {
         assignedCounts(session.gymId),
     ])
     const logins = await loginsFor(snap.docs)
-    return plain(snap.docs.map(d => ({ ...shapeTrainer(d.id, d.data(), (counts[d.id] || 0) + (d.data().uid && d.data().uid !== d.id ? (counts[d.data().uid] || 0) : 0), { includePrivate: true }), hasAccount: logins.has(d.id) }))
+    const privacy = await getPrivacy(session)
+    return plain(snap.docs.map(d => redactPerson({ ...shapeTrainer(d.id, d.data(), (counts[d.id] || 0) + (d.data().uid && d.data().uid !== d.id ? (counts[d.data().uid] || 0) : 0), { includePrivate: true }), hasAccount: logins.has(d.id) }, privacy))
         .sort((a, b) => a.name.localeCompare(b.name)))
 }
 
@@ -199,6 +201,7 @@ export async function updateTrainerProfile(trainerId, updateData = {}) {
         if (!snap) return { error: 'Trainer not found.' }
         ref = snap.ref
     } else return UNAUTHORIZED
+    if (session.role === 'owner') updateData = stripHiddenUpdates(updateData, await getPrivacy(session)) || {}
 
     const patch = {}
     for (const [key, max] of Object.entries(TRAINER_SELF_FIELDS)) {

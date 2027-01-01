@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { adminAuth, adminDb, isFirebaseConfigured, missingFirebaseEnv } from '@/lib/firebase/server'
 import { SESSION_COOKIE, SESSION_LONG_MS, SESSION_SHORT_MS, getSession } from '@/lib/server/session'
+import { PRIVACY_COOKIE } from '@/lib/server/privacy'
 import { enforce, clientIp } from '@/lib/server/rate-limit'
 
 const LEGACY_IMPERSONATE_COOKIE = 'gymos_impersonate'
@@ -167,6 +168,7 @@ export async function createSessionAction({ idToken, role, remember } = {}) {
     }
 
     const cookieStore = await cookies()
+    cookieStore.delete(PRIVACY_COOKIE) // a new sign-in always starts in Normal mode
     cookieStore.set(SESSION_COOKIE, sessionCookie, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -200,6 +202,7 @@ export async function logoutAction() {
     const cookieStore = await cookies()
     cookieStore.delete(SESSION_COOKIE)
     cookieStore.delete(LEGACY_IMPERSONATE_COOKIE)
+    cookieStore.delete(PRIVACY_COOKIE)
     return true
 }
 

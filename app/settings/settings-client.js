@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { PrivacyHidden } from '@/components/privacy-hidden'
+import { PrivacySettings } from '@/components/privacy-settings'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import QRCode from 'react-qr-code'
@@ -17,7 +19,7 @@ import { PaymentSetup } from '@/components/payment-setup'
 import { regenerateGymCode } from '@/actions/db/gyms'
 import { deleteMyAccount } from '@/actions/db/account'
 
-const TABS = [['general', 'General'], ['attendance', 'QR & Attendance'], ['widgets', 'Facilities'], ['billing', 'Member payments'], ['notifications', 'Notifications'], ['appearance', 'Appearance'], ['account', 'Account']]
+const TABS = [['general', 'General'], ['attendance', 'QR & Attendance'], ['widgets', 'Facilities'], ['billing', 'Member payments'], ['notifications', 'Notifications'], ['appearance', 'Appearance'], ['privacy', 'Privacy'], ['account', 'Account']]
 const TIMEZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC']
 
 const Row = ({ title, desc, children }) => (
@@ -124,7 +126,8 @@ export default function SettingsClient({ cost, appUrl }) {
 
         {tab === 'widgets' && <Card title="Facilities / workout zones" subtitle="Members choose from these at check-in; Live Traffic shows demand for each. Capacity is optional."><WidgetBuilder /></Card>}
 
-        {tab === 'billing' && (<>
+        {tab === 'billing' && brand.privacyHidesPayments && <PrivacyHidden />}
+        {tab === 'billing' && !brand.privacyHidesPayments && (<>
           <PaymentSetup />
           <Card className="mt-4" title="Receipts" subtitle="Members and you can print or save a receipt for every confirmed payment.">
             <GstinRow value={brand.gstin || ''} onSave={v => setBrand({ gstin: v })} />
@@ -149,6 +152,7 @@ export default function SettingsClient({ cost, appUrl }) {
         )}
 
         {tab === 'appearance' && <Card><AppearanceSettings /></Card>}
+        {tab === 'privacy' && <PrivacySettings />}
 
         {tab === 'account' && (<>
           <Card title="Account">

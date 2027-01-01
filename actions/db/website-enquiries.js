@@ -2,6 +2,7 @@
 
 // Website Studio — owner side of enquiries. Gym always from the session.
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, redactEnquiry, hides, MASKED } from '@/lib/server/privacy'
 import { adminDb } from '@/lib/firebase/server'
 import { authorize, UNAUTHORIZED, NO_DB, plain, audit } from '@/lib/server/session'
 import { isEnabled } from '@/lib/server/flags'
@@ -23,13 +24,14 @@ const refresh = () => { revalidatePath('/website-studio', 'layout') }
 const shape = ({ ref, ...e }) => { void ref; return e }
 
 export async function getEnquiries() {
-  const { fail, gymId } = await ctx()
+  const { fail, gymId, session } = await ctx()
   if (fail) return fail
-  return plain({ enquiries: (await enq.listEnquiries(gymId)).map(shape) })
+  const privacy = await getPrivacy(session)
+  return plain({ enquiries: (await enq.listEnquiries(gymId)).map(e => redactEnquiry(shape(e), privacy)) })
 }
 
 export async function getEnquiryDetail(id) {
-  const { fail, gymId } = await ctx()
+  const { fail, gymId, session } = await ctx()
   if (fail) return fail
   const e = await enq.getEnquiry(gymId, id)
   if (!e) return { error: 'Application not found.' }
@@ -39,7 +41,15 @@ export async function getEnquiryDetail(id) {
     const m = await adminDb.collection('members').doc(e.memberId).get()
     if (m.exists && m.data().gymId === gymId) member = { id: m.id, name: m.data().name, status: m.data().status, paymentStatus: m.data().paymentStatus || null, outstanding: m.data().outstandingAmount ?? null, plan: m.data().plan || null }
   }
-  return plain({ enquiry: shape(e), notes: notes.map(n => ({ id: n.id, text: n.text, createdAt: n.createdAt })), matches, member })
+  const privacy = await getPrivacy(session)
+  const hideContacts = hides(privacy, 'contacts'), hideMoney = hides(privacy, 'finance')
+  return plain({
+    enquiry: redactEnquiry(shape(e), privacy),
+    notes: hideContacts ? [] : notes.map(n => ({ id: n.id, text: n.text, createdAt: n.createdAt })),
+    notesHidden: hideContacts,
+    matches: hideContacts ? matches.map(m => ({ ...m, email: m.email ? MASKED : null, phone: m.phone ? MASKED : null })) : matches,
+    member: member && hideMoney ? { ...member, paymentStatus: null, outstanding: MASKED } : member,
+  })
 }
 
 /** Existing members of this gym with the same e-mail or phone (to link instead of duplicating). */

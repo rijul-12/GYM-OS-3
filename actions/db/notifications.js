@@ -1,6 +1,7 @@
 'use server'
 
 import { adminDb } from '@/lib/firebase/server'
+import { getPrivacy, hides, maskMoneyText } from '@/lib/server/privacy'
 import { getSession, getMemberForSession, plain } from '@/lib/server/session'
 
 const LIMIT = 30
@@ -52,8 +53,9 @@ export async function getNotifications() {
     if (!adminDb) return { success: true, items: [], unreadCount: 0 }
     try {
         const all = await loadVisible(session)
+        const maskMoney = hides(await getPrivacy(session), 'finance')
         const items = all.slice(0, LIMIT).map(n => ({
-            id: n.id, title: n.title, message: n.message, url: n.url || null,
+            id: n.id, title: maskMoney ? maskMoneyText(n.title) : n.title, message: maskMoney ? maskMoneyText(n.message) : n.message, url: n.url || null,
             createdAt: n.createdAt || null, read: isRead(n, session.uid),
         }))
         const unreadCount = all.filter(n => !isRead(n, session.uid)).length
