@@ -182,14 +182,14 @@ export function PaymentSetup() {
   </>)
 }
 
-function WebhookBox({ setup, onSaved }) {
+export function WebhookBox({ setup, onSaved, saveWebhook = saveRazorpayWebhookSecret, hint = 'Payments are already confirmed when members pay. A webhook also catches payments whose confirmation was interrupted, and refunds.' }) {
   const [open, setOpen] = useState(false)
   const [secret, setSecret] = useState('')
   const [busy, setBusy] = useState(false)
   const gw = setup.gateway
   const save = async () => {
     setBusy(true)
-    const res = await saveRazorpayWebhookSecret(secret)
+    const res = await saveWebhook(secret)
     setBusy(false)
     if (res.error) return toast.error(res.error)
     onSaved(res.gateway); setSecret(''); setOpen(false); toast.success('Webhook secret saved')
@@ -199,7 +199,7 @@ function WebhookBox({ setup, onSaved }) {
       <div className="flex items-start gap-2"><ShieldCheck className={`h-4 w-4 mt-0.5 shrink-0 ${gw.webhookConfigured ? 'text-success' : 'text-muted-foreground'}`} aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="font-medium">Instant updates (recommended)</div>
-          <div className="text-xs text-muted-foreground">{gw.webhookConfigured ? (gw.lastWebhookAt ? `Working — last update ${formatDate(gw.lastWebhookAt)}.` : 'Secret saved. Waiting for the first update from Razorpay.') : 'Payments are already confirmed when members pay. A webhook also catches payments whose confirmation was interrupted, and refunds.'}</div>
+          <div className="text-xs text-muted-foreground">{gw.webhookConfigured ? (gw.lastWebhookAt ? `Working — last update ${formatDate(gw.lastWebhookAt)}.` : 'Secret saved. Waiting for the first update from Razorpay.') : hint}</div>
           {!open && <button className="text-xs underline mt-1" onClick={() => setOpen(true)}>{gw.webhookConfigured ? 'Change webhook secret' : 'Set up webhook'}</button>}
         </div>
       </div>
@@ -223,7 +223,7 @@ function WebhookSteps({ url }) {
   )
 }
 
-function ConnectModal({ open, onClose, onConnected, webhookUrl }) {
+export function ConnectModal({ open, onClose, onConnected, webhookUrl, connect = connectRazorpay, title = 'Connect your Razorpay', liveText = 'Razorpay connected. Members can now pay you online.' }) {
   const [keyId, setKeyId] = useState('')
   const [keySecret, setKeySecret] = useState('')
   const [hook, setHook] = useState('')
@@ -233,9 +233,9 @@ function ConnectModal({ open, onClose, onConnected, webhookUrl }) {
   const submit = async () => {
     setBusy(true); setErr({})
     try {
-      const res = await connectRazorpay({ keyId, keySecret, webhookSecret: hook })
+      const res = await connect({ keyId, keySecret, webhookSecret: hook })
       if (res.error) { setErr({ [res.field || 'form']: res.error }); return }
-      toast.success(res.gateway.mode === 'live' ? 'Razorpay connected. Members can now pay you online.' : 'Razorpay connected in test mode. No real money moves until you use live keys.')
+      toast.success(res.gateway.mode === 'live' ? liveText : 'Razorpay connected in test mode. No real money moves until you use live keys.')
       // Clear the typed secret before the dialog animates away.
       setKeySecret(''); setHook('')
       requestAnimationFrame(() => onConnected(res.gateway))
@@ -243,7 +243,7 @@ function ConnectModal({ open, onClose, onConnected, webhookUrl }) {
   }
   const E = ({ f }) => (err[f] ? <p className="text-xs text-destructive mt-1" role="alert">{err[f]}</p> : null)
   return (
-    <Modal open={open} onClose={onClose} title="Connect your Razorpay"
+    <Modal open={open} onClose={onClose} title={title}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy || !keyId || !keySecret} onClick={submit} data-testid="gateway-save">{busy ? 'Checking with Razorpay…' : 'Check and connect'}</Button></>}>
       <div className="space-y-3">
         <p className="text-sm text-foreground/70">Find these in Razorpay under <strong>Account &amp; Settings → API Keys</strong>. <a className="underline inline-flex items-center gap-0.5" href="https://dashboard.razorpay.com/app/website-app-settings/api-keys" target="_blank" rel="noreferrer">Open Razorpay<ExternalLink className="h-3 w-3" /></a></p>

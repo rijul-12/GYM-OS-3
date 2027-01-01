@@ -5,7 +5,7 @@ import { adminDb } from '@/lib/firebase/server'
 import { authorize, getMemberForSession, getGymContext, audit, UNAUTHORIZED, NO_DB } from '@/lib/server/session'
 import { computeMonthlyCost } from '@/lib/server/pricing'
 import { computeSubscriptionStatus, applyGymSubscriptionPayment } from '@/lib/server/subscription'
-import { getRazorpay, razorpayConfigStatus, verifyCheckoutSignature, confirmCapturedPayment, applyMemberPayment } from '@/lib/server/payments'
+import { loadBgmCreds, verifyCheckoutSignature, confirmCapturedPayment, applyMemberPayment } from '@/lib/server/payments'
 import { getMemberLimit } from '@/lib/plan-limits'
 import { getOutstanding, toMoney } from '@/lib/domain/membership'
 import { notify } from '@/lib/server/notify'
@@ -23,8 +23,7 @@ const PLAN_MAP = {
 }
 
 function notConfigured() {
-    const { missing } = razorpayConfigStatus()
-    return { error: `Online payments are not configured yet (missing ${missing.join(', ')}).` }
+    return { error: 'Online payment to BGM is not set up yet. Contact support to renew.' }
 }
 
 // ====================================================================
@@ -36,7 +35,8 @@ export async function createRazorpayOrder(planId) {
     const session = await authorize('owner')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
-    if (!razorpayConfigStatus().configured) return notConfigured()
+    const bgm = await loadBgmCreds()
+    if (!bgm) return notConfigured()
 
     const gymId = session.gymId
     const sub = await computeSubscriptionStatus(gymId)
@@ -63,9 +63,8 @@ export async function createRazorpayOrder(planId) {
     }
 
     const amountInPaise = Math.round(baseAmount * 100)
-    const rzp = await getRazorpay()
     try {
-        const order = await rzp.orders.create({
+        const order = await bgm.client.orders.create({
             amount: amountInPaise,
             currency: 'INR',
             receipt: `sub_${gymId}_${Date.now()}`.slice(0, 40),
@@ -73,10 +72,10 @@ export async function createRazorpayOrder(planId) {
         })
         await adminDb.collection('payment_logs').doc(order.id).set({
             order_id: order.id, gymId, plan: planId, amount: baseAmount, amountInPaise,
-            includesRegistrationFee, currency: 'INR', status: 'pending',
+            includesRegistrationFee, currency: 'INR', status: 'pending', gatewayKeyId: bgm.keyId,
             createdBy: session.uid, created_at: new Date().toISOString(),
         })
-        return { orderId: order.id, amountInPaise, currency: 'INR', includesRegistrationFee, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID }
+        return { orderId: order.id, amountInPaise, currency: 'INR', includesRegistrationFee, keyId: bgm.keyId }
     } catch (e) {
         console.error('Razorpay order creation failed:', e?.error?.description || e.message)
         return { error: 'Payment gateway communication failed. Please try again.' }
@@ -87,8 +86,8 @@ export async function verifyPaymentSignature(order_id, payment_id, signature) {
     const session = await authorize('owner')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
-    if (!razorpayConfigStatus().configured) return notConfigured()
-    if (!verifyCheckoutSignature(order_id, payment_id, signature)) return { error: 'Invalid payment signature.' }
+    const bgm = await loadBgmCreds()
+    if (!bgm) return notConfigured()
 
     const logRef = adminDb.collection('payment_logs').doc(String(order_id))
     let logSnap = await logRef.get()
@@ -99,9 +98,12 @@ export async function verifyPaymentSignature(order_id, payment_id, signature) {
     if (!logSnap) return { error: 'Unknown payment order.' }
     const log = logSnap.data()
     if (log.gymId !== session.gymId) return UNAUTHORIZED
+    // Checked with the account the order was made on.
+    if (log.gatewayKeyId && log.gatewayKeyId !== bgm.keyId) return { error: 'BGM changed its payment settings. If money was deducted, contact support with your payment ID.' }
+    if (!verifyCheckoutSignature(order_id, payment_id, signature, bgm.keySecret)) return { error: 'Invalid payment signature.' }
 
     const expectedPaise = log.amountInPaise || Math.round(toMoney(log.amount) * 100)
-    const confirmed = await confirmCapturedPayment({ orderId: order_id, paymentId: payment_id, expectedPaise })
+    const confirmed = await confirmCapturedPayment({ orderId: order_id, paymentId: payment_id, expectedPaise, client: bgm.client })
     if (!confirmed.ok) return { error: confirmed.error, pending: !!confirmed.pending }
 
     await applyGymSubscriptionPayment({
@@ -233,8 +235,9 @@ export async function verifyMemberPaymentSignature(order_id, payment_id, signatu
         if (!gw || gw.keyId !== tx.gatewayKeyId) return { error: 'Your gym changed its payment settings. If money was deducted, show your payment to the gym.' }
         secret = gw.keySecret; client = gw.client
     } else {
-        if (!razorpayConfigStatus().configured) return notConfigured()
-        secret = process.env.RAZORPAY_KEY_SECRET
+        const bgm = await loadBgmCreds()
+        if (!bgm) return notConfigured()
+        secret = bgm.keySecret; client = bgm.client
     }
     if (!verifyCheckoutSignature(order_id, payment_id, signature, secret)) return { error: 'Invalid payment signature.' }
 

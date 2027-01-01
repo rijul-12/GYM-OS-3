@@ -27,7 +27,7 @@ Set these on the production project (names only; values come from you):
 | `EMAIL_FROM` | **Missing** | Sender address, e.g. `BGM <no-reply@gymos.app>` — must be an address your SMTP provider allows |
 | `APP_URL` | Check | `https://gymos.app` (default in production if unset) |
 | `SUPPORT_EMAIL` | Check | Defaults to `support@gymos.app`; make sure the mailbox exists |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | **Missing** | Gyms paying BGM (subscription). BGM's own Razorpay account. Webhook URL: `/api/webhooks/razorpay` |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Not needed (optional fallback) | Gyms paying BGM (subscription). BGM's keys are entered in **Super Admin → Settings → Subscription payments** and stored encrypted; these variables are used only when nothing is saved there. Webhook URL: `/api/webhooks/razorpay` |
 | `PAYMENT_KEYS_SECRET` | **Missing** | Members paying their gym through the gym's own Razorpay. Each gym sets its own webhook: `/api/webhooks/razorpay/gym/<gymId>` (shown in Settings → Member payments) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_PHONE_NUMBER` | **Missing** | Off-peak SMS (optional) |
 | `CRON_SECRET` | **Missing** | Daily reminders, auto check-out, subscription expiry |

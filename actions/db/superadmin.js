@@ -5,7 +5,7 @@ import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { adminDb, adminAuth, missingFirebaseEnv } from '@/lib/firebase/server'
 import { authorize, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { getPlatformPricing } from '@/lib/server/pricing'
-import { razorpayConfigStatus } from '@/lib/server/payments'
+import { bgmRazorpayStatus } from '@/lib/server/payments'
 import { getEmailConfigStatus } from '@/lib/email'
 import { notify } from '@/lib/server/notify'
 
@@ -83,9 +83,10 @@ export async function getPlatformHealth() {
     const emailWarnings = getEmailWarnings()
     checks.push({ name: 'E-mail', ok: email.configured && emailWarnings.length === 0, detail: email.configured ? [`Provider: ${email.provider}`, ...emailWarnings].join(' · ') : `Missing: ${email.missing.join(', ')}` })
 
-    const rzp = razorpayConfigStatus()
-    checks.push({ name: 'Razorpay checkout', ok: rzp.configured, detail: rzp.configured ? 'Keys configured' : `Missing: ${rzp.missing.join(', ')}` })
-    checks.push({ name: 'Razorpay webhook', ok: !!process.env.RAZORPAY_WEBHOOK_SECRET, detail: process.env.RAZORPAY_WEBHOOK_SECRET ? 'Secret configured' : 'Missing: RAZORPAY_WEBHOOK_SECRET' })
+    const rzp = await bgmRazorpayStatus()
+    const from = rzp.source === 'stored' ? 'saved in Super Admin → Settings' : 'from AWS settings'
+    checks.push({ name: 'Razorpay for BGM subscriptions', ok: rzp.configured, detail: rzp.configured ? `${rzp.mode === 'live' ? 'Live' : 'Test mode'} keys, ${from}` : 'Not connected: add BGM\'s keys in Super Admin → Settings' })
+    checks.push({ name: 'Razorpay webhook (BGM)', ok: rzp.webhook, detail: rzp.webhook ? 'Secret configured' : 'No webhook secret yet (optional: payments are still confirmed at checkout)' })
     const boxLen = String(process.env.PAYMENT_KEYS_SECRET || '').length
     const boxOk = boxLen >= 32
     checks.push({ name: 'Gyms’ own Razorpay (key encryption)', ok: boxOk, detail: boxOk ? 'PAYMENT_KEYS_SECRET configured' : boxLen ? `PAYMENT_KEYS_SECRET is too short (${boxLen} characters; needs 32 or more). Owners cannot connect their Razorpay until it is fixed.` : 'Missing: PAYMENT_KEYS_SECRET (32+ random characters). Owners cannot connect their Razorpay until it is set.' })
