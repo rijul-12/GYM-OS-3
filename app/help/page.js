@@ -27,7 +27,7 @@ export default async function HelpCenter() {
       </div>
       <div className="mt-6 max-w-4xl rounded-xl border border-border bg-card p-5 text-sm">
         <div className="font-display font-semibold">Need a person?</div>
-        <p className="text-foreground/60 mt-1">E-mail <a className="underline" href="mailto:support@gymos.app">support@gymos.app</a>, or use “Send Feedback” in the menu — it reaches the BGM team directly.</p>
+        <p className="text-foreground/60 mt-1">Use the <Link className="underline" href="/contact">Contact page</Link>, or use “Send Feedback” in the menu — it reaches the BGM team directly.</p>
       </div>
     </DashShell>
   )

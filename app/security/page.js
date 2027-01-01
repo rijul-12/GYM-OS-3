@@ -1,6 +1,7 @@
 import { LegalPage } from '@/components/legal-page'
 
 export const metadata = { title: 'Security — BGM' }
+export const revalidate = 300
 
 export default function Security() {
   return (
@@ -9,7 +10,7 @@ export default function Security() {
       <section><h2>Encryption</h2><p>All traffic uses HTTPS. Data is stored with Google Firebase, which encrypts it at rest.</p></section>
       <section><h2>Check-in QR codes</h2><p>Each gym has one QR code. Scanning it only works for a signed-in member of that gym with an active membership. An owner can regenerate the code at any time, which immediately invalidates the previous one.</p></section>
       <section><h2>Payments</h2><p>Online payments are processed by Razorpay and verified on our servers before any balance changes. BGM never stores card details. UPI transfers are marked as paid only after the gym owner confirms receipt.</p></section>
-      <section><h2>Reporting a problem</h2><p>If you believe you have found a security issue, please e-mail support@gymos.app.</p></section>
+      <section><h2>Reporting a problem</h2><p>If you believe you have found a security issue, please contact us through the <a className="underline" href="/contact">Contact page</a>.</p></section>
     </LegalPage>
   )
 }

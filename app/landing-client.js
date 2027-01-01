@@ -203,8 +203,8 @@ export default function LandingClient({ stats, publicGyms = [], pricing }) {
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-muted-foreground">
             <Link href="/login" className="hover:text-foreground">Sign in</Link><Link href="/register" className="hover:text-foreground">Register</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link>
-            <Link href="/refund" className="hover:text-foreground">Refunds</Link><Link href="/security" className="hover:text-foreground">Security</Link>
-            <Link href="/help" className="hover:text-foreground">Help</Link><a href="mailto:support@gymos.app" className="hover:text-foreground">support@gymos.app</a>
+            <Link href="/refund" className="hover:text-foreground">Cancellation &amp; Refunds</Link><Link href="/shipping" className="hover:text-foreground">Shipping &amp; Delivery</Link>
+            <Link href="/security" className="hover:text-foreground">Security</Link><Link href="/contact" className="hover:text-foreground">Contact us</Link>
           </nav>
         </div>
       </footer>

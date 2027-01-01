@@ -62,3 +62,18 @@ All 11 are needed:
 BGM works out `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` from the project id, so those two are not set. This keeps the total under AWS's 4 KB limit, which also counts the variables AWS adds for its built-in backend.
 
 BGM's own Razorpay keys are entered in Super Admin (section D), not in AWS, so the 11 above are all AWS needs. If a future feature needs more room, the unused Amplify backend (Database feature) takes space and can be removed. BGM keeps all its data in Firebase, but removal can't be undone, so check AWS's steps first.
+
+## F. Razorpay website check (before live payments)
+
+Razorpay checks the website before it allows live payments. BGM has every page it asks for:
+
+| Razorpay asks for | BGM page |
+|---|---|
+| Contact Us | `/contact` |
+| Privacy Policy | `/privacy` |
+| Terms & Conditions | `/terms` |
+| Cancellation & Refund Policy | `/refund` |
+| Shipping & Delivery Policy | `/shipping` |
+
+1. In BGM, as Super Admin, go to **Settings → Business details** and fill in the name, address, phone and e-mail exactly as in your Razorpay KYC. They appear on the Contact page and at the bottom of every policy page.
+2. In Razorpay, go to **Account & Settings → Business website details → Update now** and paste each page's full address, e.g. `https://gym-os-3.amplify.app/contact`.

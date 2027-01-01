@@ -1,6 +1,7 @@
 import { LegalPage } from '@/components/legal-page'
 
 export const metadata = { title: 'Terms of Service — BGM' }
+export const revalidate = 300
 
 export default function Terms() {
   return (

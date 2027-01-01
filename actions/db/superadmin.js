@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getBusinessDetails, BUSINESS_PATHS } from '@/lib/server/business'
 import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { adminDb, adminAuth, missingFirebaseEnv } from '@/lib/firebase/server'
 import { authorize, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
@@ -123,6 +124,30 @@ export async function savePricingSettings(input = {}) {
     const before = await getPlatformPricing()
     await adminDb.collection('platform_settings').doc('pricing').set({ ...patch, updatedAt: new Date().toISOString(), updatedBy: session.uid }, { merge: true })
     await audit(session, 'PLATFORM_PRICING_CHANGED', { before: { BASE_PLATFORM_FEE: before.BASE_PLATFORM_FEE, ACTIVE_MEMBER_RATE: before.ACTIVE_MEMBER_RATE, REGISTRATION_FEE: before.REGISTRATION_FEE }, after: patch })
+    return { success: true }
+}
+
+/** BGM's business details, shown on the Contact page and the policy pages. */
+export async function getBusinessSettings() {
+    const session = await authorize('super_admin')
+    if (!session) return null
+    return plain(await getBusinessDetails())
+}
+
+export async function saveBusinessSettings(input = {}) {
+    const session = await authorize('super_admin')
+    if (!session) return UNAUTHORIZED
+    if (!adminDb) return NO_DB
+    const t = (v, max) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max)
+    const d = { legalName: t(input.legalName, 120), address: t(input.address, 400), phone: t(input.phone, 24), email: t(input.email, 120).toLowerCase(), gstin: t(input.gstin, 15).toUpperCase(), hours: t(input.hours, 120) }
+    if (d.legalName.length < 2) return { error: 'Enter the business name exactly as registered with Razorpay.', field: 'legalName' }
+    if (d.address.length < 10) return { error: 'Enter the full address, with city, state and PIN code.', field: 'address' }
+    if (!/^\+?[0-9][0-9 ()-]{7,20}$/.test(d.phone)) return { error: 'Enter a valid phone number, e.g. +91 98765 43210.', field: 'phone' }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { error: 'Enter a valid e-mail address.', field: 'email' }
+    if (d.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/.test(d.gstin)) return { error: 'The GSTIN should have 15 characters, e.g. 22AAAAA0000A1Z5. Leave it empty if you have none.', field: 'gstin' }
+    await adminDb.collection('platform_settings').doc('business').set({ ...d, updatedAt: new Date().toISOString(), updatedBy: session.uid })
+    await audit(session, 'PLATFORM_BUSINESS_DETAILS_CHANGED', {})
+    for (const p of BUSINESS_PATHS) revalidatePath(p)
     return { success: true }
 }
 

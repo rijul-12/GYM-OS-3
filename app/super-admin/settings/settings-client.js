@@ -10,9 +10,9 @@ import { BgmPaymentSetup } from '@/components/bgm-payment-setup'
 import { Button } from '@/components/ui/button'
 import { Card, Field, inputClass } from '@/components/ui-kit'
 import { useAuth } from '@/lib/auth'
-import { savePricingSettings } from '@/actions/db/superadmin'
+import { savePricingSettings, saveBusinessSettings } from '@/actions/db/superadmin'
 
-export default function SettingsClient({ pricing }) {
+export default function SettingsClient({ pricing, business }) {
   const { user, signOut } = useAuth()
   const [pending, start] = useTransition()
   const [f, setF] = useState({ BASE_PLATFORM_FEE: pricing?.BASE_PLATFORM_FEE ?? 1999, ACTIVE_MEMBER_RATE: pricing?.ACTIVE_MEMBER_RATE ?? 20, REGISTRATION_FEE: pricing?.REGISTRATION_FEE ?? 2999 })
@@ -42,9 +42,39 @@ export default function SettingsClient({ pricing }) {
           </div>
           <Button className="mt-4 h-11" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save pricing'}</Button>
         </Card>
+        <BusinessDetails initial={business} />
         <BgmPaymentSetup />
         <Card><AppearanceSettings /></Card>
       </div>
     </SuperAdminShell>
+  )
+}
+
+function BusinessDetails({ initial }) {
+  const [f, setF] = useState({ legalName: initial?.legalName || '', address: initial?.address || '', phone: initial?.phone || '', email: initial?.email || '', gstin: initial?.gstin || '', hours: initial?.hours || '' })
+  const [err, setErr] = useState({})
+  const [pending, start] = useTransition()
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const save = () => start(async () => {
+    setErr({})
+    const res = await saveBusinessSettings(f)
+    if (res?.error) { setErr({ [res.field || 'form']: res.error }); toast.error(res.error) } else toast.success('Saved. The Contact page and policies now show these details.')
+  })
+  const E = ({ k }) => (err[k] ? <p className="text-xs text-destructive mt-1" role="alert">{err[k]}</p> : null)
+  return (
+    <Card title="Business details" subtitle="Shown on the Contact page and at the bottom of every policy page. Razorpay checks these before it allows live payments, so use the details from your Razorpay KYC.">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Field label="Business name (as registered)"><input className={inputClass} value={f.legalName} onChange={set('legalName')} autoComplete="organization" data-testid="biz-name" /><E k="legalName" /></Field>
+        <Field label="Support e-mail"><input className={inputClass} type="email" inputMode="email" value={f.email} onChange={set('email')} autoComplete="email" data-testid="biz-email" /><E k="email" /></Field>
+        <Field label="Phone"><input className={inputClass} type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="+91 98765 43210" autoComplete="tel" data-testid="biz-phone" /><E k="phone" /></Field>
+        <Field label="GSTIN (optional)"><input className={`${inputClass} uppercase`} value={f.gstin} onChange={set('gstin')} maxLength={15} autoCapitalize="characters" /><E k="gstin" /></Field>
+        <div className="sm:col-span-2"><Field label="Registered address"><textarea className={`${inputClass} min-h-[88px] py-2`} value={f.address} onChange={set('address')} placeholder="Street, area, city, state, PIN code" autoComplete="street-address" data-testid="biz-address" /><E k="address" /></Field></div>
+        <div className="sm:col-span-2"><Field label="Support hours (optional)"><input className={inputClass} value={f.hours} onChange={set('hours')} placeholder="Mon–Sat, 10 am – 7 pm IST" /></Field></div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button className="h-11" disabled={pending} onClick={save} data-testid="biz-save">{pending ? 'Saving…' : 'Save business details'}</Button>
+        <a className="text-sm underline text-muted-foreground" href="/contact" target="_blank" rel="noreferrer">View Contact page</a>
+      </div>
+    </Card>
   )
 }
