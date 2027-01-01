@@ -208,4 +208,5 @@ export const formatTime = (d, timeZone = DEFAULT_TIMEZONE) => {
   const dt = new Date(d)
   return isNaN(dt.getTime()) ? '—' : dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone })
 }
-export const formatMoney = (n, symbol = '₹') => `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+// '••••••' is what the server sends in place of an amount hidden by Privacy Mode.
+export const formatMoney = (n, symbol = '₹') => n === '••••••' ? `${symbol}••••••` : `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`

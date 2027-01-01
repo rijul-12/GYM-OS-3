@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, hides, FINANCE_BLOCKED } from '@/lib/server/privacy'
 import { adminDb } from '@/lib/firebase/server'
 import { authorize, getGymScopedDoc, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { applyMemberPayment } from '@/lib/server/payments'
@@ -13,6 +14,7 @@ const METHODS = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque', 'Other']
 export async function getMemberTransactions() {
     const session = await authorize('owner')
     if (!session || !adminDb) return []
+    if (hides(await getPrivacy(session), 'finance')) return []
     const snap = await adminDb.collection('member_transactions').where('gymId', '==', session.gymId).get()
     const rows = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
@@ -41,6 +43,7 @@ export async function resolveUpiPayment(txId, actionStatus) {
     const session = await authorize('owner')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
+    if (hides(await getPrivacy(session), 'finance')) return FINANCE_BLOCKED
     if (!['PAID', 'REJECTED'].includes(actionStatus)) return { error: 'Invalid action.' }
 
     const txSnap = await getGymScopedDoc('member_transactions', txId, session.gymId)
@@ -77,6 +80,7 @@ export async function recordMemberPayment(memberId, { amount, method = 'Cash', n
     const session = await authorize('owner')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
+    if (hides(await getPrivacy(session), 'finance')) return FINANCE_BLOCKED
 
     const memberSnap = await getGymScopedDoc('members', memberId, session.gymId)
     if (!memberSnap) return { error: 'Member not found.' }

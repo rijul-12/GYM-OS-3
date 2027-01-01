@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, redactPerson, stripHiddenUpdates, hides, FINANCE_BLOCKED } from '@/lib/server/privacy'
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, authorize, getMemberForSession, getTrainerForSession, getGymContext, getGymScopedDoc, isMemberAssignedToTrainer, gymDisplayName, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { shapeMember, shapeMemberForTrainer, buildIdentityFields, buildMembershipFields, buildScheduleFields, loadDuplicateIndex, checkMemberCapacity, loadPlans, loadTrainers, PAYMENT_METHODS } from '@/lib/server/members'
@@ -51,7 +52,8 @@ export async function getMembers() {
         if (!trainer) return []
         return plain(snap.docs.filter(d => isMemberAssignedToTrainer(d.data(), trainer.id, session.uid)).map(d => shapeMemberForTrainer(d.id, d.data(), now, tz)))
     }
-    return plain(snap.docs.map(d => shapeMember(d.id, d.data(), now, tz)).sort((a, b) => a.name.localeCompare(b.name)))
+    const privacy = await getPrivacy(session)
+    return plain(snap.docs.map(d => redactPerson(shapeMember(d.id, d.data(), now, tz), privacy)).sort((a, b) => a.name.localeCompare(b.name)))
 }
 
 function shapeAttendance(id, d) {
@@ -105,7 +107,7 @@ export async function getMemberProfile(memberId) {
         return plain(rest)
     }
     if (session.role !== 'owner') return null
-    return plain(await loadProfile(snap.id, snap.data(), tz))
+    return plain(redactPerson(await loadProfile(snap.id, snap.data(), tz), await getPrivacy(session)))
 }
 
 // --------------------------------------------------------------------
@@ -236,6 +238,7 @@ export async function updateMember(id, updates = {}) {
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
     if (!updates || typeof updates !== 'object') return { error: 'Nothing to update.' }
+    if (session.role === 'owner') updates = stripHiddenUpdates(updates, await getPrivacy(session))
 
     const patch = {}
     const clip = (v, n) => String(v ?? '').trim().slice(0, n)
@@ -406,6 +409,7 @@ export async function reactivateMember(memberId) { return setStatus(memberId, ME
 export async function renewMembership(memberId, input = {}) {
     const { session, fail } = await ownerContext()
     if (fail) return fail
+    if (hides(await getPrivacy(session), 'finance')) return FINANCE_BLOCKED
     const snap = await getGymScopedDoc('members', memberId, session.gymId)
     if (!snap) return { error: 'Member not found.' }
     const m = snap.data()
@@ -465,6 +469,7 @@ export async function renewMembership(memberId, input = {}) {
 export async function markPaymentPaid(memberId, method = 'Cash') {
     const { session, fail } = await ownerContext()
     if (fail) return fail
+    if (hides(await getPrivacy(session), 'finance')) return FINANCE_BLOCKED
     const snap = await getGymScopedDoc('members', memberId, session.gymId)
     if (!snap) return { error: 'Member not found.' }
     const outstanding = getOutstanding(snap.data())

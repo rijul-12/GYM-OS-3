@@ -1,6 +1,7 @@
 'use server'
 
 import { adminDb } from '@/lib/firebase/server'
+import { getPrivacy, redactAnalytics } from '@/lib/server/privacy'
 import { requireRole, getGymContext, plain } from '@/lib/server/session'
 import { queryAttendanceSince, queryGymSince, dailyAttendance, sinceDaysAgo } from '@/lib/server/live'
 import { getEffectiveStatus, getStartDate, getOutstanding, toMoney, MEMBER_STATUS } from '@/lib/domain/membership'
@@ -110,7 +111,7 @@ export async function getAnalyticsStats() {
     }).sort((a, b) => b.assignedMembers - a.assignedMembers)
 
     const currencySymbol = String(settings.currency || '₹ INR').split(' ')[0]
-    return plain({
+    return plain(redactAnalytics({
         generatedAt: now.toISOString(), timezone: tz, currencySymbol,
         members: { total: members.length, ...statusCounts, outstandingTotal: Math.round(outstandingTotal * 100) / 100, membersWithDues, growth },
         plans: Object.entries(planCounts).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
@@ -132,5 +133,5 @@ export async function getAnalyticsStats() {
             pendingVerification: Math.round(pendingVerification),
         },
         trainers,
-    })
+    }, await getPrivacy(session)))
 }

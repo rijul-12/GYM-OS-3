@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getPrivacy, hides } from '@/lib/server/privacy'
 import { adminDb } from '@/lib/firebase/server'
 import { authorize, getMemberForSession, getGymContext, audit, UNAUTHORIZED, NO_DB } from '@/lib/server/session'
 import { computeMonthlyCost } from '@/lib/server/pricing'
@@ -301,6 +302,7 @@ export async function submitDirectUpiPayment(reference) {
 export async function getGymBillingHistory() {
     const session = await authorize('owner')
     if (!session || !adminDb) return []
+    if (hides(await getPrivacy(session), 'finance')) return []
     const snap = await adminDb.collection('transactions').where('gymId', '==', session.gymId).get()
     return snap.docs.map(d => {
         const t = d.data()

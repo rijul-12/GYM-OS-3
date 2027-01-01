@@ -92,3 +92,10 @@ firebase deploy --only firestore:rules,firestore:indexes,storage --project <prod
 | Environment variables | Remove the new ones | Unused by the old app |
 
 No migration in this release rewrites or deletes existing data, so rolling back the app does not require a data restore.
+
+## Privacy Mode (owner dashboard)
+
+- Owners switch modes from the eye button in the header: Normal, Presentation (hides money and business growth) or Strict (also hides phone numbers, e-mails and personal details). Settings → Privacy chooses what each mode hides, the automatic end time (15 min – 2 h, default 1 h) and an optional 4–6 digit Privacy PIN for Exit.
+- Hidden values are removed on the server before a page is sent (pages, page data, action answers, notifications). The mode is a signed, httpOnly cookie (`bgm_view`) tied to the owner's uid and gym, signed with a key derived from `PAYMENT_KEYS_SECRET`. It is deleted on sign-out and on every new sign-in.
+- While it is on: payment screens, receipts and payment settings show "Hidden in Presentation Mode"; recording, verifying or renewing payments is blocked; edits never write back hidden fields.
+- No new AWS settings are needed. Tested by `tests/e2e/privacy.mjs`.
