@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { adminDb, adminAuth, missingFirebaseEnv } from '@/lib/firebase/server'
 import { authorize, audit, UNAUTHORIZED, NO_DB, plain } from '@/lib/server/session'
 import { getPlatformPricing } from '@/lib/server/pricing'
@@ -73,9 +74,9 @@ export async function getPlatformHealth() {
     if (adminDb) { try { await adminDb.collection('gyms').limit(1).get(); dbOk = true } catch (e) { dbError = e.code || e.message } }
     checks.push({ name: 'Firebase Admin (Auth + Firestore)', ok: dbOk, detail: dbOk ? 'Connected' : (fbMissing.length ? `Missing: ${fbMissing.join(', ')}` : `Query failed: ${dbError}`) })
 
-    const clientMissing = ['NEXT_PUBLIC_FIREBASE_API_KEY', 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', 'NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'NEXT_PUBLIC_FIREBASE_APP_ID'].filter(k => !process.env[k])
+    const clientMissing = ['NEXT_PUBLIC_FIREBASE_API_KEY', 'NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'NEXT_PUBLIC_FIREBASE_APP_ID'].filter(k => !process.env[k])
     checks.push({ name: 'Firebase client (sign-in)', ok: clientMissing.length === 0, detail: clientMissing.length ? `Missing: ${clientMissing.join(', ')}` : 'Configured' })
-    checks.push({ name: 'Firebase Storage (profile photos)', ok: !!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET, detail: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ? 'Bucket configured' : 'Missing: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' })
+    checks.push({ name: 'Firebase Storage (profile photos)', ok: !!firebaseStorageBucket, detail: firebaseStorageBucket ? `Bucket: ${firebaseStorageBucket}${process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ? '' : ' (worked out from the project id)'}` : 'Missing: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' })
 
     const email = getEmailConfigStatus()
     const { getEmailWarnings } = await import('@/lib/email')
@@ -85,6 +86,10 @@ export async function getPlatformHealth() {
     const rzp = razorpayConfigStatus()
     checks.push({ name: 'Razorpay checkout', ok: rzp.configured, detail: rzp.configured ? 'Keys configured' : `Missing: ${rzp.missing.join(', ')}` })
     checks.push({ name: 'Razorpay webhook', ok: !!process.env.RAZORPAY_WEBHOOK_SECRET, detail: process.env.RAZORPAY_WEBHOOK_SECRET ? 'Secret configured' : 'Missing: RAZORPAY_WEBHOOK_SECRET' })
+    const boxLen = String(process.env.PAYMENT_KEYS_SECRET || '').length
+    const boxOk = boxLen >= 32
+    checks.push({ name: 'Gyms’ own Razorpay (key encryption)', ok: boxOk, detail: boxOk ? 'PAYMENT_KEYS_SECRET configured' : boxLen ? `PAYMENT_KEYS_SECRET is too short (${boxLen} characters; needs 32 or more). Owners cannot connect their Razorpay until it is fixed.` : 'Missing: PAYMENT_KEYS_SECRET (32+ random characters). Owners cannot connect their Razorpay until it is set.' })
+    if (process.env.RAZORPAY_API_BASE_FOR_TESTS) checks.push({ name: 'Razorpay test override', ok: false, detail: 'RAZORPAY_API_BASE_FOR_TESTS is set — remove it; it is for automated tests only.' })
 
     const smsMissing = []
     if (!process.env.TWILIO_ACCOUNT_SID) smsMissing.push('TWILIO_ACCOUNT_SID')

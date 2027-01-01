@@ -146,6 +146,8 @@ Without `--env`, the command applies to `preview`. Changes take effect on the ne
 | `SUPPORT_EMAIL` | Server | No | No | Defaults to `support@gymos.app` |
 | `RAZORPAY_KEY_SECRET` | Server | **Yes** | For payments | Never with a `NEXT_PUBLIC_` name |
 | `RAZORPAY_WEBHOOK_SECRET` | Server | **Yes** | For payments | Same as the Razorpay dashboard webhook |
+| `PAYMENT_KEYS_SECRET` | Server | **Yes** | For gyms' own Razorpay | 32+ random characters; encrypts each gym's Razorpay Key Secret. Never change it once gyms have connected. |
+| `RAZORPAY_API_BASE_FOR_TESTS` | — | — | **Never in production** | Automated tests only (points at a local fake Razorpay) |
 | `TWILIO_ACCOUNT_SID` | Server | No | For SMS | |
 | `TWILIO_AUTH_TOKEN` | Server | **Yes** | For SMS | |
 | `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_PHONE_NUMBER` | Server | No | For SMS | |
@@ -154,7 +156,7 @@ Without `--env`, the command applies to `preview`. Changes take effect on the ne
 
 - **Don't set** the emulator variables (`*_EMULATOR_HOST`) or `NODE_ENV`, nor any name starting `AWS_` (reserved by AWS).
 - **Use different secrets in preview and production** where you can: Razorpay test keys in preview, live keys only in production.
-- **Size limit:** all names and values in one environment, together, must stay under 4,096 bytes, **including variables Amplify adds itself** for a backend database. If the app has the built-in database switched on, the full list above exceeds the limit (seen: 4,164 bytes, "Total size of merged environment variables exceeds the 4096 byte limit"). Leave out `FIREBASE_PROJECT_ID` (the server falls back to `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (unused) and `SMTP_SECURE` (port 465 now implies TLS).
+- **Size limit:** all names and values in one environment, together, must stay under 4,096 bytes, **including variables Amplify adds itself** for a backend database. If the app has the built-in database switched on, the full list above exceeds the limit (seen: 4,164 bytes, "Total size of merged environment variables exceeds the 4096 byte limit"). Leave out `FIREBASE_PROJECT_ID` (the server falls back to `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` (worked out from the project id as `<id>.firebaseapp.com` and `<id>.firebasestorage.app`; set the bucket only for an older `<id>.appspot.com` project), `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (unused) and `SMTP_SECURE` (port 465 now implies TLS).
 - **After the first deploy:** Super Admin → System Health lists by name any variable the server can't see.
 
 Vercel won't show values marked *Sensitive*, so get the originals: the Firebase service-account JSON (or generate a new key), the SMTP password, and so on. `CRON_SECRET`, `FIREBASE_WEBHOOK_SECRET` and `EMAIL_FROM` are the ones I set on Vercel earlier. `FIREBASE_WEBHOOK_SECRET` can be viewed there. `CRON_SECRET` is Sensitive, so generate a new one for Amplify and GitHub.

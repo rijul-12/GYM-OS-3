@@ -106,7 +106,7 @@ export function BrandProvider({ children }) {
       return next
     })
     if (role === 'owner') {
-      const { gymCode, qrLastResetDate, qrCreatedDate, gymId, zones, widgets, onboarded, ...persistable } = patch
+      const { gymCode, qrLastResetDate, qrCreatedDate, gymId, zones, widgets, onboarded, payment_qr, ...persistable } = patch
       if (Object.keys(persistable).length) {
         Object.assign(pending.current, persistable)
         if (timer.current) clearTimeout(timer.current)

@@ -3,6 +3,7 @@
 // Website Studio — owner actions. The gym always comes from the signed-in
 // owner's session; nothing here accepts a gym id from the browser.
 import crypto from 'crypto'
+import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { revalidatePath } from 'next/cache'
 import { adminDb, adminStorage } from '@/lib/firebase/server'
 import { authorize, UNAUTHORIZED, NO_DB, plain, audit, getGymContext, gymDisplayName } from '@/lib/server/session'
@@ -15,6 +16,7 @@ import { validateSlug, suggestSlug } from '@/lib/domain/website/slug'
 import * as store from '@/lib/server/website/store'
 import { enquiryCounts } from '@/lib/server/website/enquiries'
 import { getAppUrl } from '@/lib/url-builder'
+import { parseImageDataUrl, storageDownloadUrl } from '@/lib/server/uploads'
 
 const OFF = { error: 'Website Studio is not available for your gym yet.' }
 const imageHosts = () => [process.env.FIREBASE_STORAGE_EMULATOR_HOST].filter(Boolean)
@@ -173,30 +175,18 @@ export async function loadVersionIntoDraft(versionId, draftVersion) {
 
 // ---------------------------------------------------------------- images
 
-const MAX_BYTES = 3 * 1024 * 1024
-const TYPES = {
-  'image/jpeg': { ext: 'jpg', magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
-  'image/png': { ext: 'png', magic: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
-  'image/webp': { ext: 'webp', magic: (b) => b.slice(0, 4).toString('ascii') === 'RIFF' && b.slice(8, 12).toString('ascii') === 'WEBP' },
-}
-function downloadUrl(bucketName, path, token) {
-  const emulator = process.env.FIREBASE_STORAGE_EMULATOR_HOST
-  const base = emulator ? `http://${emulator}` : 'https://firebasestorage.googleapis.com'
-  return `${base}/v0/b/${bucketName}/o/${encodeURIComponent(path)}?alt=media&token=${token}`
-}
+const downloadUrl = storageDownloadUrl
 
 export async function uploadSiteImage({ dataUrl, width, height, alt = '', kind = 'photo' } = {}) {
   const { fail, session, gymId } = await ownerCtx({ write: true })
   if (fail) return fail
-  if (!adminStorage || !process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) return { error: 'Image upload is not configured.' }
+  if (!adminStorage || !firebaseStorageBucket) return { error: 'Image upload is not configured.' }
   if (!(await hit('website_upload', session.uid, { limit: 60, windowSeconds: 600 })).ok) return { error: 'Too many uploads in a short time. Please wait a moment.' }
-  const m = typeof dataUrl === 'string' ? dataUrl.match(/^data:(image\/[a-z+]+);base64,([A-Za-z0-9+/=]+)$/) : null
-  const type = m && TYPES[m[1]]
-  if (!type) return { error: 'Only JPG, PNG or WebP images are supported.' }
-  const buffer = Buffer.from(m[2], 'base64')
-  if (buffer.length < 100) return { error: 'The image appears to be empty.' }
-  if (buffer.length > MAX_BYTES) return { error: 'The image is too large. Please choose one under 3 MB.' }
-  if (!type.magic(buffer)) return { error: 'The file is not a valid image.' }
+  const img = parseImageDataUrl(dataUrl)
+  if (img.error) return { error: img.error }
+  const { buffer } = img
+  const type = { ext: img.ext }
+  const m = [null, img.mime]
   if ((await store.listMedia(gymId)).length >= 200) return { error: 'You have reached 200 images. Delete some unused ones first.' }
   try {
     const bucket = adminStorage.bucket()

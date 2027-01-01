@@ -57,9 +57,9 @@ export async function resolveUpiPayment(txId, actionStatus) {
                 return true
             })
             if (!done) return { error: 'This payment was already resolved.' }
-            await notify({ gymId: session.gymId, targetRole: 'member', targetMemberId: data.memberId, title: 'Payment not verified', message: `Your gym could not verify your UPI payment of ₹${data.amount}. Please contact the front desk.`, url: '/portal/billing' })
+            await notify({ gymId: session.gymId, targetRole: 'member', targetMemberId: data.memberId, title: 'Payment not verified', message: `Your gym could not verify your ${data.method || 'UPI'} payment of ₹${data.amount}. Please contact the front desk.`, url: '/portal/billing' })
         } else {
-            const res = await applyMemberPayment({ txRef: txSnap.ref, gymId: session.gymId, memberId: data.memberId, amount: data.amount, method: 'UPI', extra: { resolvedBy: session.uid } })
+            const res = await applyMemberPayment({ txRef: txSnap.ref, gymId: session.gymId, memberId: data.memberId, amount: data.amount, method: data.method || 'UPI', extra: { resolvedBy: session.uid } })
             if (res.alreadyProcessed) return { error: 'This payment was already resolved.' }
             await notify({ gymId: session.gymId, targetRole: 'member', targetMemberId: data.memberId, title: 'Payment confirmed', message: `Your payment of ₹${data.amount} was confirmed by your gym.`, url: '/portal/billing' })
         }

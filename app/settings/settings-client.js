@@ -13,6 +13,7 @@ import { Card, Modal, Field, inputClass, formatDate, formatMoney } from '@/compo
 import { PhotoUploader } from '@/components/photo-uploader'
 import { AppearanceSettings } from '@/components/appearance-settings'
 import { WidgetBuilder } from '@/components/widget-builder'
+import { PaymentSetup } from '@/components/payment-setup'
 import { regenerateGymCode } from '@/actions/db/gyms'
 import { deleteMyAccount } from '@/actions/db/account'
 
@@ -26,7 +27,7 @@ const Row = ({ title, desc, children }) => (
   </div>
 )
 
-export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
+export default function SettingsClient({ cost, appUrl }) {
   const { brand, setBrand, ready } = useBrand()
   const { user, signOut } = useAuth()
   const params = useSearchParams()
@@ -124,14 +125,7 @@ export default function SettingsClient({ cost, razorpayConfigured, appUrl }) {
         {tab === 'widgets' && <Card title="Facilities / workout zones" subtitle="Members choose from these at check-in; Live Traffic shows demand for each. Capacity is optional."><WidgetBuilder /></Card>}
 
         {tab === 'billing' && (<>
-          <Card title="How members can pay you" subtitle="Each option is independent. Payments you collect in person can always be recorded from Members.">
-            <Row title="Direct UPI" desc="Members transfer to your UPI ID and report it. The payment stays “pending verification” until you confirm you received it."><Switch checked={!!brand.upi_enabled} onCheckedChange={v => setBrand({ upi_enabled: v })} /></Row>
-            {brand.upi_enabled && <>
-              <Row title="Your UPI ID" desc="Optional — without one, members are not shown a UPI option."><input className={`${inputClass} sm:w-64`} placeholder="yourgym@okhdfcbank" autoCapitalize="none" value={brand.upi_id || ''} onChange={e => setBrand({ upi_id: e.target.value.trim() })} data-testid="upi-id" /></Row>
-              <Row title="Show UPI ID to members" desc="Only signed-in members of your gym can see it."><Switch checked={brand.upi_show_to_members !== false} onCheckedChange={v => setBrand({ upi_show_to_members: v })} /></Row>
-            </>}
-            <Row title="Online payments (Razorpay)" desc={razorpayConfigured ? 'Cards, UPI and net-banking, verified automatically. Collected through BGM\'s Razorpay account — settlement to your bank is arranged with BGM.' : 'Not available yet: BGM has not configured Razorpay for this deployment.'}><Switch disabled={!razorpayConfigured && !brand.razorpay_enabled} checked={!!brand.razorpay_enabled} onCheckedChange={v => setBrand({ razorpay_enabled: v })} /></Row>
-          </Card>
+          <PaymentSetup />
           <Card className="mt-4" title="Receipts" subtitle="Members and you can print or save a receipt for every confirmed payment.">
             <GstinRow value={brand.gstin || ''} onSave={v => setBrand({ gstin: v })} />
           </Card>
