@@ -15,6 +15,10 @@ BGM has two separate payment flows:
    - Tick **both** environments (production and preview). They share one database, so the value must be the same on both.
 3. Save. The test site only picks it up on its next build, which starts when new code is pushed. The Redeploy button does not work for preview.
 4. Never set `RAZORPAY_API_BASE_FOR_TESTS` in AWS. It is for automated tests only.
+5. Things we learned:
+   - Fewer than 32 characters counts as **missing**. Owners then see "Not available yet", and Super Admin → System Health says "too short".
+   - Don't edit or delete the variable while a deployment is running. That build can fail before it starts. If it does, wait for it to end, then build again.
+   - After any change to a variable, the site needs a **new build** before it sees the change.
 
 ## B. A gym connects its own Razorpay (owner, in BGM)
 
