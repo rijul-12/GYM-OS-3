@@ -48,3 +48,17 @@ In AWS, add the following for production and preview:
 | `RAZORPAY_WEBHOOK_SECRET` | **Yes** | The secret typed in Razorpay's webhook settings |
 
 Use test keys on preview and live keys on production. The webhook URL is `https://<site>/api/webhooks/razorpay`.
+
+## E. Settings in AWS Amplify today (1 Jan 2027)
+
+All 11 are needed:
+
+- `APP_URL`: set separately for production and preview.
+- `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`
+- `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_APP_ID` and `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `PAYMENT_KEYS_SECRET`
+- `SMTP_HOST`, `SMTP_PASS` and `SMTP_USER`
+
+BGM works out `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` from the project id, so those two are not set. This keeps the total under AWS's 4 KB limit, which also counts the variables AWS adds for its built-in backend.
+
+Before adding BGM's own Razorpay keys (about 140 bytes), make room first. The lasting fix is to remove the unused Amplify backend (Database feature). BGM keeps all its data in Firebase.
