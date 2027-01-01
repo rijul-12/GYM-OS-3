@@ -6,6 +6,7 @@ import { LogOut } from 'lucide-react'
 import { SuperAdminShell } from '@/components/superadmin-shell'
 import { PhotoUploader } from '@/components/photo-uploader'
 import { AppearanceSettings } from '@/components/appearance-settings'
+import { BgmPaymentSetup } from '@/components/bgm-payment-setup'
 import { Button } from '@/components/ui/button'
 import { Card, Field, inputClass } from '@/components/ui-kit'
 import { useAuth } from '@/lib/auth'
@@ -23,7 +24,7 @@ export default function SettingsClient({ pricing }) {
   const logout = async () => { setSigningOut(true); try { await signOut() } finally { window.location.assign('/login') } }
 
   return (
-    <SuperAdminShell title="Settings" subtitle="Your profile and platform pricing">
+    <SuperAdminShell title="Settings" subtitle="Your profile, platform pricing and subscription payments">
       <div className="space-y-4 max-w-2xl">
         <Card title="Your profile">
           <PhotoUploader name={user?.name} />
@@ -41,6 +42,7 @@ export default function SettingsClient({ pricing }) {
           </div>
           <Button className="mt-4 h-11" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save pricing'}</Button>
         </Card>
+        <BgmPaymentSetup />
         <Card><AppearanceSettings /></Card>
       </div>
     </SuperAdminShell>

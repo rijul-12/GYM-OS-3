@@ -39,15 +39,15 @@ Use a separate browser or an incognito window for the member, so the owner and m
 
 ## D. BGM's own Razorpay (gyms paying BGM)
 
-In AWS, add the following for production and preview:
+This needs no AWS settings. Sign in as **Super Admin**, then go to **Settings → Subscription payments (Razorpay) → Connect Razorpay**:
 
-| Key | Secret? | Value |
-|---|---|---|
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | No | BGM's Key ID |
-| `RAZORPAY_KEY_SECRET` | **Yes** | BGM's Key Secret |
-| `RAZORPAY_WEBHOOK_SECRET` | **Yes** | The secret typed in Razorpay's webhook settings |
+1. In BGM's Razorpay account, go to **Account & Settings → API Keys** and generate a key. Use **Test mode** first.
+2. Paste the Key ID and Key Secret, then click **Check and connect**. BGM checks the keys with Razorpay, then stores the secret encrypted with `PAYMENT_KEYS_SECRET`. It is never shown again.
+3. Optional: in Razorpay, open **Webhooks → Add new webhook** with the URL `https://<site>/api/webhooks/razorpay`, tick payment.captured, payment.failed and refund.processed, and paste the same secret in BGM.
 
-Use test keys on preview and live keys on production. The webhook URL is `https://<site>/api/webhooks/razorpay`.
+Both sites share one database, so keys connected on the test site also apply to the real site. When BGM's KYC is done, use **Change keys** to switch to the live keys.
+
+Keys saved here take priority. The old AWS variables (`NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) still work as a fallback when nothing is saved, but they are not needed.
 
 ## E. Settings in AWS Amplify today (1 Jan 2027)
 
@@ -61,4 +61,4 @@ All 11 are needed:
 
 BGM works out `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` from the project id, so those two are not set. This keeps the total under AWS's 4 KB limit, which also counts the variables AWS adds for its built-in backend.
 
-Before adding BGM's own Razorpay keys (about 140 bytes), make room first. The lasting fix is to remove the unused Amplify backend (Database feature). BGM keeps all its data in Firebase.
+BGM's own Razorpay keys are entered in Super Admin (section D), not in AWS, so the 11 above are all AWS needs. If a future feature needs more room, the unused Amplify backend (Database feature) takes space and can be removed. BGM keeps all its data in Firebase, but removal can't be undone, so check AWS's steps first.

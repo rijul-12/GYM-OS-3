@@ -29,6 +29,8 @@ const ACCOUNTS = { [`rzp_test_Gym1Key${run}`]: `Gym1Secret${run}abc`, [`rzp_test
 const [KEY1] = Object.keys(ACCOUNTS)
 const BGM_KEY = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
 if (BGM_KEY) ACCOUNTS[BGM_KEY] = process.env.RAZORPAY_KEY_SECRET
+const BGM_STORED = `rzp_test_BgmStore${run}`, BGM_STORED_SECRET = `BgmStoreSecret${run}q`, BGM_HOOK = `bgm-hook-${run}-secret`
+ACCOUNTS[BGM_STORED] = BGM_STORED_SECRET
 const orders = new Map(), payments = new Map()
 let seq = 0
 const fake = http.createServer(async (req, res) => {
@@ -304,7 +306,7 @@ await step('Pausing and disconnecting hides Pay online; keys are deleted', async
   assert(!(await db.collection('gym_payment_gateways').doc(G).get()).exists, 'keys not deleted')
 })
 
-await step('Gym pays BGM: the subscription order uses BGM\'s own account, not the gym\'s, and activates the plan', async () => {
+await step('Gym pays BGM (keys from AWS settings): the subscription order uses BGM\'s own account, not the gym\'s, and activates the plan', async () => {
   assert(BGM_KEY, 'BGM test keys missing from emulator.env')
   await o.page.goto(`${BASE}/dashboard/subscription`)
   await o.page.evaluate(() => localStorage.removeItem('fakeRzp'))
@@ -318,6 +320,60 @@ await step('Gym pays BGM: the subscription order uses BGM\'s own account, not th
   const sub = (await db.collection('gym_subscriptions').doc(G).get()).data()
   assert(sub.registrationFeePaid === true && sub.status !== 'Trial', JSON.stringify({ status: sub.status, reg: sub.registrationFeePaid }))
   assert(!(await tx(mA.uid)).some(t => t.id === paid.id), 'subscription must not appear as a member payment')
+})
+
+const adminUser = await user(`pad.${run}@example.com`, 'Pay Admin', { role: 'super_admin' })
+const sa = await session(); await login(sa.page, 'owner', adminUser.email)
+const saBodies = []
+sa.page.on('response', async r => { try { if (r.request().method() === 'POST') saBodies.push(await r.text()) } catch { } })
+
+await step('Super Admin: BGM\'s Razorpay keys are checked, then stored encrypted; the secret never comes back', async () => {
+  await sa.page.goto(`${BASE}/super-admin/settings`)
+  await V(sa.page, '[data-testid="bgm-gateway-connect"]').click()
+  await V(sa.page, '[data-testid="gateway-key-id"]').fill(BGM_STORED)
+  await V(sa.page, '[data-testid="gateway-key-secret"]').fill('WrongSecret12345')
+  await V(sa.page, '[data-testid="gateway-save"]').click()
+  await sa.page.getByText('Razorpay did not accept these keys').first().waitFor()
+  assert(!(await db.collection('platform_payment_gateway').doc('bgm').get()).exists, 'wrong keys must not be saved')
+  await V(sa.page, '[data-testid="gateway-key-secret"]').fill(BGM_STORED_SECRET)
+  await sa.page.getByText('Webhook secret (optional').first().click()
+  await sa.page.getByLabel('Webhook secret').locator('visible=true').first().fill(BGM_HOOK)
+  await V(sa.page, '[data-testid="gateway-save"]').click()
+  await V(sa.page, '[data-testid="bgm-gateway-connected"]').waitFor()
+  await sa.page.getByRole('dialog').waitFor({ state: 'detached' }).catch(() => { })
+  const g = (await db.collection('platform_payment_gateway').doc('bgm').get()).data()
+  assert(g.keyId === BGM_STORED && g.keySecretEnc?.startsWith('v1:') && !JSON.stringify(g).includes(BGM_STORED_SECRET) && !JSON.stringify(g).includes(BGM_HOOK), 'stored without encryption')
+  await sa.page.reload(); await V(sa.page, '[data-testid="bgm-gateway-connected"]').waitFor()
+  assert(!saBodies.some(t => t.includes(BGM_STORED_SECRET) || t.includes(BGM_HOOK)), 'secret sent back to the browser')
+  assert(!(await db.collection('gym_payment_gateways').doc('bgm').get()).exists, 'must not be stored with the gyms\' keys')
+})
+
+await step('Gym pays BGM (keys saved in Super Admin): they take priority over AWS settings and activate the plan', async () => {
+  const o2 = await session(); await login(o2.page, 'owner', owner2.email)
+  await o2.page.goto(`${BASE}/dashboard/subscription`)
+  await o2.page.getByRole('button', { name: /^(Activate|Renew)/ }).first().click()
+  await o2.page.getByText('Your subscription is active').first().waitFor({ timeout: 45000 })
+  const paid = (await db.collection('payment_logs').where('gymId', '==', G2).get()).docs.map(x => ({ id: x.id, ...x.data() })).find(l => l.status === 'captured')
+  assert(paid, 'no paid subscription log for the second gym')
+  assert(orders.get(paid.id)?.key === BGM_STORED && paid.gatewayKeyId === BGM_STORED, `order made on ${orders.get(paid.id)?.key}, not the stored keys`)
+  const sub = (await db.collection('gym_subscriptions').doc(G2).get()).data()
+  assert(sub.status !== 'Trial' && sub.registrationFeePaid === true, JSON.stringify({ status: sub.status }))
+  await o2.ctx.close()
+})
+
+await step('BGM webhook: accepts the secret saved in Super Admin, refuses the old one', async () => {
+  const body = JSON.stringify({ event: 'payment.failed', payload: { payment: { entity: { id: 'pay_none', order_id: 'order_none', status: 'failed' } } } })
+  const post = (secret) => fetch(`${BASE}/api/webhooks/razorpay`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': crypto.createHmac('sha256', secret).update(body).digest('hex') }, body })
+  assert((await post(BGM_HOOK)).status === 200, 'stored webhook secret refused')
+  assert((await post(process.env.RAZORPAY_WEBHOOK_SECRET)).status === 400, 'old AWS webhook secret still accepted')
+  assert((await db.collection('platform_payment_gateway').doc('bgm').get()).data().lastWebhookAt, 'last webhook time not recorded')
+})
+
+await step('Super Admin: disconnecting removes BGM\'s stored keys', async () => {
+  await V(sa.page, '[data-testid="bgm-gateway-disconnect"]').click()
+  await V(sa.page, '[data-testid="bgm-confirm-disconnect"]').click()
+  await V(sa.page, '[data-testid="bgm-gateway-connect"]').waitFor()
+  assert(!(await db.collection('platform_payment_gateway').doc('bgm').get()).exists, 'keys not deleted')
 })
 
 if (pageErrors.length) { failed++; console.log(`FAIL  no page errors\n      ${pageErrors.slice(0, 3).join('\n      ')}`) } else { passed++; console.log('PASS  no page errors') }

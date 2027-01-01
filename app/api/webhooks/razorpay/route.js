@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase/server';
-import { verifyWebhookSignature, applyMemberPayment, reverseMemberPayment } from '@/lib/server/payments';
+import { loadBgmCreds, verifyWebhookSignature, applyMemberPayment, reverseMemberPayment } from '@/lib/server/payments';
+import { touchBgmWebhook } from '@/lib/server/gym-gateway';
 import { applyGymSubscriptionPayment } from '@/lib/server/subscription';
 import { sendPaymentConfirmationEmail } from '@/lib/email';
 import { notify } from '@/lib/server/notify';
@@ -14,15 +15,18 @@ export const dynamic = 'force-dynamic';
 // Processing is idempotent (keyed by payment id / order id), so Razorpay
 // retries and the checkout callback racing the webhook are both safe.
 export async function POST(req) {
-    if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
+    if (!adminDb) return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
+    // BGM's webhook secret: the one saved with BGM's keys in Super Admin, else RAZORPAY_WEBHOOK_SECRET.
+    const bgm = await loadBgmCreds();
+    if (!bgm?.webhookSecret) {
         return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 });
     }
-    if (!adminDb) return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
 
     const rawBody = await req.text();
-    if (!verifyWebhookSignature(rawBody, req.headers.get('x-razorpay-signature'))) {
+    if (!verifyWebhookSignature(rawBody, req.headers.get('x-razorpay-signature'), bgm.webhookSecret)) {
         return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
+    if (bgm.source === 'stored') await touchBgmWebhook();
 
     let event;
     try { event = JSON.parse(rawBody); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
