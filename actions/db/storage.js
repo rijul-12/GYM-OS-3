@@ -1,6 +1,7 @@
 'use server'
 
 import crypto from 'crypto'
+import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { revalidatePath } from 'next/cache'
 import { adminDb, adminAuth, adminStorage } from '@/lib/firebase/server'
 import { getSession, getMemberForSession, getTrainerForSession, UNAUTHORIZED } from '@/lib/server/session'
@@ -27,7 +28,7 @@ const TYPES = {
 function storageMissing() {
     const missing = []
     if (!adminStorage) missing.push('Firebase Admin credentials')
-    if (!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) missing.push('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET')
+    if (!firebaseStorageBucket) missing.push('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET')
     return missing
 }
 
@@ -136,7 +137,7 @@ export async function removeProfilePhoto() {
     if (!adminDb) return { success: false, error: 'Not configured.' }
     try {
         await writePhotoUrl(session, null)
-        if (adminStorage && process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) await removeOldFiles(adminStorage.bucket(), session.uid, null)
+        if (adminStorage && firebaseStorageBucket) await removeOldFiles(adminStorage.bucket(), session.uid, null)
         refreshPaths()
         return { success: true }
     } catch (e) {

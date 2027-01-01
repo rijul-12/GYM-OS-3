@@ -3,6 +3,7 @@
 // Website Studio — owner actions. The gym always comes from the signed-in
 // owner's session; nothing here accepts a gym id from the browser.
 import crypto from 'crypto'
+import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { revalidatePath } from 'next/cache'
 import { adminDb, adminStorage } from '@/lib/firebase/server'
 import { authorize, UNAUTHORIZED, NO_DB, plain, audit, getGymContext, gymDisplayName } from '@/lib/server/session'
@@ -179,7 +180,7 @@ const downloadUrl = storageDownloadUrl
 export async function uploadSiteImage({ dataUrl, width, height, alt = '', kind = 'photo' } = {}) {
   const { fail, session, gymId } = await ownerCtx({ write: true })
   if (fail) return fail
-  if (!adminStorage || !process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) return { error: 'Image upload is not configured.' }
+  if (!adminStorage || !firebaseStorageBucket) return { error: 'Image upload is not configured.' }
   if (!(await hit('website_upload', session.uid, { limit: 60, windowSeconds: 600 })).ok) return { error: 'Too many uploads in a short time. Please wait a moment.' }
   const img = parseImageDataUrl(dataUrl)
   if (img.error) return { error: img.error }

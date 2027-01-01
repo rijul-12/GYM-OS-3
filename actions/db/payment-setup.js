@@ -3,6 +3,7 @@
 // and uploading the gym's payment QR image. (UPI ID, bank details and the
 // payment link are ordinary settings saved with saveGymBrand.)
 import crypto from 'crypto'
+import { firebaseStorageBucket } from '@/lib/firebase/config'
 import { revalidatePath } from 'next/cache'
 import { adminDb, adminStorage } from '@/lib/firebase/server'
 import { authorize, UNAUTHORIZED, NO_DB, audit, plain } from '@/lib/server/session'
@@ -85,7 +86,7 @@ export async function disconnectRazorpay() {
 export async function uploadPaymentQr(dataUrl) {
     const { fail, session, gymId } = await owner()
     if (fail) return fail
-    if (!adminStorage || !process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) return { error: 'Image upload is not configured.' }
+    if (!adminStorage || !firebaseStorageBucket) return { error: 'Image upload is not configured.' }
     if (!(await hit('payment_qr_upload', gymId, { limit: 20, windowSeconds: 3600 })).ok) return { error: 'Too many uploads. Please wait a few minutes.' }
     const img = parseImageDataUrl(dataUrl, 2 * 1024 * 1024)
     if (img.error) return { error: img.error }
