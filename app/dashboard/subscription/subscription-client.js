@@ -78,7 +78,7 @@ export default function SubscriptionClient({ status, cost, history, razorpay, ow
           {razorpay.configured ? (
             <Button disabled={busy} onClick={pay} className="w-full mt-4 h-11 text-white border-0" style={{ background: brand.primaryColor }}>{busy ? 'Opening payment…' : status?.currentPhase === 'Active' ? 'Renew for 1 month' : 'Activate subscription'}</Button>
           ) : (
-            <div className="mt-4 rounded-lg border border-warning/30 bg-warning/10 text-warning text-xs p-3">Online payment is not available yet — BGM has not finished payment setup. Contact support@gymos.app to renew.</div>
+            <div className="mt-4 rounded-lg border border-warning/30 bg-warning/10 text-warning text-xs p-3">Online payment is not available yet — BGM has not finished payment setup. <a className="underline" href="/contact">Contact us</a> to renew.</div>
           )}
           <p className="text-[11px] text-muted-foreground mt-2">The amount is calculated by BGM at payment time. Paying while active extends your current period.</p>
         </Card>
