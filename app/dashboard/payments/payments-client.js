@@ -31,22 +31,23 @@ export default function PaymentsClient({ transactions, symbol, options, receipts
     <DashShell title="Payments" subtitle="Payments from your members">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Stat label="Collected this month" value={formatMoney(paidThisMonth, symbol)} hint="Confirmed payments only" />
-        <Stat label="Waiting for you" value={pendingTx.length} hint="UPI transfers to verify" tone={pendingTx.length ? '#f59e0b' : undefined} />
+        <Stat label="Waiting for you" value={pendingTx.length} hint="Transfers to verify" tone={pendingTx.length ? '#f59e0b' : undefined} />
         <div className="col-span-2 md:col-span-1 rounded-xl border border-border bg-card p-4 text-xs text-foreground/60">
           <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1">Member payment options</div>
-          Direct UPI: <strong className="text-foreground">{options.upi ? 'On' : 'Off'}</strong> · Online (Razorpay): <strong className="text-foreground">{options.razorpay ? (options.razorpayConfigured ? 'On' : 'On — not configured by BGM yet') : 'Off'}</strong>
+          Online (your Razorpay): <strong className="text-foreground">{options.online ? (options.onlineMode === 'test' ? 'On — test mode' : 'On') : 'Off'}</strong>
+          <div>Pay &amp; report: <strong className="text-foreground">{options.manual.length ? options.manual.join(', ') : 'None'}</strong></div>
           <div className="mt-1"><Link href="/settings?tab=billing" className="underline">Change in Settings</Link></div>
         </div>
       </div>
 
-      <Card className="mt-5" title="UPI payments to verify" subtitle="A member says they transferred this amount to your UPI ID. Check your bank or UPI app before confirming — BGM cannot see the transfer.">
+      <Card className="mt-5" title="Payments to verify" subtitle="A member says they paid you this amount by UPI, QR, bank transfer or your payment link. Check your bank or UPI app before confirming — BGM cannot see the transfer.">
         {pendingTx.length === 0 ? <div className="text-sm text-muted-foreground">Nothing waiting for verification.</div> : (
           <ul className="divide-y divide-border -my-2" data-testid="pending-upi">
             {pendingTx.map(tx => (
               <li key={tx.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{tx.memberName} · {formatMoney(tx.amount, symbol)}</div>
-                  <div className="text-xs text-muted-foreground">Reported {formatDate(tx.created_at)}{tx.utr ? ` · Ref ${tx.utr}` : ' · no reference given'}</div>
+                  <div className="text-xs text-muted-foreground">{tx.method || "UPI"} · reported {formatDate(tx.created_at)}{tx.utr ? ` · Ref ${tx.utr}` : ' · no reference given'}</div>
                 </div>
                 <div className="flex gap-2">
                   <Button disabled={pending} variant="outline" className="flex-1 sm:flex-none h-10" onClick={() => resolve(tx, 'REJECTED')}>Not received</Button>

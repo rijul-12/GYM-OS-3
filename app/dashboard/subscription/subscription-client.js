@@ -30,7 +30,7 @@ export default function SubscriptionClient({ status, cost, history, razorpay, ow
 
       await new Promise((resolve) => {
         const rzp = new window.Razorpay({
-          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+          key: order.keyId,
           amount: order.amountInPaise, currency: order.currency, order_id: order.orderId,
           name: 'BGM — Best Gym Manager', description: 'BGM subscription',
           prefill: { name: owner.name || '', email: owner.email || '' },

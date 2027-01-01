@@ -85,6 +85,9 @@ export async function getPlatformHealth() {
     const rzp = razorpayConfigStatus()
     checks.push({ name: 'Razorpay checkout', ok: rzp.configured, detail: rzp.configured ? 'Keys configured' : `Missing: ${rzp.missing.join(', ')}` })
     checks.push({ name: 'Razorpay webhook', ok: !!process.env.RAZORPAY_WEBHOOK_SECRET, detail: process.env.RAZORPAY_WEBHOOK_SECRET ? 'Secret configured' : 'Missing: RAZORPAY_WEBHOOK_SECRET' })
+    const boxOk = String(process.env.PAYMENT_KEYS_SECRET || '').length >= 32
+    checks.push({ name: 'Gyms’ own Razorpay (key encryption)', ok: boxOk, detail: boxOk ? 'PAYMENT_KEYS_SECRET configured' : 'Missing: PAYMENT_KEYS_SECRET (32+ random characters). Owners cannot connect their Razorpay until it is set.' })
+    if (process.env.RAZORPAY_API_BASE_FOR_TESTS) checks.push({ name: 'Razorpay test override', ok: false, detail: 'RAZORPAY_API_BASE_FOR_TESTS is set — remove it; it is for automated tests only.' })
 
     const smsMissing = []
     if (!process.env.TWILIO_ACCOUNT_SID) smsMissing.push('TWILIO_ACCOUNT_SID')

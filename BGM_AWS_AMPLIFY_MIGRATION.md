@@ -146,6 +146,8 @@ Without `--env`, the command applies to `preview`. Changes take effect on the ne
 | `SUPPORT_EMAIL` | Server | No | No | Defaults to `support@gymos.app` |
 | `RAZORPAY_KEY_SECRET` | Server | **Yes** | For payments | Never with a `NEXT_PUBLIC_` name |
 | `RAZORPAY_WEBHOOK_SECRET` | Server | **Yes** | For payments | Same as the Razorpay dashboard webhook |
+| `PAYMENT_KEYS_SECRET` | Server | **Yes** | For gyms' own Razorpay | 32+ random characters; encrypts each gym's Razorpay Key Secret. Never change it once gyms have connected. |
+| `RAZORPAY_API_BASE_FOR_TESTS` | — | — | **Never in production** | Automated tests only (points at a local fake Razorpay) |
 | `TWILIO_ACCOUNT_SID` | Server | No | For SMS | |
 | `TWILIO_AUTH_TOKEN` | Server | **Yes** | For SMS | |
 | `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_PHONE_NUMBER` | Server | No | For SMS | |

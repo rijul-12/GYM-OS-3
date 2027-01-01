@@ -9,6 +9,9 @@ import { getRazorpay, razorpayConfigStatus, verifyCheckoutSignature, confirmCapt
 import { getMemberLimit } from '@/lib/plan-limits'
 import { getOutstanding, toMoney } from '@/lib/domain/membership'
 import { notify } from '@/lib/server/notify'
+import { hit } from '@/lib/server/rate-limit'
+import { loadGymCreds } from '@/lib/server/gym-gateway'
+import { visibleMethods, manualMethodAllowed, MANUAL_METHODS } from '@/lib/domain/payment-methods'
 
 const PLAN_MAP = {
     'starter-monthly': 1999,
@@ -73,7 +76,7 @@ export async function createRazorpayOrder(planId) {
             includesRegistrationFee, currency: 'INR', status: 'pending',
             createdBy: session.uid, created_at: new Date().toISOString(),
         })
-        return { orderId: order.id, amountInPaise, currency: 'INR', includesRegistrationFee }
+        return { orderId: order.id, amountInPaise, currency: 'INR', includesRegistrationFee, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID }
     } catch (e) {
         console.error('Razorpay order creation failed:', e?.error?.description || e.message)
         return { error: 'Payment gateway communication failed. Please try again.' }
@@ -116,6 +119,25 @@ export async function verifyPaymentSignature(order_id, payment_id, signature) {
 // Collection: member_transactions (single ledger for Cash/UPI/Razorpay)
 // ====================================================================
 
+/**
+ * Online payments started with the gym's own Razorpay that never came back
+ * (closed tab, lost signal) are checked again when the member opens Payments,
+ * so a real payment is not left "open" when the gym has no webhook set up.
+ */
+async function reconcileOpenGymOrders(gymId, memberId, gw) {
+    const since = new Date(Date.now() - 3 * 86400000).toISOString()
+    const snap = await adminDb.collection('member_transactions').where('memberId', '==', memberId).where('status', '==', 'CREATED').limit(10).get()
+    const open = snap.docs.filter(d => d.data().gymId === gymId && d.data().gateway === 'gym' && String(d.data().created_at || '') >= since).slice(0, 3)
+    for (const d of open) {
+        const tx = d.data()
+        try {
+            const list = await gw.client.orders.fetchPayments(d.id)
+            const captured = (list?.items || []).find(p => p.status === 'captured' && Number(p.amount) === Number(tx.amountInPaise))
+            if (captured) await applyMemberPayment({ txRef: d.ref, gymId, memberId, amount: tx.amount, method: 'Razorpay', extra: { payment_id: captured.id, source: 'reconcile' } })
+        } catch { /* Razorpay unreachable: try again next time */ }
+    }
+}
+
 /** Payment options the signed-in member is allowed to see for their gym. */
 export async function getMemberPaymentContext() {
     const session = await authorize('member')
@@ -123,9 +145,11 @@ export async function getMemberPaymentContext() {
     if (!adminDb) return NO_DB
     const member = await getMemberForSession()
     if (!member) return { error: 'Member profile not found.' }
-    const { settings } = await getGymContext(session.gymId)
+    const [{ settings }, gw] = await Promise.all([getGymContext(session.gymId), loadGymCreds(session.gymId)])
+    if (gw) await reconcileOpenGymOrders(session.gymId, member.id, gw)
+    const fresh = gw ? await getMemberForSession() : member
 
-    const upiVisible = !!settings.upi_enabled && settings.upi_show_to_members !== false && !!settings.upi_id
+    const methods = visibleMethods(settings, { online: !!gw })
     const historySnap = await adminDb.collection('member_transactions').where('memberId', '==', member.id).get()
     const history = historySnap.docs
         .map(d => ({ id: d.id, ...d.data() }))
@@ -137,13 +161,15 @@ export async function getMemberPaymentContext() {
     return {
         success: true,
         memberId: member.id,
-        name: member.data.name || '',
-        email: member.data.email || '',
-        phone: member.data.phone || '',
-        outstanding: getOutstanding(member.data),
+        name: fresh.data.name || '',
+        email: fresh.data.email || '',
+        phone: fresh.data.phone || '',
+        outstanding: getOutstanding(fresh.data),
         pendingVerification: history.some(h => h.status === 'PENDING_VERIFICATION'),
-        upi: upiVisible ? { enabled: true, upiId: settings.upi_id } : { enabled: false, upiId: null },
-        razorpay: { enabled: !!settings.razorpay_enabled && razorpayConfigStatus().configured },
+        methods,
+        // Kept for older screens: the same information as `methods`.
+        upi: methods.upi ? { enabled: true, upiId: methods.upi.upiId } : { enabled: false, upiId: null },
+        razorpay: { enabled: methods.online },
         history,
     }
 }
@@ -152,21 +178,21 @@ export async function createMemberPaymentOrder() {
     const session = await authorize('member')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
-    if (!razorpayConfigStatus().configured) return notConfigured()
 
     const member = await getMemberForSession()
     if (!member) return { error: 'Member profile not found.' }
-    const { settings } = await getGymContext(session.gymId)
-    if (!settings.razorpay_enabled) return { error: 'Your gym has not enabled online payments.' }
+    const gw = await loadGymCreds(session.gymId)
+    if (!gw) return { error: 'Your gym has not set up online payments.' }
 
     // The amount is always the server-side outstanding balance.
     const amount = getOutstanding(member.data)
     if (!(amount > 0)) return { error: 'You have no outstanding balance.' }
+    const limited = await hit('member_order', member.id, { limit: 10, windowSeconds: 3600 })
+    if (!limited.ok) return { error: 'Too many attempts. Please wait a few minutes.' }
 
     const amountInPaise = Math.round(amount * 100)
-    const rzp = await getRazorpay()
     try {
-        const order = await rzp.orders.create({
+        const order = await gw.client.orders.create({
             amount: amountInPaise,
             currency: 'INR',
             receipt: `mem_${member.id}_${Date.now()}`.slice(0, 40),
@@ -175,12 +201,12 @@ export async function createMemberPaymentOrder() {
         await adminDb.collection('member_transactions').doc(order.id).set({
             order_id: order.id, gymId: session.gymId, memberId: member.id, memberName: member.data.name || 'Member',
             amount, amountInPaise, currency: 'INR', method: 'Razorpay', status: 'CREATED', type: 'membership',
-            created_at: new Date().toISOString(),
+            gateway: 'gym', gatewayKeyId: gw.keyId, created_at: new Date().toISOString(),
         })
-        return { orderId: order.id, amountInPaise, currency: 'INR', keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID }
+        return { orderId: order.id, amountInPaise, currency: 'INR', keyId: gw.keyId }
     } catch (e) {
         console.error('Member Razorpay order failed:', e?.error?.description || e.message)
-        return { error: 'Payment gateway communication failed. Please try again.' }
+        return { error: 'Your gym\'s payment gateway did not respond. Please try again, or use another way to pay.' }
     }
 }
 
@@ -188,8 +214,6 @@ export async function verifyMemberPaymentSignature(order_id, payment_id, signatu
     const session = await authorize('member')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
-    if (!razorpayConfigStatus().configured) return notConfigured()
-    if (!verifyCheckoutSignature(order_id, payment_id, signature)) return { error: 'Invalid payment signature.' }
 
     const member = await getMemberForSession()
     if (!member) return { error: 'Member profile not found.' }
@@ -201,31 +225,44 @@ export async function verifyMemberPaymentSignature(order_id, payment_id, signatu
     if (tx.gymId !== session.gymId || tx.memberId !== member.id) return UNAUTHORIZED
     if (tx.status === 'PAID') return { success: true }
 
-    const confirmed = await confirmCapturedPayment({ orderId: order_id, paymentId: payment_id, expectedPaise: tx.amountInPaise })
+    // Orders made with the gym's own Razorpay are checked with the gym's keys;
+    // older orders made with BGM's account are checked with BGM's.
+    let secret, client
+    if (tx.gateway === 'gym') {
+        const gw = await loadGymCreds(tx.gymId, { forNewPayments: false })
+        if (!gw || gw.keyId !== tx.gatewayKeyId) return { error: 'Your gym changed its payment settings. If money was deducted, show your payment to the gym.' }
+        secret = gw.keySecret; client = gw.client
+    } else {
+        if (!razorpayConfigStatus().configured) return notConfigured()
+        secret = process.env.RAZORPAY_KEY_SECRET
+    }
+    if (!verifyCheckoutSignature(order_id, payment_id, signature, secret)) return { error: 'Invalid payment signature.' }
+
+    const confirmed = await confirmCapturedPayment({ orderId: order_id, paymentId: payment_id, expectedPaise: tx.amountInPaise, client })
     if (!confirmed.ok) return { error: confirmed.error, pending: !!confirmed.pending }
 
-    await applyMemberPayment({ txRef, gymId: tx.gymId, memberId: tx.memberId, amount: tx.amount, method: 'Razorpay', extra: { payment_id, source: 'checkout' } })
-    await notify({ gymId: tx.gymId, targetRole: 'owner', title: 'Payment received', message: `${tx.memberName} paid ₹${tx.amount} online.`, url: '/dashboard/payments' })
+    const res = await applyMemberPayment({ txRef, gymId: tx.gymId, memberId: tx.memberId, amount: tx.amount, method: 'Razorpay', extra: { payment_id, source: 'checkout' } })
+    if (!res.alreadyProcessed) await notify({ gymId: tx.gymId, targetRole: 'owner', title: 'Payment received', message: `${tx.memberName} paid ₹${tx.amount} online.`, url: '/dashboard/payments' })
     revalidatePath('/portal/billing')
     return { success: true }
 }
 
 /**
- * A member reports that they transferred money to the gym's UPI ID.
- * This is only a claim: the entry stays PENDING_VERIFICATION and the member's
- * dues are untouched until the owner confirms the money arrived.
+ * A member reports that they paid the gym by UPI, QR code, bank transfer or
+ * the gym's payment link. This is only a claim: the entry stays
+ * PENDING_VERIFICATION and the member's dues are untouched until the owner
+ * confirms the money arrived.
  */
-export async function submitDirectUpiPayment(reference) {
+export async function submitManualPayment(method, reference) {
     const session = await authorize('member')
     if (!session) return UNAUTHORIZED
     if (!adminDb) return NO_DB
+    if (!MANUAL_METHODS.includes(method)) return { error: 'Choose how you paid.' }
 
     const member = await getMemberForSession()
     if (!member) return { error: 'Member profile not found.' }
     const { settings } = await getGymContext(session.gymId)
-    if (!settings.upi_enabled || settings.upi_show_to_members === false || !settings.upi_id) {
-        return { error: 'Your gym does not accept direct UPI payments.' }
-    }
+    if (!manualMethodAllowed(settings, method)) return { error: 'Your gym does not accept this payment method.' }
 
     const amount = getOutstanding(member.data)
     if (!(amount > 0)) return { error: 'You have no outstanding balance.' }
@@ -240,16 +277,21 @@ export async function submitDirectUpiPayment(reference) {
         const ref = adminDb.collection('member_transactions').doc()
         t.set(ref, {
             gymId: session.gymId, memberId: member.id, memberName: member.data.name || 'Member',
-            amount, method: 'UPI', status: 'PENDING_VERIFICATION', type: 'membership',
+            amount, method, status: 'PENDING_VERIFICATION', type: 'membership',
             utr: utr || null, created_at: new Date().toISOString(),
         })
         return { duplicate: false }
     })
     if (result.duplicate) return { error: 'You already have a payment waiting for verification by your gym.' }
 
-    await notify({ gymId: session.gymId, targetRole: 'owner', title: 'UPI payment to verify', message: `${member.data.name || 'A member'} reported a UPI payment of ₹${amount}.`, url: '/dashboard/payments' })
+    await notify({ gymId: session.gymId, targetRole: 'owner', title: method === 'UPI' ? 'UPI payment to verify' : 'Payment to verify', message: `${member.data.name || 'A member'} reported a ${method} payment of ₹${amount}.`, url: '/dashboard/payments' })
     revalidatePath('/portal/billing')
     return { success: true }
+}
+
+/** Kept for compatibility: a UPI report. */
+export async function submitDirectUpiPayment(reference) {
+    return submitManualPayment('UPI', reference)
 }
 
 /** Owner: the gym's own payments to BGM. */
