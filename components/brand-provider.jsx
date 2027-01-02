@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth'
 export const BRAND_NAME = 'BGM'
 export const BRAND_FULL_NAME = 'Best Gym Manager'
 export const BRAND_TAGLINE = 'Your gym runs. BGM handles the rest.'
-export const APP_URL = 'https://gymos.app'
+export const APP_URL = 'https://bestgymmanager.in'
 
 // Platform defaults. Inside a portal these are replaced by the gym's own
 // settings loaded from the server (white-labelling).
@@ -15,7 +15,7 @@ const DEFAULT_BRAND = {
   primaryColor: '#e5484d',
   accentColor: '#ff6369',
   phone: '',
-  email: 'support@gymos.app',
+  email: '',
   address: '',
   banner: BRAND_TAGLINE,
   footer: `© ${new Date().getFullYear()} ${BRAND_FULL_NAME}`,

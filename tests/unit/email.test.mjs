@@ -9,7 +9,7 @@ test('sender falls back to a valid address when the SMTP login is not an e-mail'
   try {
     delete process.env.EMAIL_FROM
     process.env.SMTP_USER = 'apikey'
-    assert.equal((await load()).fromAddress(), 'BGM <no-reply@gymos.app>')
+    assert.equal((await load()).fromAddress(), 'BGM <no-reply@bestgymmanager.in>')
     process.env.SMTP_USER = 'billing@gymos.app'
     assert.equal((await load()).fromAddress(), 'BGM <billing@gymos.app>')
     process.env.EMAIL_FROM = 'BGM <hello@gymos.app>'

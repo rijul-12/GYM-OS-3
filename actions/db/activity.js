@@ -2,7 +2,7 @@
 
 import { adminDb } from '@/lib/firebase/server'
 import { getSession, plain } from '@/lib/server/session'
-import { escapeHtml, SUPPORT_EMAIL } from '@/lib/email'
+import { escapeHtml, supportEmail } from '@/lib/email'
 import { enforce } from '@/lib/server/rate-limit'
 
 const LABELS = {
@@ -61,13 +61,14 @@ export async function submitFeedback(payload = {}) {
         })
 
         // Trainers and members write to their gym owner; owners write to BGM support.
-        let to = SUPPORT_EMAIL
+        let to = await supportEmail()
         if ((session.role === 'trainer' || session.role === 'member') && session.gymId) {
             const gym = await adminDb.collection('gyms').doc(session.gymId).get()
             if (gym.exists && (gym.data().email || gym.data().ownerEmail)) to = gym.data().email || gym.data().ownerEmail
         }
         const { sendEmail } = await import('@/lib/email')
-        await sendEmail({
+        // Saved above either way; e-mailed only when a support address is set (Super Admin → Business details).
+        if (to) await sendEmail({
             to, subject: `BGM feedback: ${category}`, headline: `New ${category}`,
             bodyHtml: `<p>Submitted by <strong>${escapeHtml(session.email)}</strong> (${escapeHtml(session.role)}).</p><p style="background:#111;color:#ddd;padding:16px;border-radius:8px;border:1px solid #333;">${escapeHtml(text)}</p>`,
         })
