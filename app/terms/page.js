@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page'
 
-export const metadata = { title: 'Terms of Service — BGM' }
+export const metadata = { title: 'Terms of Service — BGM', alternates: { canonical: '/terms' } }
 export const revalidate = 300
 
 export default function Terms() {

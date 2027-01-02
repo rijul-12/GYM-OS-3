@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page'
 
-export const metadata = { title: 'Privacy Policy — BGM' }
+export const metadata = { title: 'Privacy Policy — BGM', alternates: { canonical: '/privacy' } }
 export const revalidate = 300
 
 export default function PrivacyPolicy() {

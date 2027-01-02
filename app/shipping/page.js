@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page'
 
-export const metadata = { title: 'Shipping & Delivery Policy — BGM' }
+export const metadata = { title: 'Shipping & Delivery Policy — BGM', alternates: { canonical: '/shipping' } }
 export const revalidate = 300
 
 export default function ShippingPolicy() {

@@ -1,7 +1,7 @@
 import { LegalPage } from '@/components/legal-page'
 import { getBusinessDetails } from '@/lib/server/business'
 
-export const metadata = { title: 'Contact Us — BGM' }
+export const metadata = { title: 'Contact Us — BGM', alternates: { canonical: '/contact' } }
 export const revalidate = 300
 
 export default async function ContactPage() {

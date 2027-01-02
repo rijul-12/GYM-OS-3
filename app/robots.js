@@ -6,5 +6,6 @@ export default function robots() {
   return {
     rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/dashboard', '/members', '/portal', '/trainer', '/super-admin', '/settings', '/website-studio', '/receipt', '/checkin', '/checkout'] }],
     host: getAppUrl(),
+    sitemap: `${getAppUrl()}/sitemap.xml`,
   }
 }

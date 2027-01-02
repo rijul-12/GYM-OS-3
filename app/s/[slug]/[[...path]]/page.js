@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: url },
     openGraph: { title: seo.title, description: seo.description, url, siteName: r.site.info.name, type: 'website', locale: 'en_IN', images: seo.image ? [{ url: seo.image }] : [] },
     twitter: { card: seo.image ? 'summary_large_image' : 'summary', title: seo.title, description: seo.description, images: seo.image ? [seo.image] : [] },
-    icons: icon ? { icon: [{ url: icon }], apple: [{ url: icon }] } : undefined,
+    icons: icon ? { icon: [{ url: icon }], apple: [{ url: icon }] } : { icon: [], apple: [] },
     robots: { index: true, follow: true },
   }
 }

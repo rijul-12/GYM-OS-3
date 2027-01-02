@@ -20,39 +20,31 @@ const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
 
 export const metadata = {
-  title: 'BGM — Best Gym Manager | Your Gym Runs. BGM Handles the Rest.',
-  description: 'BGM is an intelligent gym management platform for memberships, attendance, trainers, payments, schedules and everyday gym operations.',
+  title: 'BGM — Best Gym Manager | Gym Management Software for India',
+  description: 'Your gym runs. BGM handles the rest. Gym management software for memberships, QR attendance, trainers, payments, live gym traffic and member progress, built for gyms in India.',
   generator: 'Next.js',
   applicationName: 'BGM',
-  keywords: ['BGM', 'Best Gym Manager', 'Gym Management', 'Attendance', 'Fitness', 'Software', 'B2B', 'Payments'],
+  keywords: ['BGM', 'Best Gym Manager', 'gym management software', 'gym software India', 'gym membership management', 'gym attendance app', 'fitness centre software'],
   creator: 'BGM Technologies',
   publisher: 'BGM Technologies',
   metadataBase: new URL(getAppUrl()),
-  alternates: {
-    canonical: '/',
-  },
+  // Each public page sets its own canonical address; none is set here, so pages
+  // never claim to be copies of the homepage.
+  icons: { icon: [{ url: '/icon.png', type: 'image/png' }], apple: [{ url: '/icon.png' }] },
   openGraph: {
-    title: 'BGM — Best Gym Manager | Your Gym Runs. BGM Handles the Rest.',
-    description: 'BGM is an intelligent gym management platform for memberships, attendance, trainers, payments, schedules and everyday gym operations.',
+    title: 'BGM — Best Gym Manager | Gym Management Software for India',
+    description: 'Your gym runs. BGM handles the rest. Gym management software for memberships, QR attendance, trainers, payments, live gym traffic and member progress, built for gyms in India.',
     url: getAppUrl(),
     siteName: 'BGM',
-    images: [
-      {
-        url: 'https://images.pexels.com/photos/1954524/pexels-photo-1954524.jpeg',
-        width: 1200,
-        height: 630,
-        alt: 'BGM gym management dashboard'
-      }
-    ],
-    locale: 'en_US',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BGM — Best Gym Manager. Your gym runs. BGM handles the rest.' }],
+    locale: 'en_IN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'BGM — Best Gym Manager | Your Gym Runs. BGM Handles the Rest.',
-    description: 'BGM is an intelligent gym management platform for memberships, attendance, trainers, payments, schedules and everyday gym operations.',
-    creator: '@BGMTech',
-    images: ['https://images.pexels.com/photos/1954524/pexels-photo-1954524.jpeg'],
+    title: 'BGM — Best Gym Manager | Gym Management Software for India',
+    description: 'Your gym runs. BGM handles the rest. Gym management software for memberships, QR attendance, trainers, payments, live gym traffic and member progress, built for gyms in India.',
+    images: ['/og-image.png'],
   }
 }
 
@@ -68,7 +60,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <MotionProvider>

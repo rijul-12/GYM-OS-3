@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page'
 
-export const metadata = { title: 'Cancellation & Refund Policy — BGM' }
+export const metadata = { title: 'Cancellation & Refund Policy — BGM', alternates: { canonical: '/refund' } }
 export const revalidate = 300
 
 export default function RefundPolicy() {
