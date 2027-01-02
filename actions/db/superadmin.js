@@ -104,7 +104,7 @@ export async function getPlatformHealth() {
     const { clientIpInfo } = await import('@/lib/server/rate-limit')
     const ipInfo = await clientIpInfo()
     checks.push({ name: 'Client IP for rate limiting', ok: ipInfo.source !== 'none', detail: ipInfo.source === 'none' ? 'No client IP header reached the app; per-IP limits are not applied' : `Read from ${ipInfo.source}: ${ipInfo.ip} (should be your own IP)` })
-    checks.push({ name: 'Public URL for e-mail links', ok: true, detail: process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'Default: https://gymos.app' })
+    checks.push({ name: 'Public URL for e-mail links', ok: true, detail: process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'Default: https://bestgymmanager.in' })
     return { checks, checkedAt: new Date().toISOString() }
 }
 

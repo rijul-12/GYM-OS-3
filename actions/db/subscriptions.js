@@ -117,13 +117,15 @@ export async function rejectSubscription(requestId) {
     await audit(session, 'SUBSCRIPTION_REQUEST_REJECTED', { gymId: data.gymId, requestId })
     const email = await ownerEmailFor(data.gymId)
     if (email) {
-        const { sendEmail, SUPPORT_EMAIL } = await import('@/lib/email')
+        const { sendEmail, supportEmail } = await import('@/lib/email')
+        const { getAppUrl } = await import('@/lib/url-builder')
+        const support = await supportEmail()
         await sendEmail({
             to: email,
             subject: 'BGM — payment could not be verified',
             headline: 'Payment verification failed',
             bodyHtml: `<p>We were unable to verify your payment reference (<strong>${escapeHtml(data.referenceNumber)}</strong>) for ₹${escapeHtml(data.amount)}.</p><p>Please retry the payment or contact support.</p>`,
-            button: { text: 'Contact support', url: `mailto:${SUPPORT_EMAIL}` },
+            button: { text: 'Contact support', url: support ? `mailto:${support}` : `${getAppUrl()}/contact` },
         })
     }
     revalidatePath('/super-admin/subscriptions')

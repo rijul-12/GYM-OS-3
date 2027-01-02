@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // ZKTeco / eSSL ADMS push endpoint.
 // Configure the device's cloud server URL as:
-//   https://gymos.app/api/attendance/adms/iclock/cdata?key=<integration secret>
+//   https://bestgymmanager.in/api/attendance/adms/iclock/cdata?key=<integration secret>
 // The device appends its own ?SN=<serial>. Requests without a valid key are rejected.
 const text = (body, status = 200) => new NextResponse(body, { status, headers: { 'Content-Type': 'text/plain' } });
 
